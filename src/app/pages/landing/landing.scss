@@ -15,7 +15,9 @@
 .hero-sticky {
   position: sticky;
   top: 0;
-  height: 100svh;
+  // Screen height minus the header (about 4.5rem), so the arrow at the
+  // bottom is visible when the page opens
+  height: calc(100svh - 4.5rem);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -54,6 +56,141 @@
 @keyframes bounce {
   50% {
     translate: 0 8px;
+  }
+}
+
+// ---- Sections below the hero ----
+
+// Every section: centered, readable width, lots of space
+.section {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: $space-8 * 2 $space-4;
+}
+
+.section-title {
+  font-size: $font-size-xl;
+}
+
+.gold {
+  color: $color-gold;
+}
+
+// Statement: big text, weight plate next to it (below it on phones)
+.statement {
+  display: grid;
+  gap: $space-8;
+  align-items: center;
+}
+
+.statement-text {
+  margin: 0;
+  font-size: clamp(2rem, 7vw, 4rem); // grows with the screen, between 32 and 64px
+  line-height: 1.1;
+}
+
+.line {
+  display: block; // each line on its own row
+}
+
+.plate {
+  width: min(60vw, 280px);
+  justify-self: center;
+}
+
+.plate-body {
+  fill: $color-gold;
+}
+
+.plate-hub {
+  fill: $color-gold-hover;
+}
+
+// "Cut-outs" are painted in the page color, so they look like holes
+.plate-cut {
+  fill: $color-bg;
+}
+
+// Thin ring near the edge (only a line, not filled)
+.plate-groove {
+  fill: none;
+  stroke: $color-bg;
+  stroke-width: 3;
+}
+
+// How it works: cards in a column on phones, a row on bigger screens
+.steps {
+  display: grid;
+  gap: $space-4;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  padding: $space-6;
+  border: 1px solid $color-border;
+  border-radius: $radius-lg;
+  background: $color-surface;
+
+  h3 {
+    margin: $space-4 0 $space-2;
+  }
+
+  p {
+    margin: 0;
+    color: $color-text-muted;
+  }
+}
+
+// Line icons drawn with the gold "pen"
+.step-icon {
+  width: 48px;
+  height: 48px;
+  fill: none;
+  stroke: $color-gold;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.busy,
+.final {
+  text-align: center;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: $space-4;
+}
+
+// Address + hours
+.info {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: $space-6;
+  margin: $space-8 0 0;
+
+  dt {
+    color: $color-text-muted;
+    font-size: $font-size-sm;
+  }
+
+  dd {
+    margin: $space-1 0 0;
+  }
+}
+
+@media (min-width: $breakpoint-tablet) {
+  .statement {
+    grid-template-columns: 2fr 1fr; // text wider than the plate
+  }
+
+  .steps {
+    grid-template-columns: repeat(3, 1fr);
   }
 }
 

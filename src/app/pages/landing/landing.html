@@ -30,3 +30,99 @@
     </svg>
   </div>
 </section>
+
+<!-- Statement: three big lines appear one after another -->
+<section class="section statement" aria-labelledby="statement-title">
+  <h2 id="statement-title" class="statement-text">
+    <span class="line" appReveal>Train hard.</span>
+    <span class="line" appReveal [appRevealDelay]="250">Check in fast.</span>
+    <span class="line" appReveal [appRevealDelay]="500">
+      Never wait for a <span class="gold">crowded gym.</span>
+    </span>
+  </h2>
+
+  <!-- Weight plate: decoration that turns while you scroll -->
+  <svg
+    class="plate"
+    aria-hidden="true"
+    viewBox="0 0 200 200"
+    [style.rotate]="plateRotation() + 'deg'"
+  >
+    <circle class="plate-body" cx="100" cy="100" r="96" />
+    <circle class="plate-groove" cx="100" cy="100" r="84" />
+    <!-- three grip holes, 120° apart, so you can see it turning -->
+    <ellipse class="plate-cut" cx="100" cy="44" rx="22" ry="9" />
+    <ellipse class="plate-cut" cx="100" cy="44" rx="22" ry="9" transform="rotate(120 100 100)" />
+    <ellipse class="plate-cut" cx="100" cy="44" rx="22" ry="9" transform="rotate(240 100 100)" />
+    <circle class="plate-hub" cx="100" cy="100" r="30" />
+    <circle class="plate-cut" cx="100" cy="100" r="12" />
+  </svg>
+</section>
+
+<!-- How it works: three cards slide in one after another -->
+<section class="section" aria-labelledby="how-title">
+  <h2 id="how-title" class="section-title" appReveal>How it works</h2>
+
+  <ol class="steps">
+    <li class="step" appReveal>
+      <!-- QR code icon -->
+      <svg class="step-icon" aria-hidden="true" viewBox="0 0 24 24">
+        <rect x="3" y="3" width="7" height="7" rx="1" />
+        <rect x="14" y="3" width="7" height="7" rx="1" />
+        <rect x="3" y="14" width="7" height="7" rx="1" />
+        <path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 20h1M20 14h1" />
+      </svg>
+      <h3>1. Show your QR card</h3>
+      <p>Open "My card" on your phone. The code changes every 30 seconds.</p>
+    </li>
+
+    <li class="step" appReveal [appRevealDelay]="150">
+      <!-- Scanner icon: corners of a viewfinder with a scan line -->
+      <svg class="step-icon" aria-hidden="true" viewBox="0 0 24 24">
+        <path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3" />
+        <path d="M3 12h18" />
+      </svg>
+      <h3>2. The desk scans it</h3>
+      <p>The front desk tablet reads your code with its camera.</p>
+    </li>
+
+    <li class="step" appReveal [appRevealDelay]="300">
+      <!-- Check mark in a circle -->
+      <svg class="step-icon" aria-hidden="true" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M8 12.5l2.5 2.5L16 9.5" />
+      </svg>
+      <h3>3. You're in</h3>
+      <p>Your visit is saved. Go train.</p>
+    </li>
+  </ol>
+</section>
+
+<!-- Busy: call to action to the live "how busy" page -->
+<section class="section busy" aria-labelledby="busy-title" appReveal>
+  <h2 id="busy-title" class="section-title">
+    See how busy Empire is <span class="gold">before you leave home</span>
+  </h2>
+  <a class="button" routerLink="/busy">See how busy it is</a>
+</section>
+
+<!-- Final: log in or open your card, plus gym info (placeholders until we have real facts) -->
+<section class="section final" aria-labelledby="final-title" appReveal>
+  <h2 id="final-title" class="section-title">Ready to train?</h2>
+
+  <div class="actions">
+    <a class="button" routerLink="/login">Log in</a>
+    <a class="button button-outline" routerLink="/me">My card</a>
+  </div>
+
+  <dl class="info">
+    <div>
+      <dt>Address</dt>
+      <dd><span class="placeholder">[ADDRESS]</span></dd>
+    </div>
+    <div>
+      <dt>Opening hours</dt>
+      <dd><span class="placeholder">[OPENING HOURS]</span></dd>
+    </div>
+  </dl>
+</section>

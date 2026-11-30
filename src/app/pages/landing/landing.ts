@@ -1,10 +1,13 @@
 import { afterNextRender, Component, computed, DestroyRef, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { scrollProgress } from '../../logic/scroll-progress';
 import { prefersReducedMotion } from '../../shared/reduced-motion';
+import { Reveal } from '../../shared/reveal.directive';
 
 // Public start page for Empire gym, with scroll effects
 @Component({
   selector: 'app-landing-page',
+  imports: [RouterLink, Reveal], // routerLink and appReveal in the template
   templateUrl: './landing.html',
   styleUrl: './landing.scss',
 })
@@ -18,6 +21,9 @@ export class LandingPage {
   protected readonly logoScale = computed(() => 1 - 0.6 * this.heroProgress()); // 1 → 0.4
   protected readonly logoOpacity = computed(() => 1 - this.heroProgress()); // 1 → 0
   protected readonly hasScrolled = computed(() => this.heroProgress() > 0.02); // hides the arrow
+
+  // Weight plate turns with the scroll: 1 degree for every 4px scrolled
+  protected readonly plateRotation = signal(0);
 
   constructor() {
     // Run only in the browser, after the page is drawn (window exists then)
@@ -36,6 +42,7 @@ export class LandingPage {
       frame = requestAnimationFrame(() => {
         frame = 0; // allow the next update to be planned
         this.heroProgress.set(scrollProgress(window.scrollY, window.innerHeight));
+        this.plateRotation.set(window.scrollY / 4);
       });
     };
 

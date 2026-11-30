@@ -45,10 +45,14 @@ a {
   }
 }
 
-// Buttons: gold background, dark text
-button {
+// Buttons: gold background, dark text.
+// .button makes a link LOOK like a button (use it for navigation).
+button,
+.button {
+  display: inline-block;
   font: inherit; // buttons don't inherit the font by default
   cursor: pointer;
+  text-decoration: none;
   padding: $space-2 $space-4;
   border: 2px solid $color-gold;
   border-radius: $radius-md;
@@ -59,12 +63,27 @@ button {
   &:hover {
     background: $color-gold-hover;
     border-color: $color-gold-hover;
+    color: $color-on-gold;
   }
 
   &:disabled {
     opacity: 0.5;
     cursor: not-allowed;
   }
+}
+
+// Second-choice button: gold outline, no fill
+.button-outline {
+  background: transparent;
+  color: $color-gold;
+}
+
+// Marks text that still needs a real fact, e.g. [OPENING HOURS]
+.placeholder {
+  padding: 0 $space-1;
+  border: 1px dashed $color-gold;
+  border-radius: $radius-sm;
+  color: $color-gold;
 }
 
 // Visible focus ring, only for keyboard users (not on mouse click)
@@ -91,8 +110,30 @@ button {
   white-space: nowrap;
 }
 
+// Scroll reveal (see shared/reveal.directive.ts):
+// hidden and 2rem lower at first, then fades and slides up into place
+.reveal {
+  opacity: 0;
+  translate: 0 2rem;
+  transition:
+    opacity 0.7s ease,
+    translate 0.7s ease;
+  transition-delay: var(--reveal-delay, 0ms); // set per element by the directive
+}
+
+.reveal.visible {
+  opacity: 1;
+  translate: 0 0;
+}
+
 // Respect users who turned off animations in their system settings
 @media (prefers-reduced-motion: reduce) {
+  // Revealed elements are simply visible, no sliding
+  .reveal {
+    opacity: 1;
+    translate: none;
+  }
+
   * {
     transition: none !important;
     animation: none !important;
