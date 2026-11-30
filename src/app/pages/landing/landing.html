@@ -114,7 +114,7 @@
   <a class="button" routerLink="/busy">See how busy it is</a>
 </section>
 
-<!-- Final: log in or open your card, plus gym info (placeholders until we have real facts) -->
+<!-- Final: log in or open your card, plus address and opening hours -->
 <section class="section final" aria-labelledby="final-title" appReveal>
   <h2 id="final-title" class="section-title">Ready to train?</h2>
 
@@ -143,11 +143,14 @@
     </div>
     <div>
       <dt class="label">Opening hours</dt>
-      <!-- <time> gives the time in a machine-readable form -->
+      <!-- One line per group of days. <time> gives the time in a machine-readable form -->
       <dd>
-        Opens at <time datetime="10:00">10:00</time>
-        <!-- Still to ask the owner -->
-        <span class="placeholder">[CLOSING TIME]</span>
+        Monday – Saturday
+        <time datetime="10:00">10:00</time>–<time datetime="22:00">22:00</time>
+      </dd>
+      <dd>
+        Sunday
+        <time datetime="18:30">18:30</time>–<time datetime="22:00">22:00</time>
       </dd>
     </div>
   </dl>

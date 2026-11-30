@@ -56,11 +56,14 @@ describe('LandingPage', () => {
     expect(links).toEqual(expect.arrayContaining(['/login', '/busy', '/me']));
   });
 
-  it('shows the real address and opening time, and a placeholder for the closing time', async () => {
+  it('shows the real address and opening hours', async () => {
     const el = await render();
-    expect(el.textContent).toContain('Debar, North Macedonia');
-    expect(el.textContent).toContain('Opens at 10:00');
-    expect(el.textContent).toContain('[CLOSING TIME]'); // not known yet, so not invented
+    // All text of the info list, with spaces cleaned up
+    const info = el.querySelector('.info')?.textContent?.replace(/\s+/g, ' ');
+
+    expect(info).toContain('Debar, North Macedonia');
+    expect(info).toContain('Monday – Saturday 10:00–22:00');
+    expect(info).toContain('Sunday 18:30–22:00');
   });
 
   it('links to Google Maps in a new tab, safely and with a screen reader hint', async () => {

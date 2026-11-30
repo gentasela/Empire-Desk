@@ -99,14 +99,6 @@ button,
   color: $color-gold;
 }
 
-// Marks text that still needs a real fact, e.g. [OPENING HOURS]
-.placeholder {
-  padding: 0 $space-1;
-  border: 1px dashed $color-gold;
-  border-radius: $radius-sm;
-  color: $color-gold;
-}
-
 // Visible focus ring, only for keyboard users (not on mouse click)
 :focus-visible {
   outline: 3px solid $color-focus;
