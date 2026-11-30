@@ -1,0 +1,65 @@
+import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { LandingPage } from './landing';
+
+describe('LandingPage', () => {
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [LandingPage],
+      providers: [provideRouter([])], // routerLink needs a router
+    }).compileComponents();
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals(); // remove fakes after each test
+  });
+
+  // Helper: build the page and return its HTML
+  async function render(): Promise<HTMLElement> {
+    const fixture = TestBed.createComponent(LandingPage);
+    await fixture.whenStable();
+    return fixture.nativeElement as HTMLElement;
+  }
+
+  it('shows the big logo as the page title', async () => {
+    const el = await render();
+    const logo = el.querySelector('h1 img');
+    expect(logo?.getAttribute('src')).toBe('empire-logo.png');
+    expect(logo?.getAttribute('alt')).toBe('Empire Gym');
+  });
+
+  it('shows the main headings', async () => {
+    const el = await render();
+    // All h2 texts in one string, spaces cleaned up
+    const headings = Array.from(el.querySelectorAll('h2'))
+      .map((h) => h.textContent?.replace(/\s+/g, ' ').trim())
+      .join(' | ');
+
+    expect(headings).toContain('Train hard.');
+    expect(headings).toContain('How it works');
+    expect(headings).toContain('See how busy Empire is before you leave home');
+    expect(headings).toContain('Ready to train?');
+  });
+
+  it('has buttons that link to /login, /busy and /me', async () => {
+    const el = await render();
+    // routerLink turns into a normal href on <a>
+    const links = Array.from(el.querySelectorAll('a.button')).map((a) => a.getAttribute('href'));
+    expect(links).toEqual(expect.arrayContaining(['/login', '/busy', '/me']));
+  });
+
+  it('shows placeholders instead of invented facts', async () => {
+    const el = await render();
+    expect(el.textContent).toContain('[ADDRESS]');
+    expect(el.textContent).toContain('[OPENING HOURS]');
+  });
+
+  it('with reduced motion, every reveal element is visible right away', async () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: true })); // "user wants less motion"
+    const el = await render();
+
+    const revealed = el.querySelectorAll('.reveal');
+    expect(revealed.length).toBeGreaterThan(0); // there are reveal elements
+    revealed.forEach((item) => expect(item.classList).toContain('visible')); // all shown
+  });
+});
