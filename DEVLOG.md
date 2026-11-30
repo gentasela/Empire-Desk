@@ -23,22 +23,40 @@
 - Claude (chat) helped me plan the setup steps and fix the npm permission error.
 - Claude Code committed the angular.json change.
 
-## 2026-11-30 — Fixing the frozen build, deploying to Netlify
+## 2026-11-30 — Fixing the frozen build, Netlify, and the backend
 
-**What I worked on**
+**What I worked on (frontend)**
 - Moved the project from the Desktop to `~/Projects/empire-desk`.
 - Added `netlify.toml` (build command, publish folder, Node 24, SPA fallback redirect).
 - Connected GitHub to Netlify: every push to `main` now deploys automatically to empire-desk.netlify.app.
 - Added `CLAUDE.md` with instructions for Claude Code.
 
+**What I worked on (backend)**
+- Copied my Gym Class Booking API (from last year's Computer Interface Programming course) to `~/Projects/empire-desk-api` and put it in its own private GitHub repo, with one import commit.
+- Added CORS for localhost:4200 and empire-desk.netlify.app.
+- Added an optional phone number (international format, because WhatsApp links need it) and photo URL to Member.
+- Switched the database from H2 (lost all data on every restart) to PostgreSQL on Neon: `empire_dev` for my laptop, `empire_prod` for hosting later. Tests still use H2 in memory, so they run offline.
+- Replaced the shared API key with a login: JWT tokens (12 hours), BCrypt-hashed passwords and three roles (OWNER, DESK, MEMBER). The OWNER can create DESK and MEMBER accounts. Done in small commits, with 31 backend tests in total.
+
 **Decisions**
 - Netlify for hosting: free, connects to GitHub, and the SPA fallback is one redirect rule.
 - Kept the site private while building; I'll make it public before the Dec 14 checkpoint.
 - Claude Code instead of Copilot: I'll use Claude Code to build the frontend and backend, so I wrote `CLAUDE.md` instead of `AGENTS.md`. It tells Claude Code to work in small steps, explain the code simply, and never touch my DEVLOG.
+- Backend order: CORS → phone/photo → PostgreSQL → login, smallest first and the biggest last.
+- A third role, DESK, for the front-desk tablet: it can look up members and check them in, but can't see payments or statistics.
+- Neon (online PostgreSQL) instead of installing PostgreSQL on my Mac.
+- Committed the demo API key in the first backend commit: it was only a demo value from last year, the repo is private, and the login later replaced it.
+- Removed the shared API key completely: in a browser app anyone can read it, so it added no protection next to the login token.
+- The first OWNER account is created from environment variables, so no password is ever in the code.
 
 **Problems and how I fixed them**
 - New terminals in VS Code stayed blank. The Angular CLI autocompletion line in `~/.zshrc` was hanging on startup, so I removed it with `sed` from the Mac Terminal app.
 - `ng build` and `npm run build` froze with no output. `npx ng build --verbose` showed `ETIMEDOUT ... read`. The cause: my project was on the Desktop, which syncs to iCloud, so reading thousands of files in node_modules timed out. I cloned the project from GitHub into `~/Projects` (not synced), ran `npm install`, and the build took 2 seconds.
+- My CLAUDE.md and DEVLOG commits were made in the old iCloud copy and never reached GitHub. I redid them in `~/Projects`. During the `git stash pop`, Git quietly kept both versions of a DEVLOG line, so I restored my saved version.
+- Comparing the backend copy with the Desktop original froze because of iCloud again. We stopped the comparison and used a successful build and passing tests as proof that the copy was complete.
+- Claude Code pointed out that files in `src/main/resources` get copied into the `.jar`, so the local database settings went into a git-ignored `config/` folder instead.
+- I accidentally pasted the database password and a JWT secret into a chat. I reset the password in Neon and generated a new secret right away.
 
 **Where AI helped**
-- Claude (chat) found the iCloud problem from the `ETIMEDOUT` error and walked me through the Netlify setup.
+- Claude (chat) found the iCloud problem from the `ETIMEDOUT` error, walked me through the Netlify and Neon setup, and helped me plan the backend changes.
+- Claude Code made the backend changes and tests in small steps, checked every commit for secrets, and stopped to ask me before risky decisions (the API key in the first commit, the git stash conflict, where to put the local config).
