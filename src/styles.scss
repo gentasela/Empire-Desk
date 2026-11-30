@@ -1,1 +1,92 @@
-/* You can add global styles to this file, and also import other style files */
+// Global base styles: apply to the whole app
+@use 'variables' as *;
+
+// Make width/height include padding and border (easier sizing)
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+// Page background, text color and font
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: $color-bg;
+  color: $color-text;
+  font-family: $font-family;
+  font-size: $font-size-md;
+  line-height: 1.5;
+}
+
+// Headings: bold and tight
+h1,
+h2,
+h3 {
+  margin: 0 0 $space-4;
+  line-height: 1.2;
+}
+
+h1 {
+  font-size: $font-size-xl;
+}
+
+h2 {
+  font-size: $font-size-lg;
+}
+
+// Links: gold, underlined so they don't rely on color alone
+a {
+  color: $color-gold;
+  text-underline-offset: 0.2em;
+
+  &:hover {
+    color: $color-gold-hover;
+  }
+}
+
+// Buttons: gold background, dark text
+button {
+  font: inherit; // buttons don't inherit the font by default
+  cursor: pointer;
+  padding: $space-2 $space-4;
+  border: 2px solid $color-gold;
+  border-radius: $radius-md;
+  background: $color-gold;
+  color: $color-on-gold;
+  font-weight: 600;
+
+  &:hover {
+    background: $color-gold-hover;
+    border-color: $color-gold-hover;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+// Visible focus ring, only for keyboard users (not on mouse click)
+:focus-visible {
+  outline: 3px solid $color-focus;
+  outline-offset: 2px;
+}
+
+// Hide text visually but keep it for screen readers
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+// Respect users who turned off animations in their system settings
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
