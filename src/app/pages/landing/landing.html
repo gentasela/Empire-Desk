@@ -126,11 +126,29 @@
   <dl class="info">
     <div>
       <dt class="label">Address</dt>
-      <dd><span class="placeholder">[ADDRESS]</span></dd>
+      <dd>Debar, North Macedonia</dd>
+      <!-- A <dt> can have more than one <dd>: here the map link is a second line -->
+      <dd>
+        <a
+          class="map-link"
+          href="https://www.google.com/maps/search/?api=1&query=Empire+Gym+Debar"
+          target="_blank"
+          rel="noopener"
+        >
+          Find us on Google Maps
+          <!-- Warns screen reader users that a new tab will open -->
+          <span class="visually-hidden">(opens in a new tab)</span>
+        </a>
+      </dd>
     </div>
     <div>
       <dt class="label">Opening hours</dt>
-      <dd><span class="placeholder">[OPENING HOURS]</span></dd>
+      <!-- <time> gives the time in a machine-readable form -->
+      <dd>
+        Opens at <time datetime="10:00">10:00</time>
+        <!-- Still to ask the owner -->
+        <span class="placeholder">[CLOSING TIME]</span>
+      </dd>
     </div>
   </dl>
 </section>

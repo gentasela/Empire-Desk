@@ -201,6 +201,17 @@
   dd {
     margin: 0;
   }
+
+  // Map link: a bit smaller than the address above it
+  .map-link {
+    font-size: $font-size-sm;
+  }
+
+  // Space between "10:00" and [CLOSING TIME]
+  // (Angular removes the whitespace between the two tags)
+  .placeholder {
+    margin-left: $space-2;
+  }
 }
 
 @media (min-width: $breakpoint-tablet) {

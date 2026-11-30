@@ -56,10 +56,22 @@ describe('LandingPage', () => {
     expect(links).toEqual(expect.arrayContaining(['/login', '/busy', '/me']));
   });
 
-  it('shows placeholders instead of invented facts', async () => {
+  it('shows the real address and opening time, and a placeholder for the closing time', async () => {
     const el = await render();
-    expect(el.textContent).toContain('[ADDRESS]');
-    expect(el.textContent).toContain('[OPENING HOURS]');
+    expect(el.textContent).toContain('Debar, North Macedonia');
+    expect(el.textContent).toContain('Opens at 10:00');
+    expect(el.textContent).toContain('[CLOSING TIME]'); // not known yet, so not invented
+  });
+
+  it('links to Google Maps in a new tab, safely and with a screen reader hint', async () => {
+    const el = await render();
+    const link = el.querySelector('a.map-link') as HTMLAnchorElement;
+    expect(link.getAttribute('href')).toBe(
+      'https://www.google.com/maps/search/?api=1&query=Empire+Gym+Debar',
+    );
+    expect(link.getAttribute('target')).toBe('_blank'); // new tab
+    expect(link.getAttribute('rel')).toContain('noopener'); // new tab can't control our page
+    expect(link.querySelector('.visually-hidden')?.textContent).toContain('(opens in a new tab)');
   });
 
   it('with reduced motion, every reveal element is visible right away', async () => {
