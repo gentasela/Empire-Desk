@@ -1,0 +1,32 @@
+<!-- Hero: tall section; the logo stays in place (sticky) and shrinks/fades while you scroll -->
+<section class="hero" aria-label="Welcome">
+  <div class="hero-sticky">
+    <!-- The logo IS the page title, so its alt text is the gym's name -->
+    <h1 class="hero-title">
+      <img
+        class="hero-logo"
+        src="empire-logo.png"
+        alt="Empire Gym"
+        width="1092"
+        height="1092"
+        [style.transform]="'scale(' + logoScale() + ')'"
+        [style.opacity]="logoOpacity()"
+      />
+    </h1>
+
+    <!-- "Scroll down" arrow: decoration only, hidden from screen readers -->
+    <svg
+      class="scroll-hint"
+      [class.hidden]="hasScrolled()"
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2.5"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    >
+      <path d="M6 9l6 6 6-6" />
+    </svg>
+  </div>
+</section>

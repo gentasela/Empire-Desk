@@ -3,6 +3,7 @@ import { Component, input } from '@angular/core';
 // Placeholder page for one member (real content comes in a later step)
 @Component({
   selector: 'app-member-detail-page',
+  host: { class: 'page' }, // normal page width (see styles.scss)
   template: `<h1>Member #{{ id() }}</h1>`,
 })
 export class MemberDetailPage {

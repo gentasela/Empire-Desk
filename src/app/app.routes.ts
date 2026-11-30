@@ -5,8 +5,12 @@ import { Routes } from '@angular/router';
 // the first time the user opens that page, so the first load is small.
 // title = the text in the browser tab (screen readers read it too).
 export const routes: Routes = [
-  // "/" goes to the login page for now
-  { path: '', redirectTo: 'login', pathMatch: 'full' },
+  {
+    path: '', // "/" = public landing page of the gym
+    pathMatch: 'full', // only the empty address, not every address
+    title: 'Empire Gym · Empire Desk',
+    loadComponent: () => import('./pages/landing/landing').then((m) => m.LandingPage),
+  },
 
   {
     path: 'login',

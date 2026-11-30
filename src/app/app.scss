@@ -25,13 +25,11 @@
   }
 }
 
-// Page content: centered with a max width so lines don't get too long
+// Page content area. Width and padding are decided by each page
+// (normal pages use the global .page class, the landing page is full width)
 .main {
   flex: 1;
   width: 100%;
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: $space-6 $space-4;
 
   // No ring around the whole page when the skip link focuses it
   &:focus {

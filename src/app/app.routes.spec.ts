@@ -28,8 +28,8 @@ describe('App routes', () => {
     expect(el.querySelector('h1')?.textContent).toContain('Page not found');
   });
 
-  it('redirects "/" to the login page', async () => {
+  it('shows the landing page on "/" (no redirect to /login)', async () => {
     const el = await visit('/');
-    expect(el.querySelector('h1')?.textContent).toContain('Log in');
+    expect(el.querySelector('h1 img')?.getAttribute('alt')).toBe('Empire Gym');
   });
 });

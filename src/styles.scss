@@ -73,6 +73,14 @@ button {
   outline-offset: 2px;
 }
 
+// Normal page: centered with a max width so lines don't get too long
+.page {
+  display: block;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: $space-6 $space-4;
+}
+
 // Hide text visually but keep it for screen readers
 .visually-hidden {
   position: absolute;
