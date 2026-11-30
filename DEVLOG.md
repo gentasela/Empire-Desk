@@ -18,8 +18,27 @@
 - After answering "No" to Angular's analytics question, `angular.json` changed. I checked the change and committed it separately.
 - Claude Code couldn't create the GitHub repo because the GitHub CLI (`gh`) wasn't installed. I created the empty repo on the GitHub website, and Claude Code committed the angular.json change. Then I connected and pushed the project myself with `git remote add` and `git push`.
 - My first `git remote -v` failed with "not a git repository", because I was in my home folder. I moved into the project folder with `cd ~/Desktop/empire-desk` and it worked.
-- `ng build` froze with no output, and the terminal kept hanging. `npx ng build --verbose` showed `ETIMEDOUT ... read`. The cause: my project was on the Desktop, which syncs to iCloud, so reading thousands of files in node_modules timed out. I cloned the project from GitHub into `~/Projects` (not synced) and the build took 2 seconds.
 
 **Where AI helped**
 - Claude (chat) helped me plan the setup steps and fix the npm permission error.
 - Claude Code committed the angular.json change.
+
+## 2026-11-30 — Fixing the frozen build, deploying to Netlify
+
+**What I worked on**
+- Moved the project from the Desktop to `~/Projects/empire-desk`.
+- Added `netlify.toml` (build command, publish folder, Node 24, SPA fallback redirect).
+- Connected GitHub to Netlify: every push to `main` now deploys automatically to empire-desk.netlify.app.
+- Added `CLAUDE.md` with instructions for Claude Code.
+
+**Decisions**
+- Netlify for hosting: free, connects to GitHub, and the SPA fallback is one redirect rule.
+- Kept the site private while building; I'll make it public before the Dec 14 checkpoint.
+- Claude Code instead of Copilot: I'll use Claude Code to build the frontend and backend, so I wrote `CLAUDE.md` instead of `AGENTS.md`. It tells Claude Code to work in small steps, explain the code simply, and never touch my DEVLOG.
+
+**Problems and how I fixed them**
+- New terminals in VS Code stayed blank. The Angular CLI autocompletion line in `~/.zshrc` was hanging on startup, so I removed it with `sed` from the Mac Terminal app.
+- `ng build` and `npm run build` froze with no output. `npx ng build --verbose` showed `ETIMEDOUT ... read`. The cause: my project was on the Desktop, which syncs to iCloud, so reading thousands of files in node_modules timed out. I cloned the project from GitHub into `~/Projects` (not synced), ran `npm install`, and the build took 2 seconds.
+
+**Where AI helped**
+- Claude (chat) found the iCloud problem from the `ETIMEDOUT` error and walked me through the Netlify setup.
