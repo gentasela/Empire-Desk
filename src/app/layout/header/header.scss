@@ -12,13 +12,23 @@
   border-bottom: 1px solid $color-border;
 }
 
-// "EMPIRE DESK" in bold gold capitals
+// "EMPIRE DESK" in bold gold capitals, logo on the left
 .brand {
+  display: flex;
+  align-items: center;
+  gap: $space-2;
   color: $color-gold;
   font-size: $font-size-lg;
   font-weight: 800;
   letter-spacing: 0.12em;
   text-decoration: none;
+}
+
+// Small logo; width/height in the HTML stop the page from jumping while it loads
+.brand-logo {
+  height: 40px;
+  width: 40px;
+  border-radius: $radius-sm;
 }
 
 // Menu button: outlined, not filled, so it looks lighter than real actions

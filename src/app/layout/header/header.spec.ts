@@ -22,6 +22,13 @@ describe('Header', () => {
     expect(el.querySelector('.brand')?.textContent).toContain('EMPIRE DESK');
   });
 
+  it('shows the logo as decoration (empty alt)', async () => {
+    const el = await render();
+    const logo = el.querySelector('.brand img');
+    expect(logo?.getAttribute('src')).toBe('empire-logo-icon.png'); // the right file
+    expect(logo?.getAttribute('alt')).toBe(''); // screen readers skip it
+  });
+
   it('shows the main navigation with links', async () => {
     const el = await render();
     const nav = el.querySelector('nav[aria-label="Main"]');
