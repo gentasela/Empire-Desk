@@ -1,32 +1,39 @@
-// Design variables for Empire Desk — the ONLY place colors, spacing,
-// font sizes and radius are defined. Use them with: @use 'variables' as *;
+// Design variables for Empire Desk — the ONLY place colors, fonts, spacing
+// and radius are defined. Use them with: @use 'variables' as *;
 // Contrast ratios are measured against $color-bg (WCAG AA needs 4.5:1 for text).
 
-// ---- Colors ----
-$color-bg: #0e0e10; // near-black page background
-$color-surface: #1a1a1e; // cards, header, footer (slightly lighter)
-$color-border: #2e2e34; // thin lines between areas
-$color-text: #f5f5f5; // main text (≈18:1)
-$color-text-muted: #a8a8b0; // secondary text (≈8:1)
+// ---- Colors (warm, premium) ----
+$color-bg: #0b0907; // warm near-black page background
+$color-surface: #17130f; // cards, header, footer (slightly lighter)
+$color-border: #2e2720; // thin lines between areas
+$color-text: #f3ede4; // warm off-white main text (17:1)
+$color-text-muted: #a89f94; // secondary text (7.6:1; 7.1:1 on surface)
 
-$color-gold: #e0b03c; // brand accent: logo, links, buttons (≈10:1)
-$color-gold-hover: #f0c454; // lighter gold for hover
-$color-on-gold: #0e0e10; // dark text on gold buttons (≈10:1)
+$color-gold: #c9a063; // brand accent: labels, links, buttons (8.2:1)
+$color-gold-hover: #ddb679; // lighter gold for hover (10.5:1)
+$color-on-gold: $color-bg; // dark text on gold buttons (8.2:1)
 
-$color-success: #4ade80; // status only: membership active (≈11:1)
-$color-danger: #f87171; // status only: membership expired (≈7:1)
+$color-success: #4ade80; // status only: membership active (11.4:1)
+$color-danger: #f87171; // status only: membership expired (7.2:1)
 
 $color-focus: $color-gold; // keyboard focus ring
 
-// ---- Font ----
-// System fonts: no downloads, fast, look native on every device
-$font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+// ---- Fonts (installed with npm, loaded in angular.json "styles") ----
+// Serif for headlines: elegant, like a printed menu
+$font-serif: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+// Sans-serif for body text, buttons and labels: very readable on screens
+$font-sans: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
 
-$font-size-sm: 0.875rem; // 14px — small labels
+// Only these two weights are loaded, so only use these
+$weight-regular: 400;
+$weight-semibold: 600;
+
+$font-size-xs: 0.75rem; // 12px — small labels
+$font-size-sm: 0.875rem; // 14px — small text
 $font-size-md: 1rem; // 16px — normal text
-$font-size-lg: 1.25rem; // 20px — sub-headings
-$font-size-xl: 1.75rem; // 28px — page titles
-$font-size-xxl: 2.5rem; // 40px — big numbers (busy meter, stats)
+$font-size-lg: 1.5rem; // 24px — small headlines (h3)
+$font-size-xl: 2.5rem; // 40px — section headlines (h2)
+$font-size-xxl: 3.5rem; // 56px — page titles (h1), big numbers
 
 // ---- Spacing (multiples of 4px) ----
 $space-1: 0.25rem; // 4px
@@ -36,10 +43,10 @@ $space-4: 1rem; // 16px
 $space-6: 1.5rem; // 24px
 $space-8: 2rem; // 32px
 
-// ---- Border radius ----
-$radius-sm: 4px; // inputs, small buttons
-$radius-md: 8px; // buttons, cards
-$radius-lg: 16px; // big cards (QR card)
+// ---- Border radius (small = sharper, more elegant) ----
+$radius-sm: 2px; // buttons, inputs
+$radius-md: 4px; // small cards
+$radius-lg: 8px; // big cards (QR card)
 
 // ---- Screen sizes (for @media) ----
 $breakpoint-tablet: 768px; // front-desk tablet and bigger

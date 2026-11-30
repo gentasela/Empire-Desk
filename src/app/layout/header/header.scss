@@ -1,54 +1,103 @@
 @use 'variables' as *;
 
-// Bar layout: brand left, menu button / nav right
+// Bar layout. Phones: brand + menu button, the open menu shows languages and links below.
+// Bigger screens: brand, links, languages in one row.
 .header {
   display: flex;
   flex-wrap: wrap; // on phones the open nav drops to its own row
   align-items: center;
-  justify-content: space-between;
-  gap: $space-2;
+  gap: $space-2 $space-4;
   padding: $space-3 $space-4;
   background: $color-surface;
   border-bottom: 1px solid $color-border;
 }
 
-// "EMPIRE DESK" in bold gold capitals, logo on the left
+// "EMPIRE GYM": elegant serif capitals, spaced out
 .brand {
   display: flex;
   align-items: center;
   gap: $space-2;
-  color: $color-gold;
-  font-size: $font-size-lg;
-  font-weight: 800;
+  margin-right: auto; // pushes everything else to the right
+  color: $color-text;
+  font-family: $font-serif;
+  font-size: 1.125rem; // smaller on phones so brand + menu button fit in one row
+  font-weight: $weight-semibold; // a bit heavier: thin serif is hard to read this small
   letter-spacing: 0.12em;
+  text-transform: uppercase;
   text-decoration: none;
+
+  &:hover {
+    color: $color-text;
+  }
 }
 
-// Small logo; width/height in the HTML stop the page from jumping while it loads
+.brand-gold {
+  color: $color-gold;
+}
+
+// Cropped bodybuilder; width/height in the HTML stop the page from jumping while it loads
 .brand-logo {
-  height: 40px;
-  width: 40px;
-  border-radius: $radius-sm;
+  height: 32px; // 40px from tablet up
+  width: auto;
+}
+
+// EN · MK · AL: small text buttons, no box.
+// Phones: hidden until the menu is opened, then on its own row
+.lang {
+  display: none;
+  align-items: center;
+  gap: $space-1;
+  width: 100%;
+}
+
+.menu-open .lang {
+  display: flex;
+}
+
+.lang-button {
+  padding: $space-2 $space-1;
+  border: none;
+  border-bottom: 1px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: $color-text-muted;
+  font-size: $font-size-xs;
+  letter-spacing: 0.2em;
+
+  &:hover {
+    background: transparent;
+    color: $color-text;
+  }
+
+  // Chosen language: gold and underlined (not color alone)
+  &[aria-pressed='true'] {
+    color: $color-gold;
+    border-bottom-color: $color-gold;
+  }
+}
+
+.lang-dot {
+  color: $color-text-muted;
 }
 
 // Menu button: outlined, not filled, so it looks lighter than real actions
 .menu-button {
+  padding: $space-2 $space-4;
   background: transparent;
   color: $color-gold;
-
-  &:hover {
-    color: $color-on-gold;
-  }
 }
 
 // Phones: nav is hidden until the menu is opened, then full width
 .nav {
   display: none;
   width: 100%;
+}
 
-  &.open {
-    display: block;
-  }
+.menu-open .nav {
+  display: block;
+}
+
+.nav {
 
   ul {
     margin: 0;
@@ -59,8 +108,10 @@
   a {
     display: block; // big tap target on phones
     padding: $space-3 $space-2;
-    border-radius: $radius-sm;
     color: $color-text;
+    font-size: $font-size-xs;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
     text-decoration: none;
 
     &:hover {
@@ -75,8 +126,20 @@
   }
 }
 
-// Tablet and bigger: hide the menu button, show links in a row
+// Tablet and bigger: no menu button, links and languages always visible in a row.
+// "order" puts the language switch at the far right; in the HTML it comes
+// before the nav so the phone menu reads: menu button → languages → links.
 @media (min-width: $breakpoint-tablet) {
+  .brand {
+    gap: $space-3;
+    font-size: $font-size-lg;
+    letter-spacing: 0.15em;
+  }
+
+  .brand-logo {
+    height: 40px;
+  }
+
   .menu-button {
     display: none;
   }
@@ -87,7 +150,13 @@
 
     ul {
       display: flex;
-      gap: $space-1;
+      gap: $space-2;
     }
+  }
+
+  .lang {
+    display: flex;
+    width: auto;
+    order: 1;
   }
 }

@@ -15,7 +15,7 @@ describe('App shell', () => {
     await fixture.whenStable();
     const el = fixture.nativeElement as HTMLElement;
 
-    expect(el.querySelector('header')?.textContent).toContain('EMPIRE DESK'); // brand
+    expect(el.querySelector('header')?.textContent).toContain('Empire Gym'); // brand
     expect(el.querySelector('nav[aria-label="Main"]')).toBeTruthy(); // navigation
     expect(el.querySelector('main#main')).toBeTruthy(); // main content area
     expect(el.querySelector('footer')).toBeTruthy(); // footer

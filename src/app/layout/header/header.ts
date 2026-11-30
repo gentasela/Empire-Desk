@@ -7,6 +7,13 @@ interface NavLink {
   label: string; // text the user sees
 }
 
+// One choice in the language switch
+interface Language {
+  code: 'en' | 'mk' | 'sq'; // official language code (Albanian is "sq")
+  short: string; // what the button shows
+  name: string; // full name, read by screen readers
+}
+
 // Top bar: brand + navigation (collapses into a menu on phones)
 @Component({
   selector: 'app-header',
@@ -20,6 +27,16 @@ interface NavLink {
 export class Header {
   // Is the phone menu open? (signal = value the template reacts to)
   protected readonly menuOpen = signal(false);
+
+  // Languages in the switch. Only the look for now; translation comes later.
+  protected readonly languages: Language[] = [
+    { code: 'en', short: 'EN', name: 'English' },
+    { code: 'mk', short: 'MK', name: 'Македонски' },
+    { code: 'sq', short: 'AL', name: 'Shqip' },
+  ];
+
+  // The chosen language (English for now)
+  protected readonly language = signal<Language['code']>('en');
 
   // Navigation links, shown in this order
   protected readonly links: NavLink[] = [

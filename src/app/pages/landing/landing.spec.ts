@@ -35,10 +35,18 @@ describe('LandingPage', () => {
       .map((h) => h.textContent?.replace(/\s+/g, ' ').trim())
       .join(' | ');
 
-    expect(headings).toContain('Train hard.');
+    expect(headings).toContain('Iron.');
+    expect(headings).toContain('Sweat.');
+    expect(headings).toContain('Discipline.');
     expect(headings).toContain('How it works');
     expect(headings).toContain('See how busy Empire is before you leave home');
     expect(headings).toContain('Ready to train?');
+  });
+
+  it('shows the label and the sentence under the big words', async () => {
+    const el = await render();
+    expect(el.querySelector('.statement .label')?.textContent).toContain('Empire Gym · Debar');
+    expect(el.querySelector('.statement-sub')?.textContent).toContain('A real weights gym in Debar.');
   });
 
   it('has buttons that link to /login, /busy and /me', async () => {

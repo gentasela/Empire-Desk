@@ -14,25 +14,43 @@ body {
   min-height: 100vh;
   background: $color-bg;
   color: $color-text;
-  font-family: $font-family;
+  font-family: $font-sans;
   font-size: $font-size-md;
-  line-height: 1.5;
+  line-height: 1.7; // relaxed, easy to read
 }
 
-// Headings: bold and tight
+// Headlines: elegant serif, regular weight (big size does the work, not boldness)
 h1,
 h2,
 h3 {
   margin: 0 0 $space-4;
-  line-height: 1.2;
+  font-family: $font-serif;
+  font-weight: $weight-regular;
+  line-height: 1.1;
 }
 
 h1 {
-  font-size: $font-size-xl;
+  font-size: $font-size-xxl;
 }
 
 h2 {
+  font-size: $font-size-xl;
+}
+
+h3 {
   font-size: $font-size-lg;
+}
+
+// Small gold label above a headline, e.g. "EMPIRE GYM · DEBAR".
+// Write the text normally; CSS makes it uppercase (screen readers read it better).
+.label {
+  margin: 0 0 $space-3;
+  color: $color-gold;
+  font-family: $font-sans;
+  font-size: $font-size-xs;
+  font-weight: $weight-semibold;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
 }
 
 // Links: gold, underlined so they don't rely on color alone
@@ -53,12 +71,15 @@ button,
   font: inherit; // buttons don't inherit the font by default
   cursor: pointer;
   text-decoration: none;
-  padding: $space-2 $space-4;
-  border: 2px solid $color-gold;
-  border-radius: $radius-md;
+  padding: $space-3 $space-6;
+  border: 1px solid $color-gold;
+  border-radius: $radius-sm;
   background: $color-gold;
   color: $color-on-gold;
-  font-weight: 600;
+  font-size: $font-size-sm;
+  font-weight: $weight-semibold;
+  letter-spacing: 0.12em; // spaced-out capitals look premium
+  text-transform: uppercase;
 
   &:hover {
     background: $color-gold-hover;

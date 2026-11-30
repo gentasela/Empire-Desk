@@ -19,13 +19,13 @@ describe('Header', () => {
 
   it('shows the brand', async () => {
     const el = await render();
-    expect(el.querySelector('.brand')?.textContent).toContain('EMPIRE DESK');
+    expect(el.querySelector('.brand')?.textContent).toContain('Empire Gym');
   });
 
   it('shows the logo as decoration (empty alt)', async () => {
     const el = await render();
     const logo = el.querySelector('.brand img');
-    expect(logo?.getAttribute('src')).toBe('empire-logo-icon.png'); // the right file
+    expect(logo?.getAttribute('src')).toBe('empire-logo-mark.png'); // the right file
     expect(logo?.getAttribute('alt')).toBe(''); // screen readers skip it
   });
 
@@ -34,6 +34,15 @@ describe('Header', () => {
     const nav = el.querySelector('nav[aria-label="Main"]');
     expect(nav).toBeTruthy(); // the nav exists
     expect(nav?.querySelectorAll('a').length).toBe(6); // all 6 links
+  });
+
+  it('has a language switch with EN chosen', async () => {
+    const el = await render();
+    const buttons = el.querySelectorAll('[aria-label="Language"] button');
+    expect(buttons.length).toBe(3); // EN, MK, AL
+    expect(buttons[0].textContent).toContain('EN');
+    expect(buttons[0].getAttribute('aria-pressed')).toBe('true'); // chosen
+    expect(buttons[1].getAttribute('aria-pressed')).toBe('false');
   });
 
   it('opens and closes the menu with aria-expanded', async () => {

@@ -1,9 +1,9 @@
-<header class="header">
+<header class="header" [class.menu-open]="menuOpen()">
   <!-- Brand: logo + name, links back to the start page -->
   <a class="brand" routerLink="/">
     <!-- alt="" because the text next to it already says the name (decoration only) -->
-    <img class="brand-logo" src="empire-logo-icon.png" alt="" width="40" height="40" />
-    EMPIRE DESK
+    <img class="brand-logo" src="empire-logo-mark.png" alt="" width="73" height="40" />
+    <span>Empire <span class="brand-gold">Gym</span></span>
   </a>
 
   <!-- Menu button: only visible on phones -->
@@ -17,8 +17,29 @@
     Menu
   </button>
 
+  <!-- Language switch (only the look for now; translations come later).
+       On phones it is inside the opened menu, on bigger screens always visible. -->
+  <div class="lang" role="group" aria-label="Language">
+    @for (lang of languages; track lang.code; let last = $last) {
+      <!-- aria-pressed tells screen readers which language is chosen -->
+      <button
+        type="button"
+        class="lang-button"
+        [attr.aria-pressed]="language() === lang.code"
+        (click)="language.set(lang.code)"
+      >
+        {{ lang.short }}
+        <!-- Full name for screen readers, in that language -->
+        <span class="visually-hidden" [attr.lang]="lang.code">{{ lang.name }}</span>
+      </button>
+      @if (!last) {
+        <span class="lang-dot" aria-hidden="true">·</span>
+      }
+    }
+  </div>
+
   <!-- Main navigation; on phones it's shown only when the menu is open -->
-  <nav id="main-nav" class="nav" aria-label="Main" [class.open]="menuOpen()">
+  <nav id="main-nav" class="nav" aria-label="Main">
     <ul>
       @for (link of links; track link.path) {
         <li>

@@ -31,15 +31,20 @@
   </div>
 </section>
 
-<!-- Statement: three big lines appear one after another -->
+<!-- Statement: label, three big words one after another, then a short sentence -->
 <section class="section statement" aria-labelledby="statement-title">
-  <h2 id="statement-title" class="statement-text">
-    <span class="line" appReveal>Train hard.</span>
-    <span class="line" appReveal [appRevealDelay]="250">Check in fast.</span>
-    <span class="line" appReveal [appRevealDelay]="500">
-      Never wait for a <span class="gold">crowded gym.</span>
-    </span>
-  </h2>
+  <div>
+    <!-- Written normally; CSS shows it in capitals -->
+    <p class="label" appReveal>Empire Gym · Debar</p>
+    <h2 id="statement-title" class="statement-text">
+      <span class="line" appReveal [appRevealDelay]="150">Iron.</span>
+      <span class="line" appReveal [appRevealDelay]="300">Sweat.</span>
+      <span class="line gold" appReveal [appRevealDelay]="450">Discipline.</span>
+    </h2>
+    <p class="statement-sub" appReveal [appRevealDelay]="600">
+      A real weights gym in Debar. Check in with your phone and train without the crowd.
+    </p>
+  </div>
 
   <!-- Weight plate: decoration that turns while you scroll -->
   <svg
@@ -72,7 +77,8 @@
         <rect x="3" y="14" width="7" height="7" rx="1" />
         <path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 20h1M20 14h1" />
       </svg>
-      <h3>1. Show your QR card</h3>
+      <p class="label">Step 1</p>
+      <h3>Show your QR card</h3>
       <p>Open "My card" on your phone. The code changes every 30 seconds.</p>
     </li>
 
@@ -82,7 +88,8 @@
         <path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3" />
         <path d="M3 12h18" />
       </svg>
-      <h3>2. The desk scans it</h3>
+      <p class="label">Step 2</p>
+      <h3>The desk scans it</h3>
       <p>The front desk tablet reads your code with its camera.</p>
     </li>
 
@@ -92,7 +99,8 @@
         <circle cx="12" cy="12" r="9" />
         <path d="M8 12.5l2.5 2.5L16 9.5" />
       </svg>
-      <h3>3. You're in</h3>
+      <p class="label">Step 3</p>
+      <h3>You're in</h3>
       <p>Your visit is saved. Go train.</p>
     </li>
   </ol>
@@ -117,11 +125,11 @@
 
   <dl class="info">
     <div>
-      <dt>Address</dt>
+      <dt class="label">Address</dt>
       <dd><span class="placeholder">[ADDRESS]</span></dd>
     </div>
     <div>
-      <dt>Opening hours</dt>
+      <dt class="label">Opening hours</dt>
       <dd><span class="placeholder">[OPENING HOURS]</span></dd>
     </div>
   </dl>
