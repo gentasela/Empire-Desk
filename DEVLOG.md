@@ -18,6 +18,7 @@
 - After answering "No" to Angular's analytics question, `angular.json` changed. I checked the change and committed it separately.
 - Claude Code couldn't create the GitHub repo because the GitHub CLI (`gh`) wasn't installed. I created the empty repo on the GitHub website, and Claude Code committed the angular.json change. Then I connected and pushed the project myself with `git remote add` and `git push`.
 - My first `git remote -v` failed with "not a git repository", because I was in my home folder. I moved into the project folder with `cd ~/Desktop/empire-desk` and it worked.
+- `ng build` froze with no output, and the terminal kept hanging. `npx ng build --verbose` showed `ETIMEDOUT ... read`. The cause: my project was on the Desktop, which syncs to iCloud, so reading thousands of files in node_modules timed out. I cloned the project from GitHub into `~/Projects` (not synced) and the build took 2 seconds.
 
 **Where AI helped**
 - Claude (chat) helped me plan the setup steps and fix the npm permission error.

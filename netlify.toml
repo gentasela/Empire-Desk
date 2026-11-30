@@ -1,0 +1,19 @@
+# Netlify settings for Empire Desk
+
+[build]
+  # Command Netlify runs to build the app
+  command = "npm run build"
+  # Folder with the finished files to put online
+  publish = "dist/empire-desk/browser"
+
+[build.environment]
+  # Use the same Node.js version as on my laptop
+  NODE_VERSION = "24"
+
+# SPA fallback: send every address to index.html,
+# so Angular's router can show the right page
+# (refreshing /members/5 won't give a 404)
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
