@@ -1,2 +1,14 @@
-<!-- The router shows the current page here -->
-<router-outlet />
+<!-- Skip link: first thing keyboard users reach; jumps over the navigation -->
+<a class="skip-link" href="#main" (click)="skipToMain($event)">Skip to content</a>
+
+<app-header />
+
+<!-- tabindex="-1" lets the skip link move focus here -->
+<main id="main" class="main" tabindex="-1">
+  <!-- The router shows the current page here -->
+  <router-outlet />
+</main>
+
+<footer class="footer">
+  <p>Empire gym · Debar</p>
+</footer>

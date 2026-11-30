@@ -1,0 +1,52 @@
+@use 'variables' as *;
+
+// Shell layout: header on top, main fills the space, footer at the bottom
+:host {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+// Skip link: hidden above the screen until it gets keyboard focus
+.skip-link {
+  position: absolute;
+  top: $space-2;
+  left: $space-2;
+  z-index: 10;
+  padding: $space-2 $space-4;
+  border-radius: $radius-md;
+  background: $color-gold;
+  color: $color-on-gold;
+  font-weight: 600;
+  transform: translateY(-200%); // moved out of view
+
+  &:focus {
+    transform: none; // slides into view when focused
+  }
+}
+
+// Page content: centered with a max width so lines don't get too long
+.main {
+  flex: 1;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: $space-6 $space-4;
+
+  // No ring around the whole page when the skip link focuses it
+  &:focus {
+    outline: none;
+  }
+}
+
+.footer {
+  padding: $space-4;
+  border-top: 1px solid $color-border;
+  color: $color-text-muted;
+  font-size: $font-size-sm;
+  text-align: center;
+
+  p {
+    margin: 0;
+  }
+}

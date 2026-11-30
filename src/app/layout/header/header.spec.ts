@@ -1,0 +1,47 @@
+import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { Header } from './header';
+
+describe('Header', () => {
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [Header],
+      providers: [provideRouter([])], // routerLink needs a router
+    }).compileComponents();
+  });
+
+  // Small helper: build the header and return its HTML element
+  async function render(): Promise<HTMLElement> {
+    const fixture = TestBed.createComponent(Header);
+    await fixture.whenStable(); // wait until the template is drawn
+    return fixture.nativeElement as HTMLElement;
+  }
+
+  it('shows the brand', async () => {
+    const el = await render();
+    expect(el.querySelector('.brand')?.textContent).toContain('EMPIRE DESK');
+  });
+
+  it('shows the main navigation with links', async () => {
+    const el = await render();
+    const nav = el.querySelector('nav[aria-label="Main"]');
+    expect(nav).toBeTruthy(); // the nav exists
+    expect(nav?.querySelectorAll('a').length).toBe(6); // all 6 links
+  });
+
+  it('opens and closes the menu with aria-expanded', async () => {
+    const fixture = TestBed.createComponent(Header);
+    await fixture.whenStable();
+    const button = fixture.nativeElement.querySelector('.menu-button') as HTMLButtonElement;
+
+    expect(button.getAttribute('aria-expanded')).toBe('false'); // closed at start
+
+    button.click(); // open
+    await fixture.whenStable();
+    expect(button.getAttribute('aria-expanded')).toBe('true');
+
+    button.click(); // close again
+    await fixture.whenStable();
+    expect(button.getAttribute('aria-expanded')).toBe('false');
+  });
+});

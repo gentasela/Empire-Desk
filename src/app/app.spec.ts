@@ -1,16 +1,35 @@
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { App } from './app';
 
-describe('App', () => {
+describe('App shell', () => {
   beforeEach(async () => {
-    // Set up a test module that only contains the root component
     await TestBed.configureTestingModule({
       imports: [App],
+      providers: [provideRouter([])], // the shell uses router links and an outlet
     }).compileComponents();
   });
 
-  it('should create the app', () => {
-    const fixture = TestBed.createComponent(App); // build the component
-    expect(fixture.componentInstance).toBeTruthy(); // it exists
+  it('renders the brand, navigation, main and footer', async () => {
+    const fixture = TestBed.createComponent(App);
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+
+    expect(el.querySelector('header')?.textContent).toContain('EMPIRE DESK'); // brand
+    expect(el.querySelector('nav[aria-label="Main"]')).toBeTruthy(); // navigation
+    expect(el.querySelector('main#main')).toBeTruthy(); // main content area
+    expect(el.querySelector('footer')).toBeTruthy(); // footer
+  });
+
+  it('has a skip link that moves focus to main', async () => {
+    const fixture = TestBed.createComponent(App);
+    await fixture.whenStable();
+    document.body.appendChild(fixture.nativeElement); // focus only works in the page
+
+    const skip = fixture.nativeElement.querySelector('.skip-link') as HTMLAnchorElement;
+    skip.click();
+
+    expect(document.activeElement?.id).toBe('main');
+    fixture.nativeElement.remove(); // clean up
   });
 });

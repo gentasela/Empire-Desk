@@ -1,0 +1,83 @@
+@use 'variables' as *;
+
+// Bar layout: brand left, menu button / nav right
+.header {
+  display: flex;
+  flex-wrap: wrap; // on phones the open nav drops to its own row
+  align-items: center;
+  justify-content: space-between;
+  gap: $space-2;
+  padding: $space-3 $space-4;
+  background: $color-surface;
+  border-bottom: 1px solid $color-border;
+}
+
+// "EMPIRE DESK" in bold gold capitals
+.brand {
+  color: $color-gold;
+  font-size: $font-size-lg;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-decoration: none;
+}
+
+// Menu button: outlined, not filled, so it looks lighter than real actions
+.menu-button {
+  background: transparent;
+  color: $color-gold;
+
+  &:hover {
+    color: $color-on-gold;
+  }
+}
+
+// Phones: nav is hidden until the menu is opened, then full width
+.nav {
+  display: none;
+  width: 100%;
+
+  &.open {
+    display: block;
+  }
+
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  a {
+    display: block; // big tap target on phones
+    padding: $space-3 $space-2;
+    border-radius: $radius-sm;
+    color: $color-text;
+    text-decoration: none;
+
+    &:hover {
+      color: $color-gold-hover;
+    }
+
+    // Current page: gold and underlined (not color alone)
+    &.active {
+      color: $color-gold;
+      text-decoration: underline;
+    }
+  }
+}
+
+// Tablet and bigger: hide the menu button, show links in a row
+@media (min-width: $breakpoint-tablet) {
+  .menu-button {
+    display: none;
+  }
+
+  .nav {
+    display: block;
+    width: auto;
+
+    ul {
+      display: flex;
+      gap: $space-1;
+    }
+  }
+}
