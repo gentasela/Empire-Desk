@@ -1,4 +1,4 @@
-<section class="login" aria-labelledby="login-title">
+<section class="form-page" aria-labelledby="login-title">
   <!-- Big gold logo with the same soft glow as the landing page -->
   <div class="logo-wrap">
     <img
@@ -12,14 +12,14 @@
 
   <p class="label">{{ 'landing.hero.label' | translate }}</p>
   <h1 id="login-title">{{ 'pages.login' | translate }}</h1>
-  <p class="intro">{{ 'login.intro' | translate }}</p>
+  <p class="form-intro">{{ 'login.intro' | translate }}</p>
 
   <!-- Server errors (wrong password, server down...).
        role="alert" is ALWAYS in the page; when text appears inside it,
        screen readers read it out immediately. -->
   <div role="alert">
     @if (serverErrorKey(); as key) {
-      <p class="alert">{{ key | translate }}</p>
+      <p class="form-alert">{{ key | translate }}</p>
     }
   </div>
 
@@ -67,7 +67,7 @@
     </div>
 
     <!-- Disabled while waiting, so nobody sends the form twice -->
-    <button type="submit" class="submit" [disabled]="sending()">
+    <button type="submit" class="form-submit" [disabled]="sending()">
       {{ (sending() ? 'login.sending' : 'login.submit') | translate }}
     </button>
   </form>
