@@ -1,12 +1,13 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { provideTestTranslations } from '../testing/translations';
 import { App } from './app';
 
 describe('App shell', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [App],
-      providers: [provideRouter([])], // the shell uses router links and an outlet
+      providers: [provideRouter([]), provideTestTranslations()], // router + real texts
     }).compileComponents();
   });
 

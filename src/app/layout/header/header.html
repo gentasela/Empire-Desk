@@ -14,19 +14,19 @@
     [attr.aria-expanded]="menuOpen()"
     (click)="toggleMenu()"
   >
-    Menu
+    {{ 'header.menu' | translate }}
   </button>
 
-  <!-- Language switch (only the look for now; translations come later).
-       On phones it is inside the opened menu, on bigger screens always visible. -->
-  <div class="lang" role="group" aria-label="Language">
+  <!-- Language switch. On phones it is inside the opened menu,
+       on bigger screens always visible. -->
+  <div class="lang" role="group" [attr.aria-label]="'header.language' | translate">
     @for (lang of languages; track lang.code; let last = $last) {
       <!-- aria-pressed tells screen readers which language is chosen -->
       <button
         type="button"
         class="lang-button"
-        [attr.aria-pressed]="language() === lang.code"
-        (click)="language.set(lang.code)"
+        [attr.aria-pressed]="languageService.language() === lang.code"
+        (click)="languageService.use(lang.code)"
       >
         {{ lang.short }}
         <!-- Full name for screen readers, in that language -->
@@ -39,7 +39,7 @@
   </div>
 
   <!-- Main navigation; on phones it's shown only when the menu is open -->
-  <nav id="main-nav" class="nav" aria-label="Main">
+  <nav id="main-nav" class="nav" [attr.aria-label]="'header.mainNav' | translate">
     <ul>
       @for (link of links; track link.path) {
         <li>
@@ -50,7 +50,7 @@
             ariaCurrentWhenActive="page"
             (click)="closeMenu()"
           >
-            {{ link.label }}
+            {{ link.labelKey | translate }}
           </a>
         </li>
       }

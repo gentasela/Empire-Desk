@@ -1,0 +1,15 @@
+{
+  "header": {
+    "menu": "Menu",
+    "language": "Language",
+    "mainNav": "Main"
+  },
+  "nav": {
+    "desk": "Front desk",
+    "members": "Members",
+    "me": "My card",
+    "busy": "How busy",
+    "stats": "Stats",
+    "login": "Log in"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "header": {
+    "menu": "Menyja",
+    "language": "Gjuha",
+    "mainNav": "Kryesore"
+  },
+  "nav": {
+    "desk": "Recepsioni",
+    "members": "Anëtarët",
+    "me": "Karta ime",
+    "busy": "Sa plot është",
+    "stats": "Statistikat",
+    "login": "Hyr"
+  }
+}
