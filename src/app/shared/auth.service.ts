@@ -1,0 +1,114 @@
+import { HttpClient } from '@angular/common/http';
+import { computed, inject, Injectable, signal } from '@angular/core';
+import { Router } from '@angular/router';
+import { map, Observable } from 'rxjs';
+import { environment } from '../../environments/environment';
+import { isRole, readSavedSession, Role, Session } from '../logic/auth';
+
+// Where the session is saved in the browser
+const STORAGE_KEY = 'empire-desk.session';
+
+// What POST /api/auth/login answers
+interface LoginResponse {
+  token: string;
+  expiresAt: string; // ISO date, e.g. "2026-12-01T22:00:00Z"
+  role: string; // checked with isRole() before we trust it
+}
+
+// The logged-in user, as components see it (no token: they don't need it)
+export interface CurrentUser {
+  email: string;
+  role: Role;
+}
+
+// Read the saved session. localStorage can throw (e.g. private mode), so try/catch.
+function loadSession(): Session | null {
+  try {
+    return readSavedSession(localStorage.getItem(STORAGE_KEY), Date.now());
+  } catch {
+    return null; // can't read: behave as if logged out
+  }
+}
+
+// Save (or, with null, delete) the session. If it fails the app still works,
+// you just have to log in again after a page reload.
+function storeSession(session: Session | null): void {
+  try {
+    if (session) localStorage.setItem(STORAGE_KEY, JSON.stringify(session));
+    else localStorage.removeItem(STORAGE_KEY);
+  } catch {
+    // ignore: staying logged in after a reload is nice to have, not required
+  }
+}
+
+// Knows who is logged in, logs in and out
+@Injectable({ providedIn: 'root' })
+export class AuthService {
+  private readonly http = inject(HttpClient);
+  private readonly router = inject(Router);
+
+  // The whole session (with the token). Starts with the saved one, if still valid.
+  private readonly session = signal<Session | null>(loadSession());
+
+  // Timer that logs out when the token expires (while the app stays open)
+  private expiryTimer?: ReturnType<typeof setTimeout>;
+
+  // Read-only signals for components
+  readonly user = computed<CurrentUser | null>(() => {
+    const session = this.session();
+    return session ? { email: session.email, role: session.role } : null;
+  });
+  readonly isLoggedIn = computed(() => this.session() !== null);
+
+  constructor() {
+    this.startExpiryTimer(); // a restored session also needs its timer
+  }
+
+  // The token for the interceptor, or null when logged out
+  token(): string | null {
+    return this.session()?.token ?? null;
+  }
+
+  // Send email + password to the backend. On success: save the session and
+  // return the role (the login page uses it to pick the start page).
+  // On failure the HTTP error goes to the caller, who shows the message.
+  login(email: string, password: string): Observable<Role> {
+    return this.http
+      .post<LoginResponse>(`${environment.apiUrl}/api/auth/login`, { email, password })
+      .pipe(
+        map((response) => {
+          // Never trust data blindly, not even from our own backend
+          if (!isRole(response.role)) throw new Error(`Unknown role: ${response.role}`);
+
+          const session: Session = {
+            token: response.token,
+            expiresAt: response.expiresAt,
+            email, // the backend's answer has no email; it's the one we just used
+            role: response.role,
+          };
+          this.session.set(session); // header, guards etc. update
+          storeSession(session); // remember it after a reload
+          this.startExpiryTimer();
+          return session.role;
+        }),
+      );
+  }
+
+  // Forget the session and go to the login page
+  logout(): void {
+    clearTimeout(this.expiryTimer);
+    this.session.set(null);
+    storeSession(null);
+    this.router.navigateByUrl('/login');
+  }
+
+  // Log out automatically at the moment the token expires
+  private startExpiryTimer(): void {
+    clearTimeout(this.expiryTimer); // never two timers at once
+    const session = this.session();
+    if (!session) return;
+
+    const msLeft = Date.parse(session.expiresAt) - Date.now();
+    this.expiryTimer = setTimeout(() => this.logout(), msLeft); // tokens live 12 hours
+  }
+}

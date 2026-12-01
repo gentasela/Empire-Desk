@@ -1,0 +1,65 @@
+// Pure login rules: no Angular, no browser, so they're easy to test.
+
+// The three kinds of users the backend knows
+export type Role = 'OWNER' | 'DESK' | 'MEMBER';
+
+// All roles, for checking a value
+export const ROLES: readonly Role[] = ['OWNER', 'DESK', 'MEMBER'];
+
+// Is this value one of our roles? (e.g. something read from localStorage)
+export function isRole(value: unknown): value is Role {
+  return ROLES.includes(value as Role);
+}
+
+// Everything we remember about a logged-in user
+export interface Session {
+  token: string; // the JWT the backend gave us, sent with every API call
+  expiresAt: string; // when the token stops working, e.g. "2026-12-01T22:00:00Z"
+  email: string;
+  role: Role;
+}
+
+// Is the token expired at this moment? (now = milliseconds, like Date.now())
+// A date we can't read counts as expired: better to log in again than to trust it.
+export function isTokenExpired(expiresAt: string, now: number): boolean {
+  const end = Date.parse(expiresAt); // ISO text → milliseconds, or NaN if invalid
+  return Number.isNaN(end) || end <= now;
+}
+
+// The page each role starts on after logging in
+export function startPageForRole(role: Role): string {
+  switch (role) {
+    case 'OWNER':
+      return '/members';
+    case 'DESK':
+      return '/desk';
+    case 'MEMBER':
+      return '/me';
+  }
+}
+
+// Turn the text saved in localStorage back into a session.
+// Returns null if nothing was saved, the text is broken, or the token is expired.
+export function readSavedSession(saved: string | null, now: number): Session | null {
+  if (!saved) return null; // nothing saved
+
+  let data: Partial<Session>;
+  try {
+    data = JSON.parse(saved); // text → object
+  } catch {
+    return null; // not valid JSON (someone edited it, or an old format)
+  }
+
+  // Check every field: localStorage can contain anything
+  const valid =
+    typeof data === 'object' &&
+    data !== null &&
+    typeof data.token === 'string' &&
+    typeof data.expiresAt === 'string' &&
+    typeof data.email === 'string' &&
+    isRole(data.role);
+  if (!valid) return null;
+
+  const session = data as Session; // all fields checked above
+  return isTokenExpired(session.expiresAt, now) ? null : session; // ignore an expired token
+}
