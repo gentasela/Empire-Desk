@@ -34,12 +34,12 @@ export class Header {
   // Is the phone menu open? (signal = value the template reacts to)
   protected readonly menuOpen = signal(false);
 
-  // Languages in the switch. Names stay in their own language
-  // (an Albanian speaker looks for "Shqip", not "Albanian").
+  // Languages in the switch, in this order: AL · MK · EN.
+  // Names stay in their own language (an Albanian speaker looks for "Shqip", not "Albanian").
   protected readonly languages: LanguageOption[] = [
-    { code: 'en', short: 'EN', name: 'English' },
-    { code: 'mk', short: 'MK', name: 'Македонски' },
     { code: 'sq', short: 'AL', name: 'Shqip' },
+    { code: 'mk', short: 'MK', name: 'Македонски' },
+    { code: 'en', short: 'EN', name: 'English' },
   ];
 
   // Navigation links, shown in this order (texts come from the translation files)

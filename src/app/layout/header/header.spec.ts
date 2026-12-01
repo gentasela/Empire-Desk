@@ -37,13 +37,20 @@ describe('Header', () => {
     expect(nav?.querySelectorAll('a').length).toBe(6); // all 6 links
   });
 
-  it('has a language switch with EN chosen', async () => {
+  it('has a language switch in the order AL, MK, EN', async () => {
+    const el = await render();
+    const buttons = Array.from(el.querySelectorAll('[aria-label="Language"] button'));
+    // Only the visible short name (the hidden full name comes after it)
+    const shortNames = buttons.map((b) => b.textContent?.trim().slice(0, 2));
+    expect(shortNames).toEqual(['AL', 'MK', 'EN']);
+  });
+
+  it('marks the current language (English in tests) with aria-pressed', async () => {
     const el = await render();
     const buttons = el.querySelectorAll('[aria-label="Language"] button');
-    expect(buttons.length).toBe(3); // EN, MK, AL
-    expect(buttons[0].textContent).toContain('EN');
-    expect(buttons[0].getAttribute('aria-pressed')).toBe('true'); // chosen
-    expect(buttons[1].getAttribute('aria-pressed')).toBe('false');
+    expect(buttons[0].getAttribute('aria-pressed')).toBe('false'); // AL
+    expect(buttons[1].getAttribute('aria-pressed')).toBe('false'); // MK
+    expect(buttons[2].getAttribute('aria-pressed')).toBe('true'); // EN: chosen
   });
 
   it('opens and closes the menu with aria-expanded', async () => {
