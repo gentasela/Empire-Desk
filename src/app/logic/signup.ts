@@ -1,11 +1,11 @@
 // Pure sign-up rules: no Angular, so they're easy to test.
 
-// Remove the spaces and dashes people like to type: "+389 70-123 456" → "+38970123456"
+// Remove the spaces and dashes people like to type: "+389 70-000 012" → "+38970000012"
 export function normalizePhone(text: string): string {
   return text.replace(/[\s-]/g, '');
 }
 
-// Same rule as the backend: "+" then 8 to 15 digits, e.g. +38970123456.
+// Same rule as the backend: "+" then 8 to 15 digits, e.g. +38970000012.
 // Give it the normalized number (see normalizePhone).
 export function isValidPhone(phone: string): boolean {
   return /^\+\d{8,15}$/.test(phone);

@@ -62,7 +62,7 @@ describe('authInterceptor', () => {
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl');
     let status = 0;
     TestBed.inject(AuthService)
-      .login('a@b.mk', 'wrong')
+      .login('elira.shala@empire-desk.test', 'wrong')
       .subscribe({ error: (e) => (status = e.status) });
 
     backend.expectOne(LOGIN_URL).flush(null, { status: 401, statusText: 'Unauthorized' });

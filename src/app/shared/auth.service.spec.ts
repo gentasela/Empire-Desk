@@ -50,21 +50,25 @@ describe('AuthService', () => {
     const saved = {
       token: 'abc',
       expiresAt: inOneHour(),
-      email: 'a@b.mk',
+      email: 'elira.shala@empire-desk.test',
       role: 'DESK',
       status: 'ACTIVE',
     };
     localStorage.setItem(STORAGE_KEY, JSON.stringify(saved)); // before the service starts
 
     const auth = TestBed.inject(AuthService);
-    expect(auth.user()).toEqual({ email: 'a@b.mk', role: 'DESK', status: 'ACTIVE' });
+    expect(auth.user()).toEqual({
+      email: 'elira.shala@empire-desk.test',
+      role: 'DESK',
+      status: 'ACTIVE',
+    });
   });
 
   it('ignores an expired saved session on startup', () => {
     const saved = {
       token: 'abc',
       expiresAt: '2020-01-01T00:00:00Z',
-      email: 'a@b.mk',
+      email: 'elira.shala@empire-desk.test',
       role: 'DESK',
       status: 'ACTIVE',
     };
@@ -88,7 +92,7 @@ describe('AuthService', () => {
   it('refuses a role it does not know', () => {
     const auth = TestBed.inject(AuthService);
     let failed = false;
-    auth.login('a@b.mk', 'pw').subscribe({ error: () => (failed = true) });
+    auth.login('elira.shala@empire-desk.test', 'pw').subscribe({ error: () => (failed = true) });
 
     TestBed.inject(HttpTestingController)
       .expectOne(LOGIN_URL)
@@ -121,37 +125,49 @@ describe('AuthService', () => {
   });
 
   it('refreshMe() returns the membership from /api/auth/me', () => {
-    loginAs('MEMBER', 'mira@empire-desk.test');
+    loginAs('MEMBER', 'laura.bennett@empire-desk.test');
     const auth = TestBed.inject(AuthService);
     let membership: unknown;
 
     auth.refreshMe().subscribe((m) => (membership = m));
     TestBed.inject(HttpTestingController).expectOne(ME_URL).flush({
-      email: 'mira@empire-desk.test',
+      email: 'laura.bennett@empire-desk.test',
       role: 'MEMBER',
       status: 'ACTIVE',
       currentMembershipStatus: 'EXPIRING',
       membershipEndDate: '2026-12-04',
     });
 
-    expect(membership).toEqual({ status: 'EXPIRING', endDate: '2026-12-04', frozenUntil: null });
+    expect(membership).toEqual({
+      fullName: '',
+      status: 'EXPIRING',
+      startDate: undefined, // not in this answer
+      endDate: '2026-12-04',
+      frozenUntil: null,
+    });
   });
 
   it('refreshMe() treats an unknown membership status as NONE', () => {
-    loginAs('MEMBER', 'mira@empire-desk.test');
+    loginAs('MEMBER', 'laura.bennett@empire-desk.test');
     let membership: unknown;
 
     TestBed.inject(AuthService)
       .refreshMe()
       .subscribe((m) => (membership = m));
     TestBed.inject(HttpTestingController).expectOne(ME_URL).flush({
-      email: 'mira@empire-desk.test',
+      email: 'laura.bennett@empire-desk.test',
       role: 'MEMBER',
       status: 'ACTIVE',
       currentMembershipStatus: 'SOMETHING_NEW',
       membershipEndDate: '2026-12-04',
     });
 
-    expect(membership).toEqual({ status: 'NONE', endDate: null, frozenUntil: null });
+    expect(membership).toEqual({
+      fullName: '',
+      status: 'NONE',
+      startDate: null,
+      endDate: null,
+      frozenUntil: null,
+    });
   });
 });

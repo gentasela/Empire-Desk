@@ -91,12 +91,24 @@
   "me": {
     "pendingLabel": "Në pritje të miratimit",
     "pending": "Llogaria jote po pret miratimin. Paguaj anëtarësimin në recepsion dhe ne do ta aktivizojmë.",
-    "cardSoon": "Karta jote QR do të shfaqet këtu së shpejti.",
     "membershipTitle": "Anëtarësimi yt",
     "membershipLoading": "Duke ngarkuar anëtarësimin tënd…",
     "membershipError": "Anëtarësimi yt nuk u ngarkua.",
     "noMembership": "Ende nuk ke anëtarësim. Pyet në recepsion dhe ne do ta fillojmë.",
     "paused": "Anëtarësimi yt është në pauzë deri më {{date}}."
+  },
+  "qr": {
+    "title": "Karta jote e hyrjes",
+    "loading": "Duke ngarkuar kartën tënde…",
+    "error": "Karta jote nuk u ngarkua.",
+    "alt": "Kodi i hyrjes për {{name}}. Tregoja tabletit në recepsion. Ndryshon çdo 30 sekonda.",
+    "hint": "Tregoja këtë tabletit në recepsion.",
+    "blocked": {
+      "QR_FROZEN": "Anëtarësimi yt është në pauzë deri më {{date}}, prandaj deri atëherë nuk ka kod hyrjeje.",
+      "QR_EXPIRED": "Anëtarësimi yt ka skaduar, prandaj nuk ka kod hyrjeje. Rinovoje në recepsion.",
+      "QR_NO_MEMBERSHIP": "Kodin e hyrjes do ta marrësh kur të kesh anëtarësim. Pyet në recepsion.",
+      "QR_UPCOMING": "Anëtarësimi yt fillon më {{date}}. Kodi i hyrjes do të shfaqet këtu atëherë."
+    }
   },
   "members": {
     "search": "Kërko sipas emrit",

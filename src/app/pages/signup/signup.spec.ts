@@ -51,9 +51,9 @@ describe('SignupPage', () => {
   const alertText = () => el.querySelector('[role="alert"]')?.textContent?.trim();
 
   // A complete, valid form (phone typed with spaces, like people do)
-  function fillValidForm(phone = '+389 70 123 456'): void {
-    type('fullName', 'Arta Test');
-    type('email', 'arta@example.com');
+  function fillValidForm(phone = '+389 70 000 013'): void {
+    type('fullName', 'Emma Wilson');
+    type('email', 'emma.wilson@empire-desk.test');
     type('phone', phone);
     type('password', 'long-enough-1');
     type('repeat', 'long-enough-1');
@@ -78,7 +78,7 @@ describe('SignupPage', () => {
   });
 
   it('links the phone hint and error to the input for screen readers', async () => {
-    fillValidForm('070123456'); // no country code
+    fillValidForm('070000013'); // no country code
     await submit();
 
     const phone = el.querySelector('#phone') as HTMLInputElement;
@@ -146,16 +146,24 @@ describe('SignupPage', () => {
     // 1. Sign-up: phone without spaces, and NO role in the request
     const register = backend.expectOne(REGISTER_URL);
     expect(register.request.body).toEqual({
-      fullName: 'Arta Test',
-      email: 'arta@example.com',
-      phoneNumber: '+38970123456',
+      fullName: 'Emma Wilson',
+      email: 'emma.wilson@empire-desk.test',
+      phoneNumber: '+38970000013',
       password: 'long-enough-1',
     });
-    register.flush({ id: 7, email: 'arta@example.com', role: 'MEMBER', status: 'PENDING' });
+    register.flush({
+      id: 7,
+      email: 'emma.wilson@empire-desk.test',
+      role: 'MEMBER',
+      status: 'PENDING',
+    });
 
     // 2. Then the automatic login with the same email and password
     const login = backend.expectOne(LOGIN_URL);
-    expect(login.request.body).toEqual({ email: 'arta@example.com', password: 'long-enough-1' });
+    expect(login.request.body).toEqual({
+      email: 'emma.wilson@empire-desk.test',
+      password: 'long-enough-1',
+    });
     login.flush({ token: 'abc', expiresAt: inOneHour(), role: 'MEMBER', status: 'PENDING' });
 
     expect(navigate).toHaveBeenCalledWith('/me');

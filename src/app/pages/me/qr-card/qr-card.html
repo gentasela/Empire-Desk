@@ -1,0 +1,62 @@
+<section class="qr-card" aria-labelledby="qr-title">
+  <h2 id="qr-title">{{ 'qr.title' | translate }}</h2>
+
+  @let current = state();
+  @switch (current.status) {
+    @case ('loading') {
+      <p class="muted" role="status">{{ 'qr.loading' | translate }}</p>
+    }
+
+    @case ('error') {
+      <!-- No code is shown when it couldn't be renewed -->
+      <div role="alert">
+        <p>{{ 'qr.error' | translate }}</p>
+        <button type="button" class="button-outline" (click)="retry()">
+          {{ 'members.retry' | translate }}
+        </button>
+      </div>
+    }
+
+    @case ('ready') {
+      <!-- Gold frame with a slowly moving shine (a screenshot shows it frozen) -->
+      <div class="qr-frame">
+        <!-- Always black on white, also in dark mode: cameras read that best.
+             role="img" + aria-label = the text alternative for screen readers. -->
+        <svg
+          class="qr"
+          role="img"
+          [attr.aria-label]="'qr.alt' | translate: { name: name() }"
+          [attr.viewBox]="'0 0 ' + current.data.viewSize + ' ' + current.data.viewSize"
+          shape-rendering="crispEdges"
+        >
+          <rect width="100%" height="100%" fill="#ffffff" />
+          <path [attr.d]="current.data.path" fill="#000000" />
+        </svg>
+      </div>
+
+      <p class="qr-name">{{ name() }}</p>
+
+      <!-- Countdown ring and clock: only for the eyes. aria-hidden, so screen
+           readers don't read out a number every second. -->
+      <div class="live" aria-hidden="true">
+        <svg class="ring" viewBox="0 0 44 44">
+          <circle class="ring-track" cx="22" cy="22" r="19" />
+          <circle
+            class="ring-fill"
+            cx="22"
+            cy="22"
+            r="19"
+            [attr.stroke-dasharray]="ringLength"
+            [attr.stroke-dashoffset]="ringOffset()"
+          />
+          <text x="22" y="22" text-anchor="middle" dominant-baseline="central">
+            {{ seconds() }}
+          </text>
+        </svg>
+        <span class="clock">{{ clock() }}</span>
+      </div>
+
+      <p class="hint">{{ 'qr.hint' | translate }}</p>
+    }
+  }
+</section>

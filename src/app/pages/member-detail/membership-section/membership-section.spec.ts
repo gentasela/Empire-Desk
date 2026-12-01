@@ -15,8 +15,8 @@ const HISTORY_URL = `${environment.apiUrl}/api/members/5/memberships`;
 // An active member whose membership ends on 28 Feb 2027
 const ARTA: Member = {
   id: 5,
-  fullName: 'Arta Krasniqi',
-  email: 'arta@example.com',
+  fullName: 'Arta Berisha',
+  email: 'arta.berisha@empire-desk.test',
   phoneNumber: null,
   photoUrl: null,
   createdAt: null,

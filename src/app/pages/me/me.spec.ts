@@ -10,15 +10,18 @@ import { MyCardPage } from './me';
 
 const ME_URL = `${environment.apiUrl}/api/auth/me`;
 const WAITING = 'Your account is waiting for approval.';
-const CARD_SOON = 'Your QR card will appear here soon.';
+const QR_URL = `${environment.apiUrl}/api/me/qr`;
+const NO_MEMBERSHIP_CODE = "You'll get your check-in code when you have a membership.";
 
 // What /api/auth/me answers for a member (change only what a test needs)
 function meAnswer(changes: object = {}) {
   return {
-    email: 'mira@empire-desk.test',
+    email: 'laura.bennett@empire-desk.test',
     role: 'MEMBER',
     status: 'ACTIVE',
+    fullName: 'Laura Bennett',
     currentMembershipStatus: 'ACTIVE',
+    membershipStartDate: '2026-12-01',
     membershipEndDate: '2027-02-28',
     frozenUntil: null,
     ...changes,
@@ -43,6 +46,7 @@ describe('MyCardPage', () => {
   });
 
   afterEach(() => {
+    backend.match(QR_URL); // the QR card's own request is tested in qr-card.spec.ts
     backend.verify();
     localStorage.clear();
   });
@@ -73,7 +77,7 @@ describe('MyCardPage', () => {
       meAnswer({ status: 'PENDING', currentMembershipStatus: 'NONE', membershipEndDate: null }),
     );
     expect(el.textContent).not.toContain('Your membership');
-    expect(el.textContent).not.toContain(CARD_SOON);
+    expect(el.querySelector('app-qr-card')).toBeNull(); // no code while waiting
   });
 
   it('ACTIVE: shows "Loading…", then the badge and end date above the card message', async () => {
@@ -85,10 +89,11 @@ describe('MyCardPage', () => {
 
     expect(el.querySelector('.current app-membership-badge')?.textContent).toContain('Active');
     expect(el.querySelector('.current')?.textContent).toContain('Ends 28 February 2027');
-    expect(el.textContent).toContain(CARD_SOON);
-    // Membership first, then the card message
+    // The live card asks for a code
+    backend.expectOne(QR_URL);
+    // Membership first, then the card
     const membership = el.querySelector('.my-membership')!;
-    const card = el.querySelector('.state-box')!;
+    const card = el.querySelector('app-qr-card')!;
     expect(
       membership.compareDocumentPosition(card) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
@@ -101,7 +106,8 @@ describe('MyCardPage', () => {
 
     expect(el.textContent).toContain("You don't have a membership yet. Ask at the front desk");
     expect(el.querySelector('app-membership-badge')).toBeNull();
-    expect(el.textContent).toContain(CARD_SOON);
+    expect(el.querySelector('app-qr-card')).toBeNull();
+    expect(el.querySelector('.state-box')?.textContent).toContain(NO_MEMBERSHIP_CODE);
   });
 
   it('FROZEN: says the membership is paused until when', async () => {
@@ -149,7 +155,7 @@ describe('MyCardPage', () => {
     expect(el.querySelector('.current')?.textContent).toContain('28 февруари 2027');
   });
 
-  it('shows an error with "Try again" when /me fails, and still the card message', async () => {
+  it('shows an error with "Try again" when /me fails (and no card without a status)', async () => {
     loginAs('MEMBER');
     const { fixture, el, me } = await render();
     me.error(new ProgressEvent('error')); // server unreachable
@@ -157,7 +163,7 @@ describe('MyCardPage', () => {
 
     const alert = el.querySelector('[role="alert"]');
     expect(alert?.textContent).toContain("Couldn't load your membership.");
-    expect(el.textContent).toContain(CARD_SOON); // never a blank page
+    expect(el.querySelector('app-qr-card')).toBeNull(); // we don't know the status yet
 
     (alert?.querySelector('button') as HTMLButtonElement).click();
     await fixture.whenStable();
@@ -177,7 +183,7 @@ describe('MyCardPage', () => {
 
     expect(el.textContent).not.toContain(WAITING);
     expect(el.textContent).toContain('Ask at the front desk');
-    expect(el.textContent).toContain(CARD_SOON);
+    expect(el.textContent).toContain(NO_MEMBERSHIP_CODE);
   });
 
   it('PENDING: keeps showing "waiting" when the check fails', async () => {
@@ -187,5 +193,62 @@ describe('MyCardPage', () => {
     await fixture.whenStable();
 
     expect(el.textContent).toContain(WAITING); // no blank screen, no crash
+  });
+
+  // ---- The check-in card area ----
+
+  it('FROZEN: no card, but when the code comes back', async () => {
+    loginAs('MEMBER');
+    const { el, answer } = await render();
+    await answer(meAnswer({ currentMembershipStatus: 'FROZEN', frozenUntil: '2026-12-10' }));
+
+    expect(el.querySelector('app-qr-card')).toBeNull();
+    expect(el.querySelector('.state-box')?.textContent).toContain(
+      'Your membership is paused until 10 December 2026, so there is no check-in code until then.',
+    );
+  });
+
+  it('UPCOMING: says when the membership starts', async () => {
+    loginAs('MEMBER');
+    const { el, answer } = await render();
+    await answer(
+      meAnswer({ currentMembershipStatus: 'UPCOMING', membershipStartDate: '2026-12-15' }),
+    );
+
+    expect(el.querySelector('.state-box')?.textContent).toContain(
+      'Your membership starts on 15 December 2026.',
+    );
+  });
+
+  it('EXPIRED: asks them to renew at the desk', async () => {
+    loginAs('MEMBER');
+    const { el, answer } = await render();
+    await answer(meAnswer({ currentMembershipStatus: 'EXPIRED', membershipEndDate: '2026-10-31' }));
+
+    expect(el.querySelector('.state-box')?.textContent).toContain('Renew it at the front desk.');
+  });
+
+  it('shows the reason when the card is refused while the page is open', async () => {
+    loginAs('MEMBER');
+    const { fixture, el, answer } = await render();
+    await answer(meAnswer()); // ACTIVE: the card asks for a code...
+
+    // ...but meanwhile the owner froze the membership
+    backend
+      .expectOne(QR_URL)
+      .flush({ status: 403, code: 'QR_FROZEN' }, { status: 403, statusText: 'Forbidden' });
+    await fixture.whenStable();
+
+    // The card is gone at once, and /me is asked again to show the new status
+    expect(el.querySelector('app-qr-card')).toBeNull();
+    backend
+      .expectOne(ME_URL)
+      .flush(meAnswer({ currentMembershipStatus: 'FROZEN', frozenUntil: '2026-12-10' }));
+    await fixture.whenStable();
+
+    expect(el.querySelector('.current app-membership-badge')?.textContent).toContain('Frozen');
+    expect(el.querySelector('.state-box')?.textContent).toContain(
+      'Your membership is paused until 10 December 2026',
+    );
   });
 });

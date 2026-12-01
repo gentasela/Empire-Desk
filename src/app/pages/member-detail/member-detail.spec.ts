@@ -13,9 +13,9 @@ const MEMBER_URL = `${environment.apiUrl}/api/members/5`;
 
 const ARTA: Member = {
   id: 5,
-  fullName: 'Arta Krasniqi',
-  email: 'arta@example.com',
-  phoneNumber: '+38970123456',
+  fullName: 'Arta Berisha',
+  email: 'arta.berisha@empire-desk.test',
+  phoneNumber: '+38970000012',
   photoUrl: null,
   createdAt: null,
   currentMembershipStatus: 'NONE',
@@ -73,9 +73,9 @@ describe('MemberDetailPage', () => {
     await open('5');
     await answer(ARTA);
 
-    expect(el.querySelector('h1')?.textContent).toContain('Arta Krasniqi');
-    expect(el.querySelector('a[href="mailto:arta@example.com"]')).toBeTruthy();
-    expect(el.querySelector('.initials')?.textContent?.trim()).toBe('AK');
+    expect(el.querySelector('h1')?.textContent).toContain('Arta Berisha');
+    expect(el.querySelector('a[href="mailto:arta.berisha@empire-desk.test"]')).toBeTruthy();
+    expect(el.querySelector('.initials')?.textContent?.trim()).toBe('AB');
     expect(el.querySelector('img')).toBeNull();
   });
 
@@ -84,7 +84,7 @@ describe('MemberDetailPage', () => {
     await answer(ARTA);
 
     const link = el.querySelector('a[target="_blank"]') as HTMLAnchorElement;
-    expect(link.getAttribute('href')).toBe('https://wa.me/38970123456'); // no "+"
+    expect(link.getAttribute('href')).toBe('https://wa.me/38970000012'); // no "+"
     expect(link.getAttribute('rel')).toBe('noopener');
     expect(link.textContent).toContain('opens in a new tab'); // told to screen readers
   });
@@ -101,14 +101,14 @@ describe('MemberDetailPage', () => {
 
   it('has WhatsApp, Call and Email buttons with words, and the phone written for reading', async () => {
     await open('5');
-    await answer(ARTA); // phone +38970123456
+    await answer(ARTA); // phone +38970000012
 
     const labels = Array.from(el.querySelectorAll('.contact')).map((a) =>
       a.textContent?.replace(/\s+/g, ' ').trim(),
     );
     expect(labels).toEqual(['WhatsApp (opens in a new tab)', 'Call', 'Email']);
-    expect(el.querySelector('a[href="tel:+38970123456"]')).toBeTruthy(); // raw number in the link
-    expect(el.querySelector('.contact-info')?.textContent).toContain('+389 70 123 456'); // grouped
+    expect(el.querySelector('a[href="tel:+38970000012"]')).toBeTruthy(); // raw number in the link
+    expect(el.querySelector('.contact-info')?.textContent).toContain('+389 70 000 012'); // grouped
     // Icons are decoration: hidden from screen readers
     for (const svg of Array.from(el.querySelectorAll('.contact svg'))) {
       expect(svg.getAttribute('aria-hidden')).toBe('true');
@@ -184,7 +184,7 @@ describe('MemberDetailPage', () => {
     (alert?.querySelector('button') as HTMLButtonElement).click();
     await fixture.whenStable();
     await answer(ARTA); // a new request was sent
-    expect(el.querySelector('h1')?.textContent).toContain('Arta Krasniqi');
+    expect(el.querySelector('h1')?.textContent).toContain('Arta Berisha');
   });
 
   it('OWNER: after adding a membership, shows the new status without a page reload', async () => {

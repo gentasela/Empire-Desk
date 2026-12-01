@@ -1,0 +1,121 @@
+@use 'variables' as *;
+
+:host {
+  display: block;
+  max-width: 36rem;
+}
+
+.qr-card {
+  padding: $space-6;
+  border: 1px solid $color-border;
+  border-radius: $radius-lg;
+  background: $color-surface;
+  text-align: center;
+
+  h2 {
+    font-size: $font-size-lg;
+  }
+
+  p {
+    margin: 0;
+  }
+
+  [role='alert'] p {
+    margin-bottom: $space-4;
+  }
+}
+
+.muted {
+  color: $color-text-muted;
+}
+
+// Gold frame around the white square. The shine is a light stripe in the
+// gradient that slowly moves across (turned off for reduced motion in styles.scss).
+.qr-frame {
+  display: inline-block;
+  padding: 10px;
+  border-radius: $radius-lg;
+  background: linear-gradient(
+    110deg,
+    $color-gold 0%,
+    $color-gold 40%,
+    #fff3d6 50%,
+    $color-gold 60%,
+    $color-gold 100%
+  );
+  background-size: 300% 100%;
+  animation: shine 4s linear infinite;
+}
+
+@keyframes shine {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+
+// The QR itself: big enough to scan from about 30 cm (about 7 px per square)
+.qr {
+  display: block;
+  width: min(70vw, 280px);
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: $radius-sm;
+}
+
+// ".qr-card" in front makes this win over the card's "p { margin: 0 }"
+.qr-card .qr-name {
+  margin-top: $space-4;
+  font-family: $font-serif;
+  font-size: $font-size-lg;
+}
+
+// Ring + clock in one row
+.live {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-3;
+  margin: $space-3 0;
+}
+
+.ring {
+  width: 44px;
+  height: 44px;
+
+  circle {
+    fill: none;
+    stroke-width: 3;
+  }
+
+  text {
+    fill: $color-text;
+    font-size: 14px;
+    font-weight: $weight-semibold;
+  }
+}
+
+.ring-track {
+  stroke: $color-border;
+}
+
+// The gold part shrinks as the seconds run out. rotate: start at the top, not at the right.
+.ring-fill {
+  stroke: $color-gold;
+  stroke-linecap: round;
+  transform: rotate(-90deg);
+  transform-origin: center;
+  transition: stroke-dashoffset 0.25s linear; // smooth between ticks
+}
+
+.clock {
+  color: $color-text-muted;
+  font-variant-numeric: tabular-nums; // digits don't jump around
+  letter-spacing: 0.05em;
+}
+
+.hint {
+  color: $color-text-muted;
+  font-size: $font-size-sm;
+}

@@ -48,8 +48,15 @@
     }
   </section>
 
-  <!-- The QR card comes in a later step. Until then, never a blank page. -->
-  <div class="state-box">
-    <p>{{ 'me.cardSoon' | translate }}</p>
-  </div>
+  <!-- The check-in card: the live QR for ACTIVE / EXPIRING, otherwise why there is none -->
+  @let state = membership();
+  @if (state.status === 'ready') {
+    @if (hasQrCode(state.data.status) && !qrRefusedCode()) {
+      <app-qr-card [name]="state.data.fullName" (blocked)="onQrBlocked($event)" />
+    } @else if (qrBlockedKey(qrRefusedCode() ?? state.data.status); as key) {
+      <div class="state-box">
+        <p>{{ key | translate: { date: blockedDate(state.data) } }}</p>
+      </div>
+    }
+  }
 }

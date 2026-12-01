@@ -9,8 +9,16 @@ import { PendingApprovals } from './pending-approvals';
 
 const USERS_URL = `${environment.apiUrl}/api/users`;
 
-const ARTA: PendingAccount = { id: 7, email: 'arta@example.com', fullName: 'Arta Krasniqi' };
-const BESNIK: PendingAccount = { id: 8, email: 'besnik@example.com', fullName: 'Besnik Hoxha' };
+const ARTA: PendingAccount = {
+  id: 7,
+  email: 'arta.berisha@empire-desk.test',
+  fullName: 'Arta Berisha',
+};
+const BESNIK: PendingAccount = {
+  id: 8,
+  email: 'besnik.gashi@empire-desk.test',
+  fullName: 'Besnik Gashi',
+};
 
 describe('PendingApprovals', () => {
   let fixture: ComponentFixture<PendingApprovals>;
@@ -69,20 +77,20 @@ describe('PendingApprovals', () => {
   it('shows "Loading…", then the people waiting', async () => {
     expect(el.textContent).toContain('Loading sign-ups…');
     await answerList([ARTA, BESNIK]);
-    expect(names()).toEqual(['Arta Krasniqi', 'Besnik Hoxha']);
+    expect(names()).toEqual(['Arta Berisha', 'Besnik Gashi']);
   });
 
   it('shows the name in bold with the email under it', async () => {
     await answerList([ARTA]);
     const row = el.querySelector('.pending-item')!;
-    expect(row.querySelector('strong')?.textContent).toBe('Arta Krasniqi');
-    expect(row.querySelector('.who span')?.textContent).toBe('arta@example.com');
+    expect(row.querySelector('strong')?.textContent).toBe('Arta Berisha');
+    expect(row.querySelector('.who span')?.textContent).toBe('arta.berisha@empire-desk.test');
   });
 
   it('shows the email only once when there is no name', async () => {
-    await answerList([{ id: 9, email: 'noname@example.com', fullName: null }]);
+    await answerList([{ id: 9, email: 'noname@empire-desk.test', fullName: null }]);
     const row = el.querySelector('.pending-item')!;
-    expect(row.querySelector('strong')?.textContent).toBe('noname@example.com');
+    expect(row.querySelector('strong')?.textContent).toBe('noname@empire-desk.test');
     expect(row.querySelector('.who span')).toBeNull(); // not a second time
   });
 
@@ -98,12 +106,12 @@ describe('PendingApprovals', () => {
 
     await click(el.querySelector('.state-box button') as HTMLButtonElement);
     await answerList([ARTA]); // loaded again
-    expect(names()).toEqual(['Arta Krasniqi']);
+    expect(names()).toEqual(['Arta Berisha']);
   });
 
   it("gives every button the person's name for screen readers", async () => {
     await answerList([ARTA]);
-    expect(buttonIn(ARTA, 'Approve').textContent).toContain('Arta Krasniqi'); // (visually hidden)
+    expect(buttonIn(ARTA, 'Approve').textContent).toContain('Arta Berisha'); // (visually hidden)
   });
 
   it('approves: spinner while working, then the person disappears with a message', async () => {
@@ -119,8 +127,8 @@ describe('PendingApprovals', () => {
     request.flush({ id: 7, status: 'ACTIVE' });
     await fixture.whenStable();
 
-    expect(names()).toEqual(['Besnik Hoxha']); // Arta is gone
-    expect(status()).toBe('Arta Krasniqi was approved.'); // read out (role="status")
+    expect(names()).toEqual(['Besnik Gashi']); // Arta is gone
+    expect(status()).toBe('Arta Berisha was approved.'); // read out (role="status")
     expect(document.activeElement?.id).toBe('approvals-title'); // focus isn't lost
   });
 
@@ -128,7 +136,7 @@ describe('PendingApprovals', () => {
     await answerList([ARTA]);
     await click(buttonIn(ARTA, 'Reject'));
 
-    expect(el.textContent).toContain("Reject Arta Krasniqi? They won't be able to log in.");
+    expect(el.textContent).toContain("Reject Arta Berisha? They won't be able to log in.");
     expect(document.activeElement?.id).toBe('confirm-reject-7'); // focus on "Yes, reject"
 
     await click(buttonIn(ARTA, 'Cancel'));
@@ -146,7 +154,7 @@ describe('PendingApprovals', () => {
     await fixture.whenStable();
 
     expect(names()).toEqual([]);
-    expect(status()).toBe('Arta Krasniqi was rejected.');
+    expect(status()).toBe('Arta Berisha was rejected.');
   });
 
   it('shows a clear error and keeps the person when it fails', async () => {
@@ -157,9 +165,9 @@ describe('PendingApprovals', () => {
     await fixture.whenStable();
 
     expect(el.querySelector('[role="alert"]')?.textContent).toContain(
-      "Couldn't approve Arta Krasniqi. Try again.",
+      "Couldn't approve Arta Berisha. Try again.",
     );
-    expect(names()).toEqual(['Arta Krasniqi']); // still there
+    expect(names()).toEqual(['Arta Berisha']); // still there
     expect(buttonIn(ARTA, 'Approve').disabled).toBe(false); // can try again
   });
 });

@@ -16,21 +16,21 @@ const LIST_URL = `${environment.apiUrl}/api/members`;
 const SEARCH_URL = `${environment.apiUrl}/api/members/search`;
 
 // Two fake members
-const ARTA: Member = {
+const SARAH: Member = {
   id: 1,
-  fullName: 'Arta Krasniqi',
-  email: 'arta@example.com',
-  phoneNumber: '+38970123456',
+  fullName: 'Sarah Mitchell',
+  email: 'sarah.mitchell@empire-desk.test',
+  phoneNumber: '+38970000011',
   photoUrl: null,
   createdAt: null,
   currentMembershipStatus: 'NONE',
   membershipEndDate: null,
   frozenUntil: null,
 };
-const BESNIK: Member = {
+const DAVID: Member = {
   id: 2,
-  fullName: 'Besnik Hoxha',
-  email: 'besnik@example.com',
+  fullName: 'David Turner',
+  email: 'david.turner@empire-desk.test',
   phoneNumber: null,
   photoUrl: null,
   createdAt: null,
@@ -97,13 +97,13 @@ describe('MembersPage', () => {
   });
 
   it('shows the members with links to their pages', async () => {
-    await answer(listRequest(), springPage([ARTA, BESNIK]));
+    await answer(listRequest(), springPage([SARAH, DAVID]));
 
     const rows = el.querySelectorAll('.members-table tbody tr');
     expect(rows.length).toBe(2);
-    expect(rows[0].textContent).toContain('Arta Krasniqi');
-    expect(rows[0].textContent).toContain('arta@example.com');
-    expect(rows[0].textContent).toContain('+38970123456');
+    expect(rows[0].textContent).toContain('Sarah Mitchell');
+    expect(rows[0].textContent).toContain('sarah.mitchell@empire-desk.test');
+    expect(rows[0].textContent).toContain('+38970000011');
     expect(rows[1].textContent).toContain('No phone'); // Besnik has none
     expect(rows[0].querySelector('a')?.getAttribute('href')).toBe('/members/1');
     expect(rows[0].querySelector('app-membership-badge')?.textContent).toContain('No membership');
@@ -112,12 +112,12 @@ describe('MembersPage', () => {
 
   it("shows each member's membership status as a badge with text", async () => {
     const active = {
-      ...ARTA,
+      ...SARAH,
       currentMembershipStatus: 'ACTIVE' as const,
       membershipEndDate: '2027-02-28',
     };
     const expired = {
-      ...BESNIK,
+      ...DAVID,
       currentMembershipStatus: 'EXPIRED' as const,
       membershipEndDate: '2026-01-31',
     };
@@ -134,7 +134,7 @@ describe('MembersPage', () => {
 
   it('shows a frozen member with the icy-blue "Frozen" badge', async () => {
     const frozen = {
-      ...ARTA,
+      ...SARAH,
       currentMembershipStatus: 'FROZEN' as const,
       membershipEndDate: '2027-03-10',
       frozenUntil: '2026-12-10',
@@ -160,13 +160,13 @@ describe('MembersPage', () => {
 
     (alert?.querySelector('button') as HTMLButtonElement).click(); // Try again
     await fixture.whenStable();
-    await answer(listRequest(), springPage([ARTA])); // a new request was sent
+    await answer(listRequest(), springPage([SARAH])); // a new request was sent
 
-    expect(text()).toContain('Arta Krasniqi');
+    expect(text()).toContain('Sarah Mitchell');
   });
 
   it('waits 300 ms after typing before searching', async () => {
-    await answer(listRequest(), springPage([ARTA, BESNIK]));
+    await answer(listRequest(), springPage([SARAH, DAVID]));
     vi.useFakeTimers(); // we control the clock from here
 
     const input = el.querySelector('#member-search') as HTMLInputElement;
@@ -188,7 +188,7 @@ describe('MembersPage', () => {
   });
 
   it('pages with previous / next and shows "Page x of y"', async () => {
-    await answer(listRequest(), springPage([ARTA], 0, 3));
+    await answer(listRequest(), springPage([SARAH], 0, 3));
 
     const [previous, next] = Array.from(
       el.querySelectorAll('.pagination button'),
@@ -202,13 +202,13 @@ describe('MembersPage', () => {
     expect(page2.request.params.get('page')).toBe('1'); // the backend counts from 0
     expect(next.disabled).toBe(true); // disabled while loading
 
-    await answer(page2, springPage([BESNIK], 1, 3));
+    await answer(page2, springPage([DAVID], 1, 3));
     expect(el.querySelector('.pagination')?.textContent).toContain('Page 2 of 3');
     expect(previous.disabled).toBe(false);
   });
 
   it('hides the page buttons when there is only one page', async () => {
-    await answer(listRequest(), springPage([ARTA], 0, 1));
+    await answer(listRequest(), springPage([SARAH], 0, 1));
     expect(el.querySelector('.pagination')).toBeNull();
   });
 

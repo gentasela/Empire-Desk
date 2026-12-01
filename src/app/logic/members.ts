@@ -1,13 +1,13 @@
 // Pure member helpers: no Angular, so they're easy to test.
 
 // WhatsApp "click to chat" link: https://wa.me/ + the number with digits only
-// (no "+", no spaces), e.g. "+389 70 123 456" → "https://wa.me/38970123456"
+// (no "+", no spaces), e.g. "+389 70 000 012" → "https://wa.me/38970000012"
 export function whatsappLink(phone: string): string {
   return `https://wa.me/${phone.replace(/\D/g, '')}`; // \D = everything that is not a digit
 }
 
 // Initials for the gold circle when there's no photo:
-// first letter of the first and the last name, e.g. "Arta Krasniqi" → "AK"
+// first letter of the first and the last name, e.g. "Arta Berisha" → "AB"
 export function initials(fullName: string): string {
   const words = fullName.trim().split(/\s+/).filter(Boolean); // split on spaces
   if (words.length === 0) return '?';

@@ -29,7 +29,9 @@ interface MeResponse {
   email: string;
   role: string;
   status: string;
+  fullName: string | null; // MEMBER only: the name on the QR card
   currentMembershipStatus: string | null; // MEMBER only; calculated by the backend
+  membershipStartDate: string | null; // start of the latest membership ("starts on ...")
   membershipEndDate: string | null;
   frozenUntil: string | null; // last day of the running freeze
 }
@@ -37,7 +39,9 @@ interface MeResponse {
 // The logged-in member's current membership (from /api/auth/me).
 // Not saved in localStorage: it changes with the date, so we always ask fresh.
 export interface MyMembership {
+  fullName: string; // for the QR card
   status: MembershipStatus;
+  startDate: string | null; // for "Your membership starts on ..."; null when NONE
   endDate: string | null; // null when NONE
   frozenUntil: string | null; // "paused until ..."; null unless FROZEN
 }
@@ -152,7 +156,9 @@ export class AuthService {
           ? response.currentMembershipStatus
           : 'NONE';
         return {
+          fullName: response.fullName ?? '',
           status,
+          startDate: status === 'NONE' ? null : response.membershipStartDate,
           endDate: status === 'NONE' ? null : response.membershipEndDate,
           frozenUntil: status === 'FROZEN' ? response.frozenUntil : null,
         };

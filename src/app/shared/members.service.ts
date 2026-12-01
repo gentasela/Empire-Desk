@@ -10,7 +10,7 @@ export interface Member {
   id: number;
   fullName: string;
   email: string;
-  phoneNumber: string | null; // e.g. "+38970123456", or null
+  phoneNumber: string | null; // e.g. "+38970000012", or null
   photoUrl: string | null;
   createdAt: string | null; // when the member was added ("2026-12-01T10:00:00Z"); null for old members
   currentMembershipStatus: MembershipStatus; // calculated by the backend for today
