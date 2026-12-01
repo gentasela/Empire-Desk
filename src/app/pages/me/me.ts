@@ -1,59 +1,54 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
-import { AuthService } from '../../shared/auth.service';
+import { Subscription } from 'rxjs';
+import { LoadState } from '../../logic/load-state';
+import { endDateKey, formatDate } from '../../logic/membership';
+import { AuthService, MyMembership } from '../../shared/auth.service';
+import { LanguageService } from '../../shared/language.service';
+import { MembershipBadge } from '../../shared/membership-badge/membership-badge';
 
-// The member's own page. While the account waits for the owner's approval
-// it shows a "waiting" message; once approved, a "card coming soon" message
-// (the QR card itself comes in a later step).
+// The member's own page.
+// - Waiting for approval: a "waiting" message.
+// - Approved: their current membership (badge + end date, or "ask at the desk"),
+//   then "your QR card will appear here soon" (the QR card comes in a later step).
 @Component({
   selector: 'app-me-page',
-  imports: [TranslatePipe], // the translate pipe in the template
+  imports: [TranslatePipe, MembershipBadge], // used in the template
   host: { class: 'page' }, // normal page width (see styles.scss)
-  template: `
-    <h1>{{ 'pages.me' | translate }}</h1>
-
-    @if (pending()) {
-      <!-- No QR card yet: explain what to do next -->
-      <div class="pending">
-        <p class="label">{{ 'me.pendingLabel' | translate }}</p>
-        <p class="pending-text">{{ 'me.pending' | translate }}</p>
-      </div>
-    } @else {
-      <!-- Approved: the QR card comes in a later step. Until then a friendly
-           message, so the page is never blank under the title. -->
-      <div class="state-box">
-        <p>{{ 'me.cardSoon' | translate }}</p>
-      </div>
-    }
-  `,
-  styles: `
-    @use 'variables' as *;
-
-    // A calm card with a gold line on the left (it's information, not an error)
-    .pending {
-      max-width: 36rem;
-      padding: $space-6;
-      border-left: 3px solid $color-gold;
-      background: $color-surface;
-    }
-
-    .pending-text {
-      margin: 0;
-    }
-  `,
+  templateUrl: './me.html',
+  styleUrl: './me.scss',
 })
 export class MyCardPage {
   private readonly auth = inject(AuthService);
+  protected readonly language = inject(LanguageService).language; // dates follow the app language
 
   // Waiting for approval? Updates by itself when the status changes.
   protected readonly pending = computed(() => this.auth.user()?.status === 'PENDING');
 
+  // The membership from /api/auth/me: loading, error or ready
+  protected readonly membership = signal<LoadState<MyMembership>>({ status: 'loading' });
+
+  // Pure helpers, so the template can use them
+  protected readonly endDateKey = endDateKey;
+  protected readonly formatDate = formatDate;
+
+  private request?: Subscription;
+
   constructor() {
-    // The page shows the saved status right away (never a blank screen), and asks
-    // the backend in the background whether the owner has approved the account since.
-    this.auth.refreshStatus().subscribe({
-      // If it fails, we simply keep the saved status. (A 401 is handled by the interceptor.)
-      error: () => {},
+    this.load();
+    inject(DestroyRef).onDestroy(() => this.request?.unsubscribe()); // leaving: stop waiting
+  }
+
+  // Ask the backend: the account status (approved yet?) and the membership.
+  // Also used by the "Try again" button.
+  protected load(): void {
+    this.request?.unsubscribe();
+    this.membership.set({ status: 'loading' });
+    this.request = this.auth.refreshMe().subscribe({
+      next: (membership) => this.membership.set({ status: 'ready', data: membership }),
+      // The saved account status is still shown; only the membership part shows the error.
+      // (A 401 is handled by the interceptor: it logs out.)
+      error: () => this.membership.set({ status: 'error' }),
     });
   }
 }

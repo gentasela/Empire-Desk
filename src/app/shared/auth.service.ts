@@ -11,6 +11,7 @@ import {
   Role,
   Session,
 } from '../logic/auth';
+import { isMembershipStatus, MembershipStatus } from '../logic/membership';
 
 // Where the session is saved in the browser
 const STORAGE_KEY = 'empire-desk.session';
@@ -28,6 +29,15 @@ interface MeResponse {
   email: string;
   role: string;
   status: string;
+  currentMembershipStatus: string | null; // MEMBER only; calculated by the backend
+  membershipEndDate: string | null;
+}
+
+// The logged-in member's current membership (from /api/auth/me).
+// Not saved in localStorage: it changes with the date, so we always ask fresh.
+export interface MyMembership {
+  status: MembershipStatus;
+  endDate: string | null; // null when NONE
 }
 
 // What the sign-up form sends to POST /api/auth/register.
@@ -122,17 +132,24 @@ export class AuthService {
       );
   }
 
-  // Ask the backend for the CURRENT status (the owner may have approved the account
-  // since we logged in) and save it. Used by /me, so the "waiting" message
-  // disappears after approval without logging out and in again.
-  refreshStatus(): Observable<void> {
+  // Ask the backend about the logged-in user (GET /api/auth/me). Used by /me:
+  // 1. saves the CURRENT account status (the owner may have approved the account
+  //    since we logged in), so the "waiting" message disappears without a new login
+  // 2. returns the current membership (NONE when the backend sends none)
+  refreshMe(): Observable<MyMembership> {
     return this.http.get<MeResponse>(`${environment.apiUrl}/api/auth/me`).pipe(
       map((response) => {
         const session = this.session();
-        if (!session || !isAccountStatus(response.status)) return; // logged out meanwhile, or bad data
-        const updated = { ...session, status: response.status }; // copy with the new status
-        this.session.set(updated);
-        storeSession(updated);
+        if (session && isAccountStatus(response.status)) {
+          const updated = { ...session, status: response.status }; // copy with the new status
+          this.session.set(updated);
+          storeSession(updated);
+        }
+        // Never trust data blindly: anything unknown counts as "no membership"
+        const status = isMembershipStatus(response.currentMembershipStatus)
+          ? response.currentMembershipStatus
+          : 'NONE';
+        return { status, endDate: status === 'NONE' ? null : response.membershipEndDate };
       }),
     );
   }

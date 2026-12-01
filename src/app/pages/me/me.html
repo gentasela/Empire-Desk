@@ -1,0 +1,47 @@
+<h1>{{ 'pages.me' | translate }}</h1>
+
+@if (pending()) {
+  <!-- Not approved yet: no membership or card; explain what to do next -->
+  <div class="pending">
+    <p class="label">{{ 'me.pendingLabel' | translate }}</p>
+    <p class="pending-text">{{ 'me.pending' | translate }}</p>
+  </div>
+} @else {
+  <!-- Approved: the current membership first -->
+  <section class="my-membership" aria-labelledby="my-membership-title">
+    <h2 id="my-membership-title">{{ 'me.membershipTitle' | translate }}</h2>
+
+    @let current = membership();
+    @switch (current.status) {
+      @case ('loading') {
+        <p class="muted" role="status">{{ 'me.membershipLoading' | translate }}</p>
+      }
+
+      @case ('error') {
+        <div role="alert">
+          <p>{{ 'me.membershipError' | translate }}</p>
+          <button type="button" class="button-outline" (click)="load()">
+            {{ 'members.retry' | translate }}
+          </button>
+        </div>
+      }
+
+      @case ('ready') {
+        @if (endDateKey(current.data.status); as key) {
+          <div class="current">
+            <app-membership-badge [status]="current.data.status" />
+            <p>{{ key | translate: { date: formatDate(current.data.endDate!, language()) } }}</p>
+          </div>
+        } @else {
+          <!-- No membership at all: friendly, and says what to do -->
+          <p>{{ 'me.noMembership' | translate }}</p>
+        }
+      }
+    }
+  </section>
+
+  <!-- The QR card comes in a later step. Until then, never a blank page. -->
+  <div class="state-box">
+    <p>{{ 'me.cardSoon' | translate }}</p>
+  </div>
+}

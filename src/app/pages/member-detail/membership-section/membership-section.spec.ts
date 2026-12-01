@@ -103,6 +103,7 @@ describe('MembershipSection', () => {
     expect(items[0].textContent).toContain('1 December 2026 – 28 February 2027');
     expect(items[0].textContent).toContain('4,500 MKD');
     expect(items[1].textContent).toContain('Expired');
+    expect(el.querySelector('app-add-membership')).toBeTruthy(); // OWNER can add one
   });
 
   it('OWNER: says so when there are no memberships yet', async () => {
@@ -168,6 +169,7 @@ describe('MembershipSection', () => {
     expect(el.querySelector('.current app-membership-badge')?.textContent).toContain('Active');
     expect(text()).toContain('Ends 28 February 2027');
     expect(text()).not.toContain('History');
+    expect(el.querySelector('app-add-membership')).toBeNull(); // DESK can't add memberships
     // backend.verify() in afterEach: no request to the history address
   });
 });

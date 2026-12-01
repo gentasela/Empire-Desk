@@ -41,6 +41,18 @@ export class MemberDetailPage {
     inject(DestroyRef).onDestroy(() => this.request?.unsubscribe()); // leaving: stop waiting
   }
 
+  // After a membership was added: load the member again WITHOUT the loading
+  // state, so the page doesn't flash. The badge and end date update.
+  protected refresh(): void {
+    const id = parseMemberId(this.id());
+    if (id === null) return;
+    this.request?.unsubscribe();
+    this.request = this.members.getMember(id).subscribe({
+      next: (member) => this.state.set({ status: 'ready', data: member }),
+      error: () => {}, // keep showing the member as it was; the form already said "added"
+    });
+  }
+
   // "Try again" button
   protected retry(): void {
     this.load(this.id());

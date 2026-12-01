@@ -134,3 +134,51 @@ export function formatMkd(amount: number, language: Language): string {
   }
   return `${grouped} MKD`;
 }
+
+// ---- Adding a membership ----
+
+// All statuses a member can have, for checking what the backend sent
+const MEMBERSHIP_STATUSES: readonly MembershipStatus[] = [
+  'NONE',
+  'UPCOMING',
+  'ACTIVE',
+  'EXPIRING',
+  'EXPIRED',
+];
+
+// Is this value one of the statuses? (never trust data blindly)
+export function isMembershipStatus(value: unknown): value is MembershipStatus {
+  return MEMBERSHIP_STATUSES.includes(value as MembershipStatus);
+}
+
+// Today's date AT THE GYM (Europe/Skopje) as "YYYY-MM-DD", the format of
+// <input type="date">. Used as the default start date. With the gym's time zone,
+// a laptop set to another zone still gets the right day.
+export function todayInGym(now: Date): string {
+  // "en-US" only to get the numbers; the time zone decides which day it is
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'Europe/Skopje',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(now);
+  const part = (type: string) => parts.find((p) => p.type === type)?.value; // e.g. "12"
+  return `${part('year')}-${part('month')}-${part('day')}`;
+}
+
+// What's wrong with the amount (a translation key), or null if it's fine.
+// A number field gives null when empty (or when the text isn't a number).
+export function amountErrorKey(amount: number | null): string | null {
+  if (amount === null) return 'membership.add.errors.amountRequired';
+  if (amount < 0) return 'membership.add.errors.amountNegative';
+  if (!Number.isInteger(amount)) return 'membership.add.errors.amountWhole'; // 1500.5
+  return null;
+}
+
+// Which message the form shows when saving fails, by HTTP status code
+export function addMembershipErrorKey(status: number): string {
+  if (status === 400) return 'membership.add.errors.invalid'; // the backend refused a field
+  if (status === 404) return 'membership.add.errors.notFound'; // the member was deleted meanwhile
+  if (status === 0) return 'login.errors.unreachable'; // no answer: same text as everywhere
+  return 'login.errors.general';
+}

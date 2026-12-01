@@ -103,16 +103,55 @@ describe('AuthService', () => {
     expect(TestBed.inject(AuthService).user()?.status).toBe('PENDING');
   });
 
-  it('refreshStatus() updates and saves the status from /api/auth/me', () => {
+  it('refreshMe() updates and saves the status from /api/auth/me', () => {
     loginAs('MEMBER', 'new@empire-desk.test', 'PENDING');
     const auth = TestBed.inject(AuthService);
 
-    auth.refreshStatus().subscribe();
-    TestBed.inject(HttpTestingController)
-      .expectOne(ME_URL)
-      .flush({ email: 'new@empire-desk.test', role: 'MEMBER', status: 'ACTIVE' }); // approved!
+    auth.refreshMe().subscribe();
+    TestBed.inject(HttpTestingController).expectOne(ME_URL).flush({
+      email: 'new@empire-desk.test',
+      role: 'MEMBER',
+      status: 'ACTIVE', // approved!
+      currentMembershipStatus: 'NONE',
+      membershipEndDate: null,
+    });
 
     expect(auth.user()?.status).toBe('ACTIVE');
     expect(localStorage.getItem(STORAGE_KEY)).toContain('"status":"ACTIVE"'); // remembered
+  });
+
+  it('refreshMe() returns the membership from /api/auth/me', () => {
+    loginAs('MEMBER', 'mira@empire-desk.test');
+    const auth = TestBed.inject(AuthService);
+    let membership: unknown;
+
+    auth.refreshMe().subscribe((m) => (membership = m));
+    TestBed.inject(HttpTestingController).expectOne(ME_URL).flush({
+      email: 'mira@empire-desk.test',
+      role: 'MEMBER',
+      status: 'ACTIVE',
+      currentMembershipStatus: 'EXPIRING',
+      membershipEndDate: '2026-12-04',
+    });
+
+    expect(membership).toEqual({ status: 'EXPIRING', endDate: '2026-12-04' });
+  });
+
+  it('refreshMe() treats an unknown membership status as NONE', () => {
+    loginAs('MEMBER', 'mira@empire-desk.test');
+    let membership: unknown;
+
+    TestBed.inject(AuthService)
+      .refreshMe()
+      .subscribe((m) => (membership = m));
+    TestBed.inject(HttpTestingController).expectOne(ME_URL).flush({
+      email: 'mira@empire-desk.test',
+      role: 'MEMBER',
+      status: 'ACTIVE',
+      currentMembershipStatus: 'SOMETHING_NEW',
+      membershipEndDate: '2026-12-04',
+    });
+
+    expect(membership).toEqual({ status: 'NONE', endDate: null });
   });
 });

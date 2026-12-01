@@ -66,5 +66,9 @@
         }
       }
     }
+
+    <!-- After saving: the page reloads the member (new badge and end date),
+         and the new member makes this section reload the history -->
+    <app-add-membership [memberId]="current.id" (saved)="changed.emit()" />
   }
 </section>

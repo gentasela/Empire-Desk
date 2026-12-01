@@ -1,0 +1,51 @@
+@use 'variables' as *;
+
+// A calm card with a gold line on the left (it's information, not an error)
+.pending {
+  max-width: 36rem;
+  padding: $space-6;
+  border-left: 3px solid $color-gold;
+  background: $color-surface;
+}
+
+.pending-text {
+  margin: 0;
+}
+
+// "Your membership" card above the QR card message
+.my-membership {
+  max-width: 36rem;
+  margin-bottom: $space-6;
+  padding: $space-6;
+  border: 1px solid $color-border;
+  border-radius: $radius-lg;
+  background: $color-surface;
+
+  h2 {
+    font-size: $font-size-lg;
+  }
+
+  p {
+    margin: 0;
+  }
+
+  [role='alert'] p {
+    margin-bottom: $space-4;
+  }
+}
+
+// Badge with the end date next to it (below it on narrow phones)
+.current {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $space-2 $space-4;
+}
+
+.muted {
+  color: $color-text-muted;
+}
+
+.state-box {
+  max-width: 36rem;
+}

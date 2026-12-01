@@ -91,7 +91,11 @@
   "me": {
     "pendingLabel": "Në pritje të miratimit",
     "pending": "Llogaria jote po pret miratimin. Paguaj anëtarësimin në recepsion dhe ne do ta aktivizojmë.",
-    "cardSoon": "Karta jote QR do të shfaqet këtu së shpejti."
+    "cardSoon": "Karta jote QR do të shfaqet këtu së shpejti.",
+    "membershipTitle": "Anëtarësimi yt",
+    "membershipLoading": "Duke ngarkuar anëtarësimin tënd…",
+    "membershipError": "Anëtarësimi yt nuk u ngarkua.",
+    "noMembership": "Ende nuk ke anëtarësim. Pyet në recepsion dhe ne do ta fillojmë."
   },
   "members": {
     "search": "Kërko sipas emrit",
@@ -145,7 +149,25 @@
     "historyLoading": "Duke ngarkuar anëtarësimet…",
     "historyEmpty": "Ende nuk ka anëtarësime.",
     "historyError": "Anëtarësimet nuk u ngarkuan.",
-    "period": "{{start}} – {{end}}"
+    "period": "{{start}} – {{end}}",
+    "add": {
+      "title": "Shto anëtarësim",
+      "plan": "Paketa",
+      "startDate": "Data e fillimit",
+      "amount": "Shuma e paguar (MKD)",
+      "amountHint": "Denarë të plotë, p.sh. 1500.",
+      "submit": "Shto anëtarësimin",
+      "saving": "Duke ruajtur…",
+      "saved": "Anëtarësimi u shtua.",
+      "errors": {
+        "startDateRequired": "Zgjidh datën e fillimit.",
+        "amountRequired": "Shkruaj shumën e paguar.",
+        "amountNegative": "Shuma nuk mund të jetë negative.",
+        "amountWhole": "Shkruaj denarë të plotë, pa presje dhjetore.",
+        "invalid": "Kontrollo fushat dhe provo përsëri.",
+        "notFound": "Ky anëtar nuk ekziston më."
+      }
+    }
   },
   "approvals": {
     "title": "Në pritje të miratimit",

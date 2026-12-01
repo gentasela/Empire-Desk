@@ -3,6 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { environment } from '../../../environments/environment';
+import { loginAs } from '../../../testing/auth';
 import { provideTestTranslations } from '../../../testing/translations';
 import { Member } from '../../shared/members.service';
 import { MemberDetailPage } from './member-detail';
@@ -25,6 +26,7 @@ describe('MemberDetailPage', () => {
   let backend: HttpTestingController;
 
   beforeEach(() => {
+    localStorage.clear(); // logged out unless a test logs in
     TestBed.configureTestingModule({
       imports: [MemberDetailPage],
       providers: [
@@ -37,7 +39,10 @@ describe('MemberDetailPage', () => {
     backend = TestBed.inject(HttpTestingController);
   });
 
-  afterEach(() => backend.verify());
+  afterEach(() => {
+    backend.verify();
+    localStorage.clear();
+  });
 
   // Open the page for an id, like the router does for /members/<id>
   async function open(id: string): Promise<void> {
@@ -123,5 +128,34 @@ describe('MemberDetailPage', () => {
     await fixture.whenStable();
     await answer(ARTA); // a new request was sent
     expect(el.querySelector('h1')?.textContent).toContain('Arta Krasniqi');
+  });
+
+  it('OWNER: after adding a membership, shows the new status without a page reload', async () => {
+    loginAs('OWNER');
+    const HISTORY_URL = `${MEMBER_URL}/memberships`;
+    await open('5');
+    await answer(ARTA); // no membership yet
+    backend.expectOne(HISTORY_URL).flush([]);
+    await fixture.whenStable();
+    expect(el.querySelector('.current')?.textContent).toContain('No membership');
+
+    // Fill in and save the form
+    const amount = el.querySelector('#amountPaid') as HTMLInputElement;
+    amount.value = '1500';
+    amount.dispatchEvent(new Event('input'));
+    (el.querySelector('app-add-membership button[type="submit"]') as HTMLButtonElement).click();
+    await fixture.whenStable();
+    // The POST goes to the same address as the history, so match the method too
+    backend.expectOne({ method: 'POST', url: HISTORY_URL }).flush({ id: 1 });
+    await fixture.whenStable();
+
+    // The page loads the member again (no "Loading member…" flash), then the history
+    expect(el.querySelector('[role="status"]')?.textContent).not.toContain('Loading member');
+    await answer({ ...ARTA, currentMembershipStatus: 'ACTIVE', membershipEndDate: '2026-12-31' });
+    backend.expectOne(HISTORY_URL).flush([]);
+    await fixture.whenStable();
+
+    expect(el.querySelector('.current app-membership-badge')?.textContent).toContain('Active');
+    expect(el.querySelector('.current')?.textContent).toContain('Ends 31 December 2026');
   });
 });

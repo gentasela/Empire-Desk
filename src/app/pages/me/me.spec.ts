@@ -5,10 +5,24 @@ import { provideRouter } from '@angular/router';
 import { environment } from '../../../environments/environment';
 import { loginAs } from '../../../testing/auth';
 import { provideTestTranslations } from '../../../testing/translations';
+import { LanguageService } from '../../shared/language.service';
 import { MyCardPage } from './me';
 
 const ME_URL = `${environment.apiUrl}/api/auth/me`;
 const WAITING = 'Your account is waiting for approval.';
+const CARD_SOON = 'Your QR card will appear here soon.';
+
+// What /api/auth/me answers for a member (change only what a test needs)
+function meAnswer(changes: object = {}) {
+  return {
+    email: 'mira@empire-desk.test',
+    role: 'MEMBER',
+    status: 'ACTIVE',
+    currentMembershipStatus: 'ACTIVE',
+    membershipEndDate: '2027-02-28',
+    ...changes,
+  };
+}
 
 describe('MyCardPage', () => {
   let backend: HttpTestingController;
@@ -32,49 +46,120 @@ describe('MyCardPage', () => {
     localStorage.clear();
   });
 
-  // Open the page; it asks /api/auth/me for the current status right away
+  // Open the page; it asks /api/auth/me right away
   async function render() {
     const fixture = TestBed.createComponent(MyCardPage);
     await fixture.whenStable();
-    return { fixture, el: fixture.nativeElement as HTMLElement, me: backend.expectOne(ME_URL) };
+    const el = fixture.nativeElement as HTMLElement;
+    const me = backend.expectOne(ME_URL);
+    // Answer and wait for the page to show it
+    const answer = async (body: object) => {
+      me.flush(body);
+      await fixture.whenStable();
+    };
+    return { fixture, el, me, answer };
   }
 
-  it('shows the "waiting for approval" message to a PENDING member', async () => {
+  it('PENDING: shows only the "waiting for approval" message', async () => {
     loginAs('MEMBER', 'new@empire-desk.test', 'PENDING');
-    const { el, me } = await render();
+    const { el, answer } = await render();
 
     // Shown immediately from the saved status, before the backend answers
     expect(el.textContent).toContain(WAITING);
     expect(el.textContent).toContain('Pay your membership at the front desk');
 
-    me.flush({ email: 'new@empire-desk.test', role: 'MEMBER', status: 'PENDING' });
+    await answer(
+      meAnswer({ status: 'PENDING', currentMembershipStatus: 'NONE', membershipEndDate: null }),
+    );
+    expect(el.textContent).not.toContain('Your membership');
+    expect(el.textContent).not.toContain(CARD_SOON);
   });
 
-  it('shows "card coming soon" (not "waiting") to an ACTIVE member, never a blank page', async () => {
-    loginAs('MEMBER', 'mira@empire-desk.test', 'ACTIVE');
-    const { el, me } = await render();
-    me.flush({ email: 'mira@empire-desk.test', role: 'MEMBER', status: 'ACTIVE' });
+  it('ACTIVE: shows "Loading…", then the badge and end date above the card message', async () => {
+    loginAs('MEMBER');
+    const { el, answer } = await render();
+    expect(el.textContent).toContain('Loading your membership…');
 
-    expect(el.textContent).not.toContain(WAITING);
-    expect(el.textContent).toContain('Your QR card will appear here soon.');
+    await answer(meAnswer());
+
+    expect(el.querySelector('.current app-membership-badge')?.textContent).toContain('Active');
+    expect(el.querySelector('.current')?.textContent).toContain('Ends 28 February 2027');
+    expect(el.textContent).toContain(CARD_SOON);
+    // Membership first, then the card message
+    const membership = el.querySelector('.my-membership')!;
+    const card = el.querySelector('.state-box')!;
+    expect(
+      membership.compareDocumentPosition(card) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
   });
 
-  it('hides the message when the backend says the account was approved', async () => {
-    loginAs('MEMBER', 'new@empire-desk.test', 'PENDING');
+  it('ACTIVE without a membership: asks them to go to the desk', async () => {
+    loginAs('MEMBER');
+    const { el, answer } = await render();
+    await answer(meAnswer({ currentMembershipStatus: 'NONE', membershipEndDate: null }));
+
+    expect(el.textContent).toContain("You don't have a membership yet. Ask at the front desk");
+    expect(el.querySelector('app-membership-badge')).toBeNull();
+    expect(el.textContent).toContain(CARD_SOON);
+  });
+
+  it('shows "Ended" for an expired membership', async () => {
+    loginAs('MEMBER');
+    const { el, answer } = await render();
+    await answer(meAnswer({ currentMembershipStatus: 'EXPIRED', membershipEndDate: '2026-10-31' }));
+
+    expect(el.querySelector('.current')?.textContent).toContain('Ended 31 October 2026');
+  });
+
+  it('switches the month name right away with the language', async () => {
+    loginAs('MEMBER');
+    const { fixture, el, answer } = await render();
+    await answer(meAnswer());
+
+    TestBed.inject(LanguageService).use('sq');
+    await fixture.whenStable();
+    expect(el.querySelector('.current')?.textContent).toContain('28 shkurt 2027');
+
+    TestBed.inject(LanguageService).use('mk');
+    await fixture.whenStable();
+    expect(el.querySelector('.current')?.textContent).toContain('28 февруари 2027');
+  });
+
+  it('shows an error with "Try again" when /me fails, and still the card message', async () => {
+    loginAs('MEMBER');
     const { fixture, el, me } = await render();
-
-    me.flush({ email: 'new@empire-desk.test', role: 'MEMBER', status: 'ACTIVE' }); // owner approved
+    me.error(new ProgressEvent('error')); // server unreachable
     await fixture.whenStable();
 
-    expect(el.textContent).not.toContain(WAITING);
-    expect(el.textContent).toContain('Your QR card will appear here soon.');
+    const alert = el.querySelector('[role="alert"]');
+    expect(alert?.textContent).toContain("Couldn't load your membership.");
+    expect(el.textContent).toContain(CARD_SOON); // never a blank page
+
+    (alert?.querySelector('button') as HTMLButtonElement).click();
+    await fixture.whenStable();
+    backend.expectOne(ME_URL).flush(meAnswer()); // asked again
+    await fixture.whenStable();
+    expect(el.querySelector('.current')?.textContent).toContain('Ends 28 February 2027');
   });
 
-  it('keeps showing the saved status when the check fails', async () => {
+  it('switches from "waiting" to the membership when the owner approved meanwhile', async () => {
+    loginAs('MEMBER', 'new@empire-desk.test', 'PENDING');
+    const { el, answer } = await render();
+    expect(el.textContent).toContain(WAITING);
+
+    await answer(
+      meAnswer({ status: 'ACTIVE', currentMembershipStatus: 'NONE', membershipEndDate: null }),
+    );
+
+    expect(el.textContent).not.toContain(WAITING);
+    expect(el.textContent).toContain('Ask at the front desk');
+    expect(el.textContent).toContain(CARD_SOON);
+  });
+
+  it('PENDING: keeps showing "waiting" when the check fails', async () => {
     loginAs('MEMBER', 'new@empire-desk.test', 'PENDING');
     const { fixture, el, me } = await render();
-
-    me.error(new ProgressEvent('error')); // server unreachable
+    me.error(new ProgressEvent('error'));
     await fixture.whenStable();
 
     expect(el.textContent).toContain(WAITING); // no blank screen, no crash

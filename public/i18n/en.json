@@ -91,7 +91,11 @@
   "me": {
     "pendingLabel": "Waiting for approval",
     "pending": "Your account is waiting for approval. Pay your membership at the front desk and we'll activate it.",
-    "cardSoon": "Your QR card will appear here soon."
+    "cardSoon": "Your QR card will appear here soon.",
+    "membershipTitle": "Your membership",
+    "membershipLoading": "Loading your membership…",
+    "membershipError": "Couldn't load your membership.",
+    "noMembership": "You don't have a membership yet. Ask at the front desk and we'll start one for you."
   },
   "members": {
     "search": "Search by name",
@@ -145,7 +149,25 @@
     "historyLoading": "Loading memberships…",
     "historyEmpty": "No memberships yet.",
     "historyError": "Couldn't load the memberships.",
-    "period": "{{start}} – {{end}}"
+    "period": "{{start}} – {{end}}",
+    "add": {
+      "title": "Add membership",
+      "plan": "Plan",
+      "startDate": "Start date",
+      "amount": "Amount paid (MKD)",
+      "amountHint": "Whole denars, e.g. 1500.",
+      "submit": "Add membership",
+      "saving": "Saving…",
+      "saved": "Membership added.",
+      "errors": {
+        "startDateRequired": "Choose a start date.",
+        "amountRequired": "Enter the amount paid.",
+        "amountNegative": "The amount can't be negative.",
+        "amountWhole": "Enter whole denars, without decimals.",
+        "invalid": "Check the fields and try again.",
+        "notFound": "This member doesn't exist anymore."
+      }
+    }
   },
   "approvals": {
     "title": "Waiting for approval",

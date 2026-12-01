@@ -1,4 +1,13 @@
-import { Component, computed, DestroyRef, effect, inject, input, signal } from '@angular/core';
+import {
+  Component,
+  computed,
+  DestroyRef,
+  effect,
+  inject,
+  input,
+  output,
+  signal,
+} from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Subscription } from 'rxjs';
 import { LoadState } from '../../../logic/load-state';
@@ -16,18 +25,20 @@ import { LanguageService } from '../../../shared/language.service';
 import { Member } from '../../../shared/members.service';
 import { MembershipBadge } from '../../../shared/membership-badge/membership-badge';
 import { MembershipsService } from '../../../shared/memberships.service';
+import { AddMembership } from '../add-membership/add-membership';
 
 // "Membership" part of the member page.
 // Everyone who can open the page (OWNER, DESK) sees the current status and end date
 // (they come with the member). Only the OWNER sees the history: that API is OWNER only.
 @Component({
   selector: 'app-membership-section',
-  imports: [TranslatePipe, MembershipBadge], // used in the template
+  imports: [TranslatePipe, MembershipBadge, AddMembership], // used in the template
   templateUrl: './membership-section.html',
   styleUrl: './membership-section.scss',
 })
 export class MembershipSection {
   readonly member = input.required<Member>(); // given by the member page
+  readonly changed = output<void>(); // a membership was added: the page reloads the member
 
   private readonly memberships = inject(MembershipsService);
   private readonly auth = inject(AuthService);
