@@ -3,7 +3,8 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { AuthService } from '../../shared/auth.service';
 
 // The member's own page. While the account waits for the owner's approval
-// it shows a message instead of the QR card (the QR card comes in a later step).
+// it shows a "waiting" message; once approved, a "card coming soon" message
+// (the QR card itself comes in a later step).
 @Component({
   selector: 'app-me-page',
   imports: [TranslatePipe], // the translate pipe in the template
@@ -16,6 +17,12 @@ import { AuthService } from '../../shared/auth.service';
       <div class="pending">
         <p class="label">{{ 'me.pendingLabel' | translate }}</p>
         <p class="pending-text">{{ 'me.pending' | translate }}</p>
+      </div>
+    } @else {
+      <!-- Approved: the QR card comes in a later step. Until then a friendly
+           message, so the page is never blank under the title. -->
+      <div class="state-box">
+        <p>{{ 'me.cardSoon' | translate }}</p>
       </div>
     }
   `,

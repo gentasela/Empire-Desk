@@ -38,9 +38,13 @@
           @for (account of pending.data; track account.id) {
             @let name = nameOf(account);
             <li class="pending-item">
+              <!-- Name in bold, email under it. Without a name, the email
+                   is shown once (in bold), never twice. -->
               <div class="who">
                 <strong>{{ name }}</strong>
-                <span>{{ account.email }}</span>
+                @if (account.fullName) {
+                  <span>{{ account.email }}</span>
+                }
               </div>
 
               @if (confirmingId() === account.id) {

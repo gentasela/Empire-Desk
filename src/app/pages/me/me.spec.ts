@@ -50,12 +50,13 @@ describe('MyCardPage', () => {
     me.flush({ email: 'new@empire-desk.test', role: 'MEMBER', status: 'PENDING' });
   });
 
-  it('does not show the message to an ACTIVE member', async () => {
+  it('shows "card coming soon" (not "waiting") to an ACTIVE member, never a blank page', async () => {
     loginAs('MEMBER', 'mira@empire-desk.test', 'ACTIVE');
     const { el, me } = await render();
     me.flush({ email: 'mira@empire-desk.test', role: 'MEMBER', status: 'ACTIVE' });
 
     expect(el.textContent).not.toContain(WAITING);
+    expect(el.textContent).toContain('Your QR card will appear here soon.');
   });
 
   it('hides the message when the backend says the account was approved', async () => {
@@ -66,6 +67,7 @@ describe('MyCardPage', () => {
     await fixture.whenStable();
 
     expect(el.textContent).not.toContain(WAITING);
+    expect(el.textContent).toContain('Your QR card will appear here soon.');
   });
 
   it('keeps showing the saved status when the check fails', async () => {

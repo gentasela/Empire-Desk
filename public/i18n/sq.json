@@ -90,7 +90,8 @@
   },
   "me": {
     "pendingLabel": "Në pritje të miratimit",
-    "pending": "Llogaria jote po pret miratimin. Paguaj anëtarësimin në recepsion dhe ne do ta aktivizojmë."
+    "pending": "Llogaria jote po pret miratimin. Paguaj anëtarësimin në recepsion dhe ne do ta aktivizojmë.",
+    "cardSoon": "Karta jote QR do të shfaqet këtu së shpejti."
   },
   "members": {
     "search": "Kërko sipas emrit",

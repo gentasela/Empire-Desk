@@ -72,6 +72,20 @@ describe('PendingApprovals', () => {
     expect(names()).toEqual(['Arta Krasniqi', 'Besnik Hoxha']);
   });
 
+  it('shows the name in bold with the email under it', async () => {
+    await answerList([ARTA]);
+    const row = el.querySelector('.pending-item')!;
+    expect(row.querySelector('strong')?.textContent).toBe('Arta Krasniqi');
+    expect(row.querySelector('.who span')?.textContent).toBe('arta@example.com');
+  });
+
+  it('shows the email only once when there is no name', async () => {
+    await answerList([{ id: 9, email: 'noname@example.com', fullName: null }]);
+    const row = el.querySelector('.pending-item')!;
+    expect(row.querySelector('strong')?.textContent).toBe('noname@example.com');
+    expect(row.querySelector('.who span')).toBeNull(); // not a second time
+  });
+
   it('says so when nobody is waiting', async () => {
     await answerList([]);
     expect(el.textContent).toContain('No one is waiting for approval.');

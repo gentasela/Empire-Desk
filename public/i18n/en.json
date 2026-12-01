@@ -90,7 +90,8 @@
   },
   "me": {
     "pendingLabel": "Waiting for approval",
-    "pending": "Your account is waiting for approval. Pay your membership at the front desk and we'll activate it."
+    "pending": "Your account is waiting for approval. Pay your membership at the front desk and we'll activate it.",
+    "cardSoon": "Your QR card will appear here soon."
   },
   "members": {
     "search": "Search by name",
