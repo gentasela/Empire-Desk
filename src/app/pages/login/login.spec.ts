@@ -61,6 +61,10 @@ describe('LoginPage', () => {
     expect(el.querySelector('label[for="password"]')?.textContent).toContain('Password');
   });
 
+  it('links to the sign-up page', () => {
+    expect(el.querySelector('a[href="/signup"]')?.textContent).toContain('Create an account');
+  });
+
   it('shows "required" errors for an empty form and sends nothing', async () => {
     await submit();
 

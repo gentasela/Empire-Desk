@@ -73,6 +73,13 @@
   }
 }
 
+// Help text under a field, e.g. the phone format
+.field-hint {
+  margin: 0;
+  color: $color-text-muted;
+  font-size: $font-size-sm;
+}
+
 .field-error {
   margin: 0;
   color: $color-danger;
@@ -83,4 +90,10 @@
 .form-submit {
   width: 100%;
   margin-top: $space-2;
+}
+
+// "New here? Create an account" / "Already have an account? Log in"
+.form-switch {
+  margin: $space-8 0 0;
+  color: $color-text-muted;
 }

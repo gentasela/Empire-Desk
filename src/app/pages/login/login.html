@@ -71,4 +71,9 @@
       {{ (sending() ? 'login.sending' : 'login.submit') | translate }}
     </button>
   </form>
+
+  <p class="form-switch">
+    {{ 'login.newHere' | translate }}
+    <a routerLink="/signup">{{ 'login.createAccount' | translate }}</a>
+  </p>
 </section>

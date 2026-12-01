@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { map, Observable } from 'rxjs';
+import { map, Observable, switchMap } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { isRole, readSavedSession, Role, Session } from '../logic/auth';
 
@@ -13,6 +13,15 @@ interface LoginResponse {
   token: string;
   expiresAt: string; // ISO date, e.g. "2026-12-01T22:00:00Z"
   role: string; // checked with isRole() before we trust it
+}
+
+// What the sign-up form sends to POST /api/auth/register.
+// There is no "role": the backend always makes a MEMBER.
+export interface SignupData {
+  fullName: string;
+  email: string;
+  phoneNumber: string | null; // optional; null when left empty
+  password: string;
 }
 
 // The logged-in user, as components see it (no token: they don't need it)
@@ -92,6 +101,15 @@ export class AuthService {
           return session.role;
         }),
       );
+  }
+
+  // Create a new MEMBER account (it starts as "waiting for approval"),
+  // then log in with the same email and password, so the user is in right away.
+  // Returns the role like login() does. Errors (e.g. 409 = email taken) go to the caller.
+  register(data: SignupData): Observable<Role> {
+    return this.http
+      .post(`${environment.apiUrl}/api/auth/register`, data)
+      .pipe(switchMap(() => this.login(data.email, data.password))); // after success: log in
   }
 
   // Forget the session and go to the login page

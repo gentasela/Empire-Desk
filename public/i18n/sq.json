@@ -27,7 +27,8 @@
     "me": "Karta ime",
     "busy": "Sa plot është",
     "stats": "Statistikat",
-    "notFound": "Faqja nuk u gjet"
+    "notFound": "Faqja nuk u gjet",
+    "signup": "Regjistrohu"
   },
   "pages": {
     "login": "Hyr",
@@ -56,6 +57,35 @@
       "wrongCredentials": "Email-i ose fjalëkalimi është i gabuar.",
       "unreachable": "Nuk lidhemi dot me serverin, provo përsëri.",
       "general": "Diçka shkoi keq. Provo përsëri pas pak."
+    },
+    "newHere": "Nuk ke llogari?",
+    "createAccount": "Krijo llogari"
+  },
+  "signup": {
+    "title": "Krijo llogari",
+    "intro": "Regjistrohu këtu, pastaj paguaj anëtarësimin në recepsion. Ne do ta aktivizojmë llogarinë tënde.",
+    "fullName": "Emri dhe mbiemri",
+    "email": "Email-i",
+    "phone": "Telefoni (opsional)",
+    "phoneHint": "Për kujtesa në WhatsApp. Fillo me +389, p.sh. +389 70 123 456.",
+    "password": "Fjalëkalimi",
+    "passwordHint": "Të paktën 10 shenja.",
+    "repeat": "Përsërit fjalëkalimin",
+    "submit": "Krijo llogarinë",
+    "sending": "Duke krijuar llogarinë…",
+    "haveAccount": "Ke tashmë llogari?",
+    "loginLink": "Hyr",
+    "errors": {
+      "fullNameRequired": "Shkruaj emrin dhe mbiemrin.",
+      "fullNameLong": "Emri mund të ketë më së shumti 100 shenja.",
+      "emailRequired": "Shkruaj email-in tënd.",
+      "emailInvalid": "Shkruaj një email të vlefshëm, p.sh. emri@shembull.com.",
+      "phoneInvalid": "Shkruaj numrin me prefiksin e shtetit, p.sh. +389 70 123 456.",
+      "passwordRequired": "Zgjidh një fjalëkalim.",
+      "passwordShort": "Fjalëkalimi duhet të ketë të paktën 10 shenja.",
+      "repeatRequired": "Përsërit fjalëkalimin.",
+      "mismatch": "Fjalëkalimet nuk përputhen.",
+      "emailTaken": "Ky email ka tashmë një llogari. Hyr me të."
     }
   },
   "password": {

@@ -78,9 +78,10 @@ describe('App routes', () => {
     }
   });
 
-  it('keeps the landing page, /login and /busy public', async () => {
+  it('keeps the landing page, /login, /signup and /busy public', async () => {
     expect(await landOn('/')).toBe('/');
     expect(await landOn('/login')).toBe('/login');
+    expect(await landOn('/signup')).toBe('/signup');
     expect(await landOn('/busy')).toBe('/busy');
   });
 

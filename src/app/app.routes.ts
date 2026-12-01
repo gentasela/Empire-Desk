@@ -8,7 +8,7 @@ import { roleGuard } from './shared/role.guard';
 // title = translation key for the browser tab text (screen readers read it too);
 // TranslatedTitleStrategy turns it into e.g. "Hyrja · Empire Desk".
 // canActivate = guard: only the listed roles may open the page (see role.guard.ts).
-// Pages without canActivate (landing, /login, /busy) are public.
+// Pages without canActivate (landing, /login, /signup, /busy) are public.
 export const routes: Routes = [
   {
     path: '', // "/" = public landing page of the gym
@@ -21,6 +21,11 @@ export const routes: Routes = [
     path: 'login',
     title: 'titles.login',
     loadComponent: () => import('./pages/login/login').then((m) => m.LoginPage),
+  },
+  {
+    path: 'signup', // new members create their own account (waits for the owner's approval)
+    title: 'titles.signup',
+    loadComponent: () => import('./pages/signup/signup').then((m) => m.SignupPage),
   },
   {
     path: 'desk', // front-desk QR scanner

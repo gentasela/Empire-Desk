@@ -1,0 +1,111 @@
+<!-- Layout and field styles: styles/_forms.scss (shared with the login page) -->
+<section class="form-page" aria-labelledby="signup-title">
+  <p class="label">{{ 'landing.hero.label' | translate }}</p>
+  <h1 id="signup-title">{{ 'signup.title' | translate }}</h1>
+  <p class="form-intro">{{ 'signup.intro' | translate }}</p>
+
+  <!-- Server errors. role="alert" is always in the page, so new text in it is read out. -->
+  <div role="alert">
+    @if (serverErrorKey(); as key) {
+      <p class="form-alert">{{ key | translate }}</p>
+    }
+  </div>
+
+  <!-- novalidate: we show our own translated messages, not the browser's bubbles -->
+  <form class="form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <div class="field">
+      <label for="fullName">{{ 'signup.fullName' | translate }}</label>
+      <input
+        id="fullName"
+        type="text"
+        formControlName="fullName"
+        autocomplete="name"
+        [attr.aria-invalid]="errorKey('fullName') ? true : null"
+        [attr.aria-describedby]="describedBy('fullName')"
+      />
+      @if (errorKey('fullName'); as key) {
+        <p id="fullName-error" class="field-error">{{ key | translate }}</p>
+      }
+    </div>
+
+    <div class="field">
+      <label for="email">{{ 'signup.email' | translate }}</label>
+      <input
+        id="email"
+        type="email"
+        formControlName="email"
+        autocomplete="email"
+        [attr.aria-invalid]="errorKey('email') ? true : null"
+        [attr.aria-describedby]="describedBy('email')"
+      />
+      @if (errorKey('email'); as key) {
+        <p id="email-error" class="field-error">{{ key | translate }}</p>
+      }
+    </div>
+
+    <div class="field">
+      <label for="phone">{{ 'signup.phone' | translate }}</label>
+      <!-- type="tel": phones show the number keyboard -->
+      <input
+        id="phone"
+        type="tel"
+        formControlName="phone"
+        autocomplete="tel"
+        [attr.aria-invalid]="errorKey('phone') ? true : null"
+        [attr.aria-describedby]="describedBy('phone', 'phone-hint')"
+      />
+      <!-- Hint: always visible, explains the format before anything goes wrong -->
+      <p id="phone-hint" class="field-hint">{{ 'signup.phoneHint' | translate }}</p>
+      @if (errorKey('phone'); as key) {
+        <p id="phone-error" class="field-error">{{ key | translate }}</p>
+      }
+    </div>
+
+    <div class="field">
+      <label for="password">{{ 'signup.password' | translate }}</label>
+      <div class="password-field">
+        <input
+          id="password"
+          [type]="showPassword() ? 'text' : 'password'"
+          formControlName="password"
+          autocomplete="new-password"
+          [attr.aria-invalid]="errorKey('password') ? true : null"
+          [attr.aria-describedby]="describedBy('password', 'password-hint')"
+        />
+        <app-password-toggle controls="password" [(visible)]="showPassword" />
+      </div>
+      <p id="password-hint" class="field-hint">{{ 'signup.passwordHint' | translate }}</p>
+      @if (errorKey('password'); as key) {
+        <p id="password-error" class="field-error">{{ key | translate }}</p>
+      }
+    </div>
+
+    <div class="field">
+      <label for="repeat">{{ 'signup.repeat' | translate }}</label>
+      <div class="password-field">
+        <input
+          id="repeat"
+          [type]="showRepeat() ? 'text' : 'password'"
+          formControlName="repeat"
+          autocomplete="new-password"
+          [attr.aria-invalid]="errorKey('repeat') ? true : null"
+          [attr.aria-describedby]="describedBy('repeat')"
+        />
+        <app-password-toggle controls="repeat" [(visible)]="showRepeat" />
+      </div>
+      @if (errorKey('repeat'); as key) {
+        <p id="repeat-error" class="field-error">{{ key | translate }}</p>
+      }
+    </div>
+
+    <!-- Disabled while waiting, so nobody creates two accounts -->
+    <button type="submit" class="form-submit" [disabled]="sending()">
+      {{ (sending() ? 'signup.sending' : 'signup.submit') | translate }}
+    </button>
+  </form>
+
+  <p class="form-switch">
+    {{ 'signup.haveAccount' | translate }}
+    <a routerLink="/login">{{ 'signup.loginLink' | translate }}</a>
+  </p>
+</section>

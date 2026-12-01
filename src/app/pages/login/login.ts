@@ -9,7 +9,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { loginErrorKey, startPageForRole } from '../../logic/auth';
 import { AuthService } from '../../shared/auth.service';
@@ -19,7 +19,7 @@ import { PasswordToggle } from '../../shared/password-toggle/password-toggle';
 // then opens the start page for the user's role
 @Component({
   selector: 'app-login-page',
-  imports: [ReactiveFormsModule, TranslatePipe, PasswordToggle], // used in the template
+  imports: [ReactiveFormsModule, RouterLink, TranslatePipe, PasswordToggle], // used in the template
   templateUrl: './login.html',
   styleUrl: './login.scss',
 })
