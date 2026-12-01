@@ -124,6 +124,26 @@ describe('LoginPage', () => {
     expect(alertText()).toBe('Something went wrong. Try again in a moment.');
   });
 
+  it('can show the password with the eye button without sending the form', async () => {
+    type('password', 'secret');
+    (el.querySelector('app-password-toggle button') as HTMLButtonElement).click();
+    await fixture.whenStable();
+
+    expect((el.querySelector('#password') as HTMLInputElement).type).toBe('text');
+    expect(el.querySelector('#email-error')).toBeNull(); // form was not submitted
+    // backend.verify() in afterEach checks that nothing was sent
+  });
+
+  it('hides the password again when the form is submitted', async () => {
+    (el.querySelector('app-password-toggle button') as HTMLButtonElement).click(); // show
+    await fixture.whenStable();
+
+    const request = await sendValidForm();
+    expect((el.querySelector('#password') as HTMLInputElement).type).toBe('password');
+
+    request.flush(null, { status: 401, statusText: 'Unauthorized' }); // finish the request
+  });
+
   it('goes to the start page of the role after a successful login', async () => {
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl');
     const request = await sendValidForm();

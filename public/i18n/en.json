@@ -58,6 +58,9 @@
       "general": "Something went wrong. Try again in a moment."
     }
   },
+  "password": {
+    "show": "Show password"
+  },
   "landing": {
     "hero": {
       "label": "Empire Gym · Debar",

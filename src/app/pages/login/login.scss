@@ -85,6 +85,15 @@
   }
 }
 
+// Password input + eye button: the button is placed inside, on the right
+.password-field {
+  position: relative;
+
+  input {
+    padding-right: 3.5rem; // room for the button, so text never goes under it
+  }
+}
+
 .field-error {
   margin: 0;
   color: $color-danger;

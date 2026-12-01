@@ -13,12 +13,13 @@ import { Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { loginErrorKey, startPageForRole } from '../../logic/auth';
 import { AuthService } from '../../shared/auth.service';
+import { PasswordToggle } from '../../shared/password-toggle/password-toggle';
 
 // Login page: email + password, sends them to the backend,
 // then opens the start page for the user's role
 @Component({
   selector: 'app-login-page',
-  imports: [ReactiveFormsModule, TranslatePipe], // [formGroup] and translate in the template
+  imports: [ReactiveFormsModule, TranslatePipe, PasswordToggle], // used in the template
   templateUrl: './login.html',
   styleUrl: './login.scss',
 })
@@ -41,6 +42,7 @@ export class LoginPage {
   protected readonly submitted = signal(false); // tried to send at least once?
   protected readonly sending = signal(false); // waiting for the backend?
   protected readonly serverErrorKey = signal<string | null>(null); // message from a failed login
+  protected readonly showPassword = signal(false); // eye button: password readable?
 
   // Error text (translation key) for the email field, or null if fine.
   // Shown only after the first try, so we don't nag while the user is still typing.
@@ -58,6 +60,7 @@ export class LoginPage {
 
   protected submit(): void {
     if (this.sending()) return; // already waiting (e.g. Enter pressed twice)
+    this.showPassword.set(false); // hide the password again, nobody should read it over your shoulder
     this.submitted.set(true); // from now on, show field errors
     this.serverErrorKey.set(null); // hide the old message
 

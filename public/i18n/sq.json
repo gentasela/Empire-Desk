@@ -58,6 +58,9 @@
       "general": "Diçka shkoi keq. Provo përsëri pas pak."
     }
   },
+  "password": {
+    "show": "Shfaq fjalëkalimin"
+  },
   "landing": {
     "hero": {
       "label": "Empire Gym · Dibër",
