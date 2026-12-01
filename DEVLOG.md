@@ -94,3 +94,41 @@
 - Check the Albanian and Macedonian translations myself.
 - Ask the owner whether Sunday really opens at 18:30, and show him the new logo.
 - Next: the login page connected to the backend, and putting the backend online.
+
+## 2026-12-01 (afternoon) — Login, sign-up and members
+
+**What I worked on**
+- Login page connected to the backend, with a show/hide password button. After login, the token is saved and sent with every request by an HTTP interceptor. If the backend answers 401, the app logs out.
+- Role guards: each page is only open to the right roles (OWNER, DESK, MEMBER), and the header only shows the links that role can use.
+- Sign-up for first-time members. New accounts are always MEMBER and start as PENDING. A pending member sees "waiting for approval" instead of the app.
+- Members page for the owner: list with search, pages, and loading / empty / error states.
+- Member detail page with initials in a gold circle and a WhatsApp link.
+- "Waiting for approval" box: the owner can approve or reject new sign-ups.
+- "My card" now shows a short message until the QR card is built, instead of an empty page.
+- Backend: register endpoint, approve/reject endpoints, the full name in the pending list, and pending/rejected sign-ups hidden from the members list and search.
+
+**Decisions**
+- Sign-up + owner approval instead of open sign-up: only people who paid at the gym should get a QR card.
+- Sign-up can never choose a role: the backend always makes it MEMBER, so nobody can sign up as owner.
+- The account status is read from the database on every request, so approving or rejecting someone works right away.
+- Reject asks "are you sure?" inside the row instead of the browser's confirm() box, because that box can't be translated.
+- A "load state" type (loading / error / ready): TypeScript won't let a page use the data before it has loaded, so there are no blank screens.
+- The token is saved in localStorage. I know a script injected into the page (XSS) could read it; for this project it's an accepted risk, and the token expires after 12 hours.
+- Fake test people only use `.test` emails, as the professor asked ("no real people data").
+
+**Problems and how I fixed them**
+- Sign-up showed "Something went wrong", and later the approval box showed the email twice instead of the name. Both times the code was correct, but the backend was still running an old version. Restarting fixed it. Lesson: restart the backend after every backend change, before testing.
+- A test caught a typo bug: "reject" + "d" became "rejectd".
+- I couldn't log in as the owner because I mixed up my test passwords. Now I use one simple pattern for test accounts and keep them in a note outside the project.
+- While testing by hand I noticed that a pending sign-up already appeared in the members list. I fixed it in the backend and added tests for pending, rejected and members without a login.
+
+**Where AI helped**
+- Claude (chat) helped me plan the sign-up with approval, wrote the prompts for Claude Code, and guided my manual tests.
+- Claude Code built the login, sign-up and members screens and the backend endpoints in small commits with tests, and found that the "email twice" bug was the old backend still running.
+
+**Tests:** 149 frontend, 58 backend.
+
+**Still to do**
+- Put the backend online and connect the frontend to it.
+- Add demo data with fake people in the online database.
+- Publish on Netlify and make the site public before the Dec 14 checkpoint.
