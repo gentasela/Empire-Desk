@@ -13,7 +13,8 @@ export interface Member {
   phoneNumber: string | null; // e.g. "+38970123456", or null
   photoUrl: string | null;
   currentMembershipStatus: MembershipStatus; // calculated by the backend for today
-  membershipEndDate: string | null; // e.g. "2027-02-28"; null when NONE
+  membershipEndDate: string | null; // e.g. "2027-02-28" (with frozen days); null when NONE
+  frozenUntil: string | null; // last day of the running freeze; null unless FROZEN
 }
 
 // One page of the member list

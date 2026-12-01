@@ -1,0 +1,44 @@
+@use 'variables' as *;
+
+:host {
+  display: block;
+  margin-top: $space-4;
+}
+
+// Icy-blue line on the left, like the FROZEN badge
+.freeze {
+  padding: $space-4;
+  border-left: 3px solid $color-frozen;
+  background: $color-bg;
+}
+
+.freeze-title {
+  margin: 0 0 $space-3;
+  font-weight: $weight-semibold;
+}
+
+// Phones: one field per row. Tablet and up: date | days side by side.
+.freeze-form {
+  display: grid;
+  gap: $space-4;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-2;
+}
+
+input[type='date'] {
+  color-scheme: dark; // the calendar icon must be visible on the dark background
+}
+
+@media (min-width: $breakpoint-tablet) {
+  .freeze-form {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .actions {
+    grid-column: 1 / -1; // buttons under both fields
+  }
+}

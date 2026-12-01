@@ -20,6 +20,7 @@ function meAnswer(changes: object = {}) {
     status: 'ACTIVE',
     currentMembershipStatus: 'ACTIVE',
     membershipEndDate: '2027-02-28',
+    frozenUntil: null,
     ...changes,
   };
 }
@@ -101,6 +102,29 @@ describe('MyCardPage', () => {
     expect(el.textContent).toContain("You don't have a membership yet. Ask at the front desk");
     expect(el.querySelector('app-membership-badge')).toBeNull();
     expect(el.textContent).toContain(CARD_SOON);
+  });
+
+  it('FROZEN: says the membership is paused until when', async () => {
+    loginAs('MEMBER');
+    const { el, answer } = await render();
+    await answer(
+      meAnswer({
+        currentMembershipStatus: 'FROZEN',
+        membershipEndDate: '2027-03-10',
+        frozenUntil: '2026-12-10',
+      }),
+    );
+
+    expect(el.querySelector('.current app-membership-badge')?.textContent).toContain('Frozen');
+    expect(el.textContent).toContain('Your membership is paused until 10 December 2026.');
+    expect(el.textContent).toContain('Ends 10 March 2027');
+  });
+
+  it('not frozen: no "paused" line', async () => {
+    loginAs('MEMBER');
+    const { el, answer } = await render();
+    await answer(meAnswer({ frozenUntil: null }));
+    expect(el.textContent).not.toContain('paused');
   });
 
   it('shows "Ended" for an expired membership', async () => {

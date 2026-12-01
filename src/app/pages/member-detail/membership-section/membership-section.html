@@ -1,5 +1,18 @@
 <section class="membership" aria-labelledby="membership-title">
-  <h2 id="membership-title">{{ 'membership.title' | translate }}</h2>
+  <!-- tabindex="-1": focus can move here after a button disappears -->
+  <h2 id="membership-title" tabindex="-1">{{ 'membership.title' | translate }}</h2>
+
+  <!-- Messages after freezing / ending a freeze (always in the page, so they're read out) -->
+  <p class="done" role="status">
+    @if (done(); as key) {
+      {{ key | translate }}
+    }
+  </p>
+  <div role="alert">
+    @if (failed(); as key) {
+      <p class="form-alert">{{ key | translate }}</p>
+    }
+  </div>
 
   <!-- Current status: badge, end date and days left -->
   @let current = member();
@@ -9,6 +22,10 @@
       <p>
         <!-- "!" = we know the date is there: endKey() is null when there's no membership -->
         {{ key | translate: { date: formatDate(current.membershipEndDate!, language()) } }}
+        <!-- Freezes moved the end: show the original one too -->
+        @if (was(); as wasText) {
+          <span class="muted-inline">{{ 'membership.was' | translate: { date: wasText } }}</span>
+        }
         @if (daysLeft(); as days) {
           <span class="days-left">· {{ days.key | translate: { count: days.count } }}</span>
         }
@@ -16,7 +33,32 @@
     } @else {
       <p class="muted">{{ 'membership.none' | translate }}</p>
     }
+    <!-- FROZEN: until when (comes with the member, so DESK sees it too) -->
+    @if (current.frozenUntil) {
+      <p class="frozen-until">
+        {{
+          'membership.frozenUntil'
+            | translate: { date: formatDate(current.frozenUntil, language()) }
+        }}
+      </p>
+    }
   </div>
+
+  <!-- OWNER: freeze the running membership -->
+  @if (canFreezeNow() && currentItem(); as item) {
+    @if (freezeOpen()) {
+      <app-freeze-form [membershipId]="item.id" (saved)="onFrozen()" (cancelled)="closeFreeze()" />
+    } @else {
+      <button
+        type="button"
+        id="freeze-button"
+        class="button-outline freeze-button"
+        (click)="openFreeze()"
+      >
+        {{ 'membership.freeze.button' | translate }}
+      </button>
+    }
+  }
 
   <!-- History: OWNER only (DESK doesn't see this at all) -->
   @if (isOwner()) {
@@ -60,6 +102,83 @@
                 </div>
                 <span class="amount">{{ formatMkd(item.amountPaid, language()) }}</span>
                 <app-membership-badge [status]="item.status" />
+
+                <!-- This membership's freezes -->
+                @if (item.freezes.length > 0) {
+                  <ul class="freezes">
+                    @for (freeze of item.freezes; track freeze.id) {
+                      <li>
+                        @if (freeze.endDate) {
+                          {{
+                            'membership.freezes.period'
+                              | translate
+                                : {
+                                    start: formatDate(freeze.startDate, language()),
+                                    end: formatDate(freeze.endDate, language()),
+                                  }
+                          }}
+                          @let count = dayCountText(freeze.days);
+                          · {{ count.key | translate: { count: count.count } }}
+                          @if (freeze.endedEarly) {
+                            <span class="muted-inline">{{
+                              'membership.freezes.endedEarly'
+                                | translate: { used: freeze.days, planned: freeze.plannedDays }
+                            }}</span>
+                          }
+                        } @else {
+                          <!-- Cancelled before it started: no frozen days -->
+                          {{
+                            'membership.freezes.cancelledOn'
+                              | translate: { start: formatDate(freeze.startDate, language()) }
+                          }}
+                        }
+
+                        @if (freezeActionKey(freeze); as actionKey) {
+                          @if (confirmingFreezeId() === freeze.id) {
+                            <!-- Step 2: are you sure? (like Reject in "Waiting for approval") -->
+                            @let confirm = freezeConfirmKeys(freeze);
+                            <span class="confirm">
+                              <span class="question">{{ confirm.question | translate }}</span>
+                              <button
+                                type="button"
+                                class="button-danger small"
+                                [id]="'freeze-confirm-' + freeze.id"
+                                [disabled]="endingId() !== null"
+                                (click)="endFreeze(item.id, freeze)"
+                              >
+                                {{
+                                  (endingId() === freeze.id
+                                    ? 'membership.freezes.ending'
+                                    : confirm.yes
+                                  ) | translate
+                                }}
+                              </button>
+                              <button
+                                type="button"
+                                class="button-outline small"
+                                [disabled]="endingId() !== null"
+                                (click)="keepFreeze(freeze)"
+                              >
+                                {{ 'membership.freezes.keep' | translate }}
+                              </button>
+                            </span>
+                          } @else {
+                            <!-- Step 1: "End freeze" / "Cancel freeze" only asks -->
+                            <button
+                              type="button"
+                              class="button-outline small"
+                              [id]="'freeze-action-' + freeze.id"
+                              [disabled]="endingId() !== null"
+                              (click)="askEndFreeze(freeze)"
+                            >
+                              {{ actionKey | translate }}
+                            </button>
+                          }
+                        }
+                      </li>
+                    }
+                  </ul>
+                }
               </li>
             }
           </ul>

@@ -95,7 +95,8 @@
     "membershipTitle": "Anëtarësimi yt",
     "membershipLoading": "Duke ngarkuar anëtarësimin tënd…",
     "membershipError": "Anëtarësimi yt nuk u ngarkua.",
-    "noMembership": "Ende nuk ke anëtarësim. Pyet në recepsion dhe ne do ta fillojmë."
+    "noMembership": "Ende nuk ke anëtarësim. Pyet në recepsion dhe ne do ta fillojmë.",
+    "paused": "Anëtarësimi yt është në pauzë deri më {{date}}."
   },
   "members": {
     "search": "Kërko sipas emrit",
@@ -130,7 +131,8 @@
       "UPCOMING": "I ardhshëm",
       "ACTIVE": "Aktiv",
       "EXPIRING": "Skadon së shpejti",
-      "EXPIRED": "Ka skaduar"
+      "EXPIRED": "Ka skaduar",
+      "FROZEN": "I ngrirë"
     },
     "plan": {
       "MONTH_1": "1 muaj",
@@ -167,6 +169,50 @@
         "invalid": "Kontrollo fushat dhe provo përsëri.",
         "notFound": "Ky anëtar nuk ekziston më."
       }
+    },
+    "was": "(ishte {{date}})",
+    "frozenUntil": "I ngrirë deri më {{date}}",
+    "dayCount": {
+      "one": "1 ditë",
+      "many": "{{count}} ditë"
+    },
+    "freeze": {
+      "button": "Ngrije",
+      "title": "Ngrij anëtarësimin",
+      "startDate": "Dita e parë e ngrirë",
+      "days": "Ditë",
+      "daysHint": "1 deri në 60 ditë. Ato i shtohen fundit të anëtarësimit.",
+      "submit": "Ngrije",
+      "saving": "Duke ruajtur…",
+      "cancel": "Anulo",
+      "saved": "Anëtarësimi u ngrit.",
+      "errors": {
+        "startDateRequired": "Zgjidh ditën e parë të ngrirë.",
+        "daysRequired": "Shkruaj numrin e ditëve.",
+        "daysWhole": "Shkruaj ditë të plota.",
+        "daysRange": "Një ngrirje zgjat nga 1 deri në 60 ditë.",
+        "notAllowed": "Kjo ngrirje nuk është e mundur për këto data. Nuk mund të mbivendoset me një ngrirje tjetër, anëtarësimi duhet të jetë aktiv në ditën e parë, dhe një anëtarësim i rinovuar nuk mund të ngrihet.",
+        "notFound": "Ky anëtarësim nuk ekziston më.",
+        "FREEZE_OVERLAP": "Kjo ngrirje mbivendoset me një ngrirje tjetër të këtij anëtarësimi.",
+        "FREEZE_LATER_MEMBERSHIP": "Ky anëtar ka tashmë një anëtarësim të mëvonshëm, prandaj ky nuk mund të ngrihet.",
+        "FREEZE_NOT_ACTIVE": "Anëtarësimi duhet të jetë aktiv në ditën e parë të ngrirjes."
+      }
+    },
+    "freezes": {
+      "period": "I ngrirë {{start}} – {{end}}",
+      "endedEarly": "(përfundoi më herët, u përdorën {{used}} nga {{planned}})",
+      "cancelledOn": "Ngrirja nga {{start}} u anulua",
+      "end": "Përfundo ngrirjen",
+      "cancel": "Anulo ngrirjen",
+      "ending": "Duke përfunduar…",
+      "ended": "Ngrirja përfundoi. Ditët e papërdorura u kthyen.",
+      "cancelled": "Ngrirja u anulua.",
+      "endFailed": "Ngrirja nuk u përfundua. Provo përsëri.",
+      "confirmEnd": "Ta përfundosh këtë ngrirje sot? Ditët e papërdorura kthehen.",
+      "confirmCancel": "Ta anulosh këtë ngrirje? Asnjë ditë nuk do të ngrihet.",
+      "yesEnd": "Po, përfundoje",
+      "yesCancel": "Po, anuloje",
+      "keep": "Mbaje"
     }
   },
   "approvals": {

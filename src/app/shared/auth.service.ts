@@ -31,6 +31,7 @@ interface MeResponse {
   status: string;
   currentMembershipStatus: string | null; // MEMBER only; calculated by the backend
   membershipEndDate: string | null;
+  frozenUntil: string | null; // last day of the running freeze
 }
 
 // The logged-in member's current membership (from /api/auth/me).
@@ -38,6 +39,7 @@ interface MeResponse {
 export interface MyMembership {
   status: MembershipStatus;
   endDate: string | null; // null when NONE
+  frozenUntil: string | null; // "paused until ..."; null unless FROZEN
 }
 
 // What the sign-up form sends to POST /api/auth/register.
@@ -149,7 +151,11 @@ export class AuthService {
         const status = isMembershipStatus(response.currentMembershipStatus)
           ? response.currentMembershipStatus
           : 'NONE';
-        return { status, endDate: status === 'NONE' ? null : response.membershipEndDate };
+        return {
+          status,
+          endDate: status === 'NONE' ? null : response.membershipEndDate,
+          frozenUntil: status === 'FROZEN' ? response.frozenUntil : null,
+        };
       }),
     );
   }

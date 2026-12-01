@@ -95,7 +95,8 @@
     "membershipTitle": "Your membership",
     "membershipLoading": "Loading your membership…",
     "membershipError": "Couldn't load your membership.",
-    "noMembership": "You don't have a membership yet. Ask at the front desk and we'll start one for you."
+    "noMembership": "You don't have a membership yet. Ask at the front desk and we'll start one for you.",
+    "paused": "Your membership is paused until {{date}}."
   },
   "members": {
     "search": "Search by name",
@@ -130,7 +131,8 @@
       "UPCOMING": "Upcoming",
       "ACTIVE": "Active",
       "EXPIRING": "Expiring soon",
-      "EXPIRED": "Expired"
+      "EXPIRED": "Expired",
+      "FROZEN": "Frozen"
     },
     "plan": {
       "MONTH_1": "1 month",
@@ -167,6 +169,50 @@
         "invalid": "Check the fields and try again.",
         "notFound": "This member doesn't exist anymore."
       }
+    },
+    "was": "(was {{date}})",
+    "frozenUntil": "Frozen until {{date}}",
+    "dayCount": {
+      "one": "1 day",
+      "many": "{{count}} days"
+    },
+    "freeze": {
+      "button": "Freeze",
+      "title": "Freeze membership",
+      "startDate": "First frozen day",
+      "days": "Days",
+      "daysHint": "1 to 60 days. They are added to the end of the membership.",
+      "submit": "Freeze",
+      "saving": "Saving…",
+      "cancel": "Cancel",
+      "saved": "Membership frozen.",
+      "errors": {
+        "startDateRequired": "Choose the first frozen day.",
+        "daysRequired": "Enter the number of days.",
+        "daysWhole": "Enter whole days.",
+        "daysRange": "A freeze is 1 to 60 days.",
+        "notAllowed": "This freeze isn't possible for these dates. It can't overlap another freeze, the membership must be active on the first frozen day, and a membership that was already renewed can't be frozen.",
+        "notFound": "This membership doesn't exist anymore.",
+        "FREEZE_OVERLAP": "This freeze overlaps another freeze of this membership.",
+        "FREEZE_LATER_MEMBERSHIP": "This member already has a later membership, so this one can't be frozen.",
+        "FREEZE_NOT_ACTIVE": "The membership must be active on the first frozen day."
+      }
+    },
+    "freezes": {
+      "period": "Frozen {{start}} – {{end}}",
+      "endedEarly": "(ended early, {{used}} of {{planned}} used)",
+      "cancelledOn": "Freeze from {{start}} cancelled",
+      "end": "End freeze",
+      "cancel": "Cancel freeze",
+      "ending": "Ending…",
+      "ended": "Freeze ended. The days not used were given back.",
+      "cancelled": "Freeze cancelled.",
+      "endFailed": "Couldn't end the freeze. Try again.",
+      "confirmEnd": "End this freeze today? The days not used are given back.",
+      "confirmCancel": "Cancel this freeze? No days will be frozen.",
+      "yesEnd": "Yes, end it",
+      "yesCancel": "Yes, cancel it",
+      "keep": "Keep it"
     }
   },
   "approvals": {

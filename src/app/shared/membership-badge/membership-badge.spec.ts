@@ -23,6 +23,12 @@ describe('MembershipBadge', () => {
     expect(span.className).toBe('badge badge-warning');
   });
 
+  it('shows FROZEN in icy blue with the word "Frozen"', async () => {
+    const { span } = await render('FROZEN');
+    expect(span.textContent).toBe('Frozen');
+    expect(span.className).toBe('badge badge-frozen');
+  });
+
   it('is translated', async () => {
     const { fixture, span } = await render('ACTIVE');
     TestBed.inject(TranslateService).use('sq');

@@ -72,18 +72,6 @@
   margin: 0;
 }
 
-// "Yes, reject": red, so it's clearly the dangerous choice
-.button-danger {
-  border-color: $color-danger;
-  background: $color-danger;
-
-  &:hover {
-    border-color: $color-danger;
-    background: $color-danger;
-    opacity: 0.85;
-  }
-}
-
 // Small turning circle inside a button while it works
 .spinner {
   display: inline-block;

@@ -18,6 +18,7 @@ const ARTA: Member = {
   photoUrl: null,
   currentMembershipStatus: 'NONE',
   membershipEndDate: null,
+  frozenUntil: null,
 };
 
 describe('MemberDetailPage', () => {

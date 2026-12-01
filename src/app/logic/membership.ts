@@ -3,10 +3,21 @@
 import { Language } from './language';
 
 // A member's current membership status (from the backend)
-export type MembershipStatus = 'NONE' | 'UPCOMING' | 'ACTIVE' | 'EXPIRING' | 'EXPIRED';
+export type MembershipStatus = 'NONE' | 'UPCOMING' | 'ACTIVE' | 'EXPIRING' | 'FROZEN' | 'EXPIRED';
 
 // The three plans the gym sells
 export type MembershipPlan = 'MONTH_1' | 'MONTHS_3' | 'MONTHS_12';
+
+// One freeze (pause) of a membership, as the backend sends it
+export interface MembershipFreeze {
+  id: number;
+  startDate: string; // first frozen day
+  endDate: string | null; // last frozen day; null when cancelled before it started (0 days)
+  days: number; // days that count (fewer than planned if ended early)
+  plannedDays: number;
+  endedEarly: boolean;
+  status: 'UPCOMING' | 'RUNNING' | 'DONE'; // seen from today, by the backend
+}
 
 // One membership, as GET /api/members/{id}/memberships sends it
 export interface Membership {
@@ -14,15 +25,17 @@ export interface Membership {
   memberId: number;
   plan: MembershipPlan;
   startDate: string; // "2026-12-01"
-  endDate: string; // "2027-02-28"
+  endDate: string; // "2027-03-10": the end that counts (original end + frozen days)
+  originalEndDate: string; // "2027-02-28": the end from the plan
   amountPaid: number; // whole denars (MKD)
   createdAt: string;
   status: Exclude<MembershipStatus, 'NONE'>; // one membership is never "NONE"
   daysLeft: number; // 0 on the last day and after it
+  freezes: MembershipFreeze[]; // oldest first
 }
 
 // The color of a badge. The badge ALWAYS shows text too, never color alone.
-export type BadgeTone = 'success' | 'warning' | 'danger' | 'gold' | 'muted';
+export type BadgeTone = 'success' | 'warning' | 'danger' | 'gold' | 'frozen' | 'muted';
 
 // Status → which color and which text (translation key) the badge gets
 export function statusBadge(status: MembershipStatus): { tone: BadgeTone; labelKey: string } {
@@ -31,6 +44,7 @@ export function statusBadge(status: MembershipStatus): { tone: BadgeTone; labelK
     EXPIRING: 'warning', // amber: pay soon
     EXPIRED: 'danger', // red: not paid
     UPCOMING: 'gold', // gold: paid, starts later
+    FROZEN: 'frozen', // icy blue: paused
     NONE: 'muted', // grey: never had one
   };
   return { tone: tones[status], labelKey: `membership.status.${status}` };
@@ -143,6 +157,7 @@ const MEMBERSHIP_STATUSES: readonly MembershipStatus[] = [
   'UPCOMING',
   'ACTIVE',
   'EXPIRING',
+  'FROZEN',
   'EXPIRED',
 ];
 
@@ -180,5 +195,64 @@ export function addMembershipErrorKey(status: number): string {
   if (status === 400) return 'membership.add.errors.invalid'; // the backend refused a field
   if (status === 404) return 'membership.add.errors.notFound'; // the member was deleted meanwhile
   if (status === 0) return 'login.errors.unreachable'; // no answer: same text as everywhere
+  return 'login.errors.general';
+}
+
+// ---- Freezes ----
+
+// Only a running membership can be frozen (the backend checks it again)
+export function canFreeze(status: MembershipStatus): boolean {
+  return status === 'ACTIVE' || status === 'EXPIRING';
+}
+
+// The button a freeze gets: "End freeze" while it runs, "Cancel freeze" before it
+// starts, none when it's over (translation key, or null)
+export function freezeActionKey(freeze: MembershipFreeze): string | null {
+  if (freeze.status === 'RUNNING') return 'membership.freezes.end';
+  if (freeze.status === 'UPCOMING') return 'membership.freezes.cancel';
+  return null;
+}
+
+// "1 day" / "10 days" (separate keys: Macedonian says "1 ден" but "10 дена")
+export function dayCountText(days: number): { key: string; count: number } {
+  return { key: days === 1 ? 'membership.dayCount.one' : 'membership.dayCount.many', count: days };
+}
+
+// The original end date in "(was ...)": without the year when it's the same year as
+// the new end ("was 28 February"), with the year when a freeze crossed New Year.
+export function wasDate(originalEnd: string, newEnd: string, language: Language): string {
+  const full = formatDate(originalEnd, language); // "28 February 2027"
+  const sameYear = originalEnd.slice(0, 4) === newEnd.slice(0, 4); // "2027" === "2027"
+  return sameYear ? full.slice(0, full.lastIndexOf(' ')) : full; // drop the " 2027"
+}
+
+// What's wrong with the number of freeze days (a translation key), or null if fine
+export function freezeDaysErrorKey(days: number | null): string | null {
+  if (days === null) return 'membership.freeze.errors.daysRequired';
+  if (!Number.isInteger(days)) return 'membership.freeze.errors.daysWhole';
+  if (days < 1 || days > 60) return 'membership.freeze.errors.daysRange';
+  return null;
+}
+
+// The reasons the backend can give for refusing a freeze (the "code" in its 400 answer)
+const FREEZE_ERROR_CODES = ['FREEZE_OVERLAP', 'FREEZE_LATER_MEMBERSHIP', 'FREEZE_NOT_ACTIVE'];
+
+// The "code" from an error answer's body, or null. The body can be anything
+// (empty, text, JSON without a code), so we check every step.
+export function errorCode(body: unknown): string | null {
+  if (typeof body !== 'object' || body === null) return null;
+  const code = (body as { code?: unknown }).code;
+  return typeof code === 'string' ? code : null;
+}
+
+// Which message the freeze form shows when saving fails.
+// A 400 with a known code gets the exact reason; without one, a general text.
+export function freezeErrorKey(status: number, code: string | null = null): string {
+  if (status === 400 && code !== null && FREEZE_ERROR_CODES.includes(code)) {
+    return `membership.freeze.errors.${code}`; // e.g. "...errors.FREEZE_OVERLAP"
+  }
+  if (status === 400) return 'membership.freeze.errors.notAllowed';
+  if (status === 404) return 'membership.freeze.errors.notFound';
+  if (status === 0) return 'login.errors.unreachable';
   return 'login.errors.general';
 }

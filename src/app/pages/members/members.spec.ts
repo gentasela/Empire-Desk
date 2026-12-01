@@ -24,6 +24,7 @@ const ARTA: Member = {
   photoUrl: null,
   currentMembershipStatus: 'NONE',
   membershipEndDate: null,
+  frozenUntil: null,
 };
 const BESNIK: Member = {
   id: 2,
@@ -33,6 +34,7 @@ const BESNIK: Member = {
   photoUrl: null,
   currentMembershipStatus: 'NONE',
   membershipEndDate: null,
+  frozenUntil: null,
 };
 
 // What Spring would answer for one page
@@ -126,6 +128,20 @@ describe('MembersPage', () => {
     expect(badges[1].className).toContain('badge-danger');
     // Phones: the cards show the same badges
     expect(el.querySelectorAll('.members-cards app-membership-badge').length).toBe(2);
+  });
+
+  it('shows a frozen member with the icy-blue "Frozen" badge', async () => {
+    const frozen = {
+      ...ARTA,
+      currentMembershipStatus: 'FROZEN' as const,
+      membershipEndDate: '2027-03-10',
+      frozenUntil: '2026-12-10',
+    };
+    await answer(listRequest(), springPage([frozen]));
+
+    const badge = el.querySelector('.members-table app-membership-badge span');
+    expect(badge?.textContent).toBe('Frozen');
+    expect(badge?.className).toContain('badge-frozen');
   });
 
   it('shows "No members yet" when the list is empty', async () => {

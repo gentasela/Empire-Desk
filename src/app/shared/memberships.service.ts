@@ -5,6 +5,12 @@ import { environment } from '../../environments/environment';
 import { Membership, MembershipPlan } from '../logic/membership';
 
 // What the "Add membership" form sends. No end date: the backend calculates it.
+// What the freeze form sends. The backend adds the days to the end of the membership.
+export interface NewFreeze {
+  startDate: string; // first frozen day
+  days: number; // 1 to 60
+}
+
 export interface NewMembership {
   plan: MembershipPlan;
   startDate: string; // "2026-12-01"
@@ -26,6 +32,22 @@ export class MembershipsService {
     return this.http.post<Membership>(
       `${environment.apiUrl}/api/members/${memberId}/memberships`,
       membership,
+    );
+  }
+
+  // OWNER only: freeze a membership; the answer is the membership with its new end date
+  addFreeze(membershipId: number, freeze: NewFreeze): Observable<Membership> {
+    return this.http.post<Membership>(
+      `${environment.apiUrl}/api/memberships/${membershipId}/freezes`,
+      freeze,
+    );
+  }
+
+  // OWNER only: end a running freeze today (or cancel one that hasn't started)
+  endFreeze(membershipId: number, freezeId: number): Observable<Membership> {
+    return this.http.post<Membership>(
+      `${environment.apiUrl}/api/memberships/${membershipId}/freezes/${freezeId}/end`,
+      null,
     );
   }
 }

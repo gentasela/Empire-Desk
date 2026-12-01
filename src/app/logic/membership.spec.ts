@@ -1,17 +1,25 @@
 import {
   addMembershipErrorKey,
   amountErrorKey,
+  canFreeze,
+  dayCountText,
   daysLeftText,
+  errorCode,
   endDateKey,
   formatDate,
   formatMkd,
+  freezeActionKey,
+  freezeDaysErrorKey,
+  freezeErrorKey,
   isMembershipStatus,
   Membership,
   membershipEndingOn,
+  MembershipFreeze,
   MembershipStatus,
   showsDaysLeft,
   statusBadge,
   todayInGym,
+  wasDate,
 } from './membership';
 
 describe('statusBadge', () => {
@@ -33,10 +41,14 @@ describe('statusBadge', () => {
       labelKey: 'membership.status.UPCOMING',
     });
     expect(statusBadge('NONE')).toEqual({ tone: 'muted', labelKey: 'membership.status.NONE' });
+    expect(statusBadge('FROZEN')).toEqual({
+      tone: 'frozen',
+      labelKey: 'membership.status.FROZEN',
+    });
   });
 
   it('never gives two statuses the same color', () => {
-    const all: MembershipStatus[] = ['NONE', 'UPCOMING', 'ACTIVE', 'EXPIRING', 'EXPIRED'];
+    const all: MembershipStatus[] = ['NONE', 'UPCOMING', 'ACTIVE', 'EXPIRING', 'FROZEN', 'EXPIRED'];
     const tones = all.map((status) => statusBadge(status).tone);
     expect(new Set(tones).size).toBe(all.length);
   });
@@ -71,6 +83,7 @@ describe('showsDaysLeft', () => {
     expect(showsDaysLeft('EXPIRED')).toBe(false);
     expect(showsDaysLeft('UPCOMING')).toBe(false);
     expect(showsDaysLeft('NONE')).toBe(false);
+    expect(showsDaysLeft('FROZEN')).toBe(false); // "Frozen until ..." instead
   });
 });
 
@@ -81,10 +94,12 @@ describe('membershipEndingOn', () => {
     plan: 'MONTH_1',
     startDate: '2026-11-01',
     endDate,
+    originalEndDate: endDate,
     amountPaid: 1500,
     createdAt: '2026-11-01T10:00:00Z',
     status: 'ACTIVE',
     daysLeft: 10,
+    freezes: [],
   });
 
   it('finds the membership with that end date', () => {
@@ -131,6 +146,7 @@ describe('isMembershipStatus', () => {
   it('accepts only the five statuses', () => {
     expect(isMembershipStatus('ACTIVE')).toBe(true);
     expect(isMembershipStatus('NONE')).toBe(true);
+    expect(isMembershipStatus('FROZEN')).toBe(true);
     expect(isMembershipStatus('active')).toBe(false);
     expect(isMembershipStatus(null)).toBe(false);
   });
@@ -168,5 +184,104 @@ describe('addMembershipErrorKey', () => {
     expect(addMembershipErrorKey(404)).toBe('membership.add.errors.notFound');
     expect(addMembershipErrorKey(0)).toBe('login.errors.unreachable');
     expect(addMembershipErrorKey(500)).toBe('login.errors.general');
+  });
+});
+
+describe('canFreeze', () => {
+  it('only a running membership', () => {
+    expect(canFreeze('ACTIVE')).toBe(true);
+    expect(canFreeze('EXPIRING')).toBe(true);
+    expect(canFreeze('FROZEN')).toBe(false); // end this freeze first
+    expect(canFreeze('UPCOMING')).toBe(false);
+    expect(canFreeze('EXPIRED')).toBe(false);
+    expect(canFreeze('NONE')).toBe(false);
+  });
+});
+
+describe('freezeActionKey', () => {
+  const freeze = (status: MembershipFreeze['status']): MembershipFreeze => ({
+    id: 1,
+    startDate: '2026-12-01',
+    endDate: '2026-12-10',
+    days: 10,
+    plannedDays: 10,
+    endedEarly: false,
+    status,
+  });
+
+  it('"End" while running, "Cancel" before it starts, nothing when over', () => {
+    expect(freezeActionKey(freeze('RUNNING'))).toBe('membership.freezes.end');
+    expect(freezeActionKey(freeze('UPCOMING'))).toBe('membership.freezes.cancel');
+    expect(freezeActionKey(freeze('DONE'))).toBeNull();
+  });
+});
+
+describe('dayCountText', () => {
+  it('has its own text for 1 day', () => {
+    expect(dayCountText(1)).toEqual({ key: 'membership.dayCount.one', count: 1 });
+    expect(dayCountText(10)).toEqual({ key: 'membership.dayCount.many', count: 10 });
+  });
+});
+
+describe('wasDate', () => {
+  it('leaves out the year when it is the same as the new end', () => {
+    expect(wasDate('2027-02-28', '2027-03-10', 'en')).toBe('28 February');
+    expect(wasDate('2027-02-28', '2027-03-10', 'sq')).toBe('28 shkurt');
+    expect(wasDate('2027-02-28', '2027-03-10', 'mk')).toBe('28 февруари');
+  });
+
+  it('keeps the year when a freeze crossed New Year', () => {
+    expect(wasDate('2026-12-28', '2027-01-07', 'en')).toBe('28 December 2026');
+  });
+});
+
+describe('freezeDaysErrorKey', () => {
+  it('accepts 1 to 60 whole days', () => {
+    expect(freezeDaysErrorKey(1)).toBeNull();
+    expect(freezeDaysErrorKey(60)).toBeNull();
+  });
+
+  it('explains what is wrong', () => {
+    expect(freezeDaysErrorKey(null)).toBe('membership.freeze.errors.daysRequired');
+    expect(freezeDaysErrorKey(2.5)).toBe('membership.freeze.errors.daysWhole');
+    expect(freezeDaysErrorKey(0)).toBe('membership.freeze.errors.daysRange');
+    expect(freezeDaysErrorKey(61)).toBe('membership.freeze.errors.daysRange');
+  });
+});
+
+describe('errorCode', () => {
+  it('reads the code from a JSON error body', () => {
+    expect(errorCode({ status: 400, code: 'FREEZE_OVERLAP' })).toBe('FREEZE_OVERLAP');
+  });
+
+  it('gives null for anything else', () => {
+    expect(errorCode(null)).toBeNull(); // empty body
+    expect(errorCode('Bad Request')).toBeNull(); // text body
+    expect(errorCode({ status: 400 })).toBeNull(); // no code
+    expect(errorCode({ code: 42 })).toBeNull(); // not text
+  });
+});
+
+describe('freezeErrorKey', () => {
+  it('gives the exact reason for a known code', () => {
+    expect(freezeErrorKey(400, 'FREEZE_OVERLAP')).toBe('membership.freeze.errors.FREEZE_OVERLAP');
+    expect(freezeErrorKey(400, 'FREEZE_LATER_MEMBERSHIP')).toBe(
+      'membership.freeze.errors.FREEZE_LATER_MEMBERSHIP',
+    );
+    expect(freezeErrorKey(400, 'FREEZE_NOT_ACTIVE')).toBe(
+      'membership.freeze.errors.FREEZE_NOT_ACTIVE',
+    );
+  });
+
+  it('falls back to the general text for an unknown or missing code', () => {
+    expect(freezeErrorKey(400, 'SOMETHING_NEW')).toBe('membership.freeze.errors.notAllowed');
+    expect(freezeErrorKey(400)).toBe('membership.freeze.errors.notAllowed');
+  });
+
+  it('picks the message for each kind of failure', () => {
+    expect(freezeErrorKey(400)).toBe('membership.freeze.errors.notAllowed');
+    expect(freezeErrorKey(404)).toBe('membership.freeze.errors.notFound');
+    expect(freezeErrorKey(0)).toBe('login.errors.unreachable');
+    expect(freezeErrorKey(500)).toBe('login.errors.general');
   });
 });

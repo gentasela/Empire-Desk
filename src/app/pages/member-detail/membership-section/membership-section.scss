@@ -78,3 +78,64 @@
 .amount {
   font-variant-numeric: tabular-nums; // digits line up from row to row
 }
+
+// Messages after freezing / ending a freeze
+.done {
+  margin: 0;
+  color: $color-success;
+
+  &:not(:empty) {
+    margin-bottom: $space-4;
+  }
+}
+
+// Small grey extra text in a line, e.g. "(was 28 February)"
+.muted-inline {
+  color: $color-text-muted;
+}
+
+.frozen-until {
+  flex-basis: 100%;
+  color: $color-frozen;
+}
+
+.freeze-button {
+  margin-top: $space-4;
+}
+
+// The freezes under a membership in the history
+.freezes {
+  flex-basis: 100%; // own row under plan / amount / badge
+  display: grid;
+  gap: $space-2;
+  margin: 0;
+  padding: 0 0 0 $space-4;
+  border-left: 2px solid $color-frozen;
+  list-style: none;
+  font-size: $font-size-sm;
+
+  li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $space-1 $space-2;
+  }
+}
+
+// Smaller button inside a line
+.small {
+  padding: $space-1 $space-3;
+  font-size: $font-size-xs;
+}
+
+// "End this freeze today? [Yes, end it] [Keep it]" inside the freeze line
+.confirm {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $space-2;
+}
+
+.question {
+  flex-basis: 100%; // the question on its own line, buttons under it
+}

@@ -100,6 +100,18 @@ button,
   color: $color-gold;
 }
 
+// The choice that can't be undone ("Yes, reject", "Yes, end it"): red, so it stands out
+.button-danger {
+  border-color: $color-danger;
+  background: $color-danger;
+
+  &:hover {
+    border-color: $color-danger;
+    background: $color-danger;
+    opacity: 0.85;
+  }
+}
+
 // Visible focus ring, only for keyboard users (not on mouse click)
 :focus-visible {
   outline: 3px solid $color-focus;

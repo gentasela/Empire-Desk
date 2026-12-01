@@ -42,6 +42,13 @@
   gap: $space-2 $space-4;
 }
 
+// "Paused until ...": under the badge line. ".my-membership" in front makes this
+// win over the "p { margin: 0 }" rule of the card.
+.my-membership .paused {
+  margin-top: $space-3;
+  color: $color-frozen;
+}
+
 .muted {
   color: $color-text-muted;
 }

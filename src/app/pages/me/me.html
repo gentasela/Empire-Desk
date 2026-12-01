@@ -32,6 +32,14 @@
             <app-membership-badge [status]="current.data.status" />
             <p>{{ key | translate: { date: formatDate(current.data.endDate!, language()) } }}</p>
           </div>
+          <!-- FROZEN: when they can train again (the frozen days are added at the end) -->
+          @if (current.data.frozenUntil) {
+            <p class="paused">
+              {{
+                'me.paused' | translate: { date: formatDate(current.data.frozenUntil, language()) }
+              }}
+            </p>
+          }
         } @else {
           <!-- No membership at all: friendly, and says what to do -->
           <p>{{ 'me.noMembership' | translate }}</p>

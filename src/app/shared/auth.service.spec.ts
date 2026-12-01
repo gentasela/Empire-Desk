@@ -134,7 +134,7 @@ describe('AuthService', () => {
       membershipEndDate: '2026-12-04',
     });
 
-    expect(membership).toEqual({ status: 'EXPIRING', endDate: '2026-12-04' });
+    expect(membership).toEqual({ status: 'EXPIRING', endDate: '2026-12-04', frozenUntil: null });
   });
 
   it('refreshMe() treats an unknown membership status as NONE', () => {
@@ -152,6 +152,6 @@ describe('AuthService', () => {
       membershipEndDate: '2026-12-04',
     });
 
-    expect(membership).toEqual({ status: 'NONE', endDate: null });
+    expect(membership).toEqual({ status: 'NONE', endDate: null, frozenUntil: null });
   });
 });

@@ -1,0 +1,57 @@
+<!-- role="group" + label: screen readers hear "Freeze membership" when entering it -->
+<div class="freeze" role="group" aria-labelledby="freeze-title">
+  <p id="freeze-title" class="freeze-title">{{ 'membership.freeze.title' | translate }}</p>
+
+  <div role="alert">
+    @if (errorKey(); as key) {
+      <p class="form-alert">{{ key | translate }}</p>
+    }
+  </div>
+
+  <!-- Field styles come from styles/_forms.scss -->
+  <form class="freeze-form" [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <div class="field">
+      <label for="freezeStart">{{ 'membership.freeze.startDate' | translate }}</label>
+      <input
+        id="freezeStart"
+        type="date"
+        formControlName="startDate"
+        [attr.aria-invalid]="fieldError('startDate') ? true : null"
+        [attr.aria-describedby]="fieldError('startDate') ? 'freezeStart-error' : null"
+      />
+      @if (fieldError('startDate'); as key) {
+        <p id="freezeStart-error" class="field-error">{{ key | translate }}</p>
+      }
+    </div>
+
+    <div class="field">
+      <label for="freezeDays">{{ 'membership.freeze.days' | translate }}</label>
+      <input
+        id="freezeDays"
+        type="number"
+        inputmode="numeric"
+        min="1"
+        max="60"
+        step="1"
+        formControlName="days"
+        [attr.aria-invalid]="fieldError('days') ? true : null"
+        [attr.aria-describedby]="
+          fieldError('days') ? 'freezeDays-hint freezeDays-error' : 'freezeDays-hint'
+        "
+      />
+      <p id="freezeDays-hint" class="field-hint">{{ 'membership.freeze.daysHint' | translate }}</p>
+      @if (fieldError('days'); as key) {
+        <p id="freezeDays-error" class="field-error">{{ key | translate }}</p>
+      }
+    </div>
+
+    <div class="actions">
+      <button type="submit" [disabled]="saving()">
+        {{ (saving() ? 'membership.freeze.saving' : 'membership.freeze.submit') | translate }}
+      </button>
+      <button type="button" class="button-outline" [disabled]="saving()" (click)="cancelled.emit()">
+        {{ 'membership.freeze.cancel' | translate }}
+      </button>
+    </div>
+  </form>
+</div>
