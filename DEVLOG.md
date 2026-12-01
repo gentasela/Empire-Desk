@@ -60,3 +60,37 @@
 **Where AI helped**
 - Claude (chat) found the iCloud problem from the `ETIMEDOUT` error, walked me through the Netlify and Neon setup, and helped me plan the backend changes.
 - Claude Code made the backend changes and tests in small steps, checked every commit for secrets, and stopped to ask me before risky decisions (the API key in the first commit, the git stash conflict, where to put the local config).
+
+## 2026-12-01 — Layout, logo, landing page and translations
+
+**What I worked on**
+- App basics: removed the Angular starter page, added design variables (colors, spacing, fonts), an app shell (header, skip link, main, footer) and routing with lazy-loaded placeholder pages.
+- Logo: made a new version of Empire's logo (an athlete flexing, with "EMPIRE GYM") with Gemini, plus a black-on-white version and an icon-only version. Added the icon to the header and as the favicon.
+- Landing page on "/": a split hero ("Iron. Sweat. Discipline." on the left, the logo with a gold glow on the right), sections that fade in while scrolling, a weight plate that rotates with the scroll, "How it works" cards, and the real address and opening hours.
+- Typography: switched to an elegant serif (Cormorant Garamond) for headlines and Inter for text, with warm colors, inspired by a premium restaurant website. Fonts are installed with npm, not loaded from Google.
+- Translations: the language switch (AL · MK · EN) now really translates the app with ngx-translate.
+
+**Decisions**
+- No animation libraries: scroll effects use IntersectionObserver (an appReveal directive) and a scroll-progress signal updated with requestAnimationFrame, so I can explain every part.
+- Respect "reduce motion": with that system setting, nothing moves and everything is visible.
+- Albanian is the default language and comes first in the switch, because most of Empire's members in Debar speak Albanian.
+- No invented facts on the page: I used placeholders until I found the real address and opening hours on the gym's Google listing.
+- Netlify: the free plan only allows about 20 published deploys a month (15 of 300 credits each), and I had already used 195 credits. I turned off auto publishing, so pushing to GitHub is free, and I'll publish manually before the checkpoint and the final submission.
+
+**Problems and how I fixed them**
+- The first logos drawn in code looked too simple and clip-art-like. Gemini did much better, but some later versions got worse (a long neck, "ladder" abs), so I went back to the best version.
+- Gemini's black-on-white and icon versions were completely new drawings with mistakes (claw-like fingers, broken letters). Instead, I made those versions from the good gold logo and cleaned them to flat colors.
+- Screenshots found two bugs before committing: the weight plate showed only as an empty ring (CSS fill overrode the SVG's fill="none"), and the "scroll down" arrow was off screen because of the header.
+- A plain skip link (href="#main") didn't work because of <base href="/">, so a small function moves the focus instead.
+- The first screen of the landing page felt empty with only the logo, so I changed it to a split layout with a headline and buttons.
+- The language buttons first only changed the look, not the text, until I added real translation files.
+
+**Where AI helped**
+- Claude (chat) helped plan the landing page, the typography and the logo prompts, and noticed the Netlify credit problem.
+- Gemini generated the logo.
+- Claude Code built the layout, landing page, typography and translations in small commits, and checked its work with screenshots and tests.
+
+**Still to do**
+- Check the Albanian and Macedonian translations myself.
+- Ask the owner whether Sunday really opens at 18:30, and show him the new logo.
+- Next: the login page connected to the backend, and putting the backend online.
