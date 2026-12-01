@@ -1,4 +1,8 @@
 {
+  "app": {
+    "skipToContent": "Skip to content",
+    "footer": "Empire Gym · Debar"
+  },
   "header": {
     "menu": "Menu",
     "language": "Language",
@@ -11,5 +15,73 @@
     "busy": "How busy",
     "stats": "Stats",
     "login": "Log in"
+  },
+  "titles": {
+    "home": "Empire Gym",
+    "login": "Log in",
+    "desk": "Front desk",
+    "members": "Members",
+    "member": "Member",
+    "me": "My card",
+    "busy": "How busy",
+    "stats": "Statistics",
+    "notFound": "Page not found"
+  },
+  "pages": {
+    "login": "Log in",
+    "desk": "Front desk",
+    "members": "Members",
+    "member": "Member #{{id}}",
+    "me": "My card",
+    "busy": "How busy is the gym",
+    "stats": "Statistics"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "text": "This address doesn't exist.",
+    "home": "Go to the start page"
+  },
+  "landing": {
+    "hero": {
+      "label": "Empire Gym · Debar",
+      "word1": "Iron.",
+      "word2": "Sweat.",
+      "word3": "Discipline.",
+      "subtitle": "A real weights gym in Debar. Check in with your phone and train without the crowd.",
+      "login": "Log in",
+      "busy": "See how busy",
+      "logoAlt": "Empire Gym logo"
+    },
+    "statement": {
+      "line1": "Less waiting.",
+      "line2": "More lifting."
+    },
+    "how": {
+      "title": "How it works",
+      "step": "Step {{n}}",
+      "step1Title": "Show your QR card",
+      "step1Text": "Open “My card” on your phone. The code changes every 30 seconds.",
+      "step2Title": "The desk scans it",
+      "step2Text": "The front desk tablet reads your code with its camera.",
+      "step3Title": "You're in",
+      "step3Text": "Your visit is saved. Go train."
+    },
+    "busy": {
+      "titleStart": "See how busy Empire is",
+      "titleEnd": "before you leave home",
+      "button": "See how busy it is"
+    },
+    "final": {
+      "title": "Ready to train?",
+      "login": "Log in",
+      "myCard": "My card",
+      "address": "Address",
+      "city": "Debar, North Macedonia",
+      "map": "Find us on Google Maps",
+      "newTab": "(opens in a new tab)",
+      "hours": "Opening hours",
+      "weekdays": "Monday – Saturday",
+      "sunday": "Sunday"
+    }
   }
 }

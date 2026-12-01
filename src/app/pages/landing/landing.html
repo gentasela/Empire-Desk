@@ -8,22 +8,22 @@
          the page-load animation is on the children (so they don't fight) -->
     <div class="hero-copy" [style.opacity]="copyOpacity()">
       <!-- Written normally; CSS shows it in capitals -->
-      <p class="label load-in" style="--delay: 0ms">Empire Gym · Debar</p>
+      <p class="label load-in" style="--delay: 0ms">{{ 'landing.hero.label' | translate }}</p>
 
       <!-- The page's main title: one word per line, appearing one after another -->
       <h1 id="hero-title" class="hero-title">
-        <span class="line load-in" style="--delay: 150ms">Iron.</span>
-        <span class="line load-in" style="--delay: 300ms">Sweat.</span>
-        <span class="line gold load-in" style="--delay: 450ms">Discipline.</span>
+        <span class="line load-in" style="--delay: 150ms">{{ 'landing.hero.word1' | translate }}</span>
+        <span class="line load-in" style="--delay: 300ms">{{ 'landing.hero.word2' | translate }}</span>
+        <span class="line gold load-in" style="--delay: 450ms">{{ 'landing.hero.word3' | translate }}</span>
       </h1>
 
       <p class="hero-sub load-in" style="--delay: 650ms">
-        A real weights gym in Debar. Check in with your phone and train without the crowd.
+        {{ 'landing.hero.subtitle' | translate }}
       </p>
 
       <div class="hero-actions load-in" style="--delay: 800ms">
-        <a class="button" routerLink="/login">Log in</a>
-        <a class="button button-outline" routerLink="/busy">See how busy</a>
+        <a class="button" routerLink="/login">{{ 'landing.hero.login' | translate }}</a>
+        <a class="button button-outline" routerLink="/busy">{{ 'landing.hero.busy' | translate }}</a>
       </div>
     </div>
 
@@ -32,7 +32,7 @@
       <img
         class="hero-logo"
         src="empire-logo.png"
-        alt="Empire Gym logo"
+        [alt]="'landing.hero.logoAlt' | translate"
         width="1092"
         height="1092"
         [style.transform]="'scale(' + logoScale() + ')'"
@@ -60,8 +60,8 @@
 <!-- Statement: a short line next to the weight plate -->
 <section class="section statement" aria-labelledby="statement-title">
   <h2 id="statement-title" class="statement-text">
-    <span class="line" appReveal>Less waiting.</span>
-    <span class="line gold" appReveal [appRevealDelay]="200">More lifting.</span>
+    <span class="line" appReveal>{{ 'landing.statement.line1' | translate }}</span>
+    <span class="line gold" appReveal [appRevealDelay]="200">{{ 'landing.statement.line2' | translate }}</span>
   </h2>
 
   <!-- Weight plate: decoration that turns while you scroll -->
@@ -84,7 +84,7 @@
 
 <!-- How it works: three cards slide in one after another -->
 <section class="section" aria-labelledby="how-title">
-  <h2 id="how-title" class="section-title" appReveal>How it works</h2>
+  <h2 id="how-title" class="section-title" appReveal>{{ 'landing.how.title' | translate }}</h2>
 
   <ol class="steps">
     <li class="step" appReveal>
@@ -95,9 +95,9 @@
         <rect x="3" y="14" width="7" height="7" rx="1" />
         <path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 20h1M20 14h1" />
       </svg>
-      <p class="label">Step 1</p>
-      <h3>Show your QR card</h3>
-      <p>Open "My card" on your phone. The code changes every 30 seconds.</p>
+      <p class="label">{{ 'landing.how.step' | translate: { n: 1 } }}</p>
+      <h3>{{ 'landing.how.step1Title' | translate }}</h3>
+      <p>{{ 'landing.how.step1Text' | translate }}</p>
     </li>
 
     <li class="step" appReveal [appRevealDelay]="150">
@@ -106,9 +106,9 @@
         <path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3" />
         <path d="M3 12h18" />
       </svg>
-      <p class="label">Step 2</p>
-      <h3>The desk scans it</h3>
-      <p>The front desk tablet reads your code with its camera.</p>
+      <p class="label">{{ 'landing.how.step' | translate: { n: 2 } }}</p>
+      <h3>{{ 'landing.how.step2Title' | translate }}</h3>
+      <p>{{ 'landing.how.step2Text' | translate }}</p>
     </li>
 
     <li class="step" appReveal [appRevealDelay]="300">
@@ -117,9 +117,9 @@
         <circle cx="12" cy="12" r="9" />
         <path d="M8 12.5l2.5 2.5L16 9.5" />
       </svg>
-      <p class="label">Step 3</p>
-      <h3>You're in</h3>
-      <p>Your visit is saved. Go train.</p>
+      <p class="label">{{ 'landing.how.step' | translate: { n: 3 } }}</p>
+      <h3>{{ 'landing.how.step3Title' | translate }}</h3>
+      <p>{{ 'landing.how.step3Text' | translate }}</p>
     </li>
   </ol>
 </section>
@@ -127,24 +127,24 @@
 <!-- Busy: call to action to the live "how busy" page -->
 <section class="section busy" aria-labelledby="busy-title" appReveal>
   <h2 id="busy-title" class="section-title">
-    See how busy Empire is <span class="gold">before you leave home</span>
+    {{ 'landing.busy.titleStart' | translate }} <span class="gold">{{ 'landing.busy.titleEnd' | translate }}</span>
   </h2>
-  <a class="button" routerLink="/busy">See how busy it is</a>
+  <a class="button" routerLink="/busy">{{ 'landing.busy.button' | translate }}</a>
 </section>
 
 <!-- Final: log in or open your card, plus address and opening hours -->
 <section class="section final" aria-labelledby="final-title" appReveal>
-  <h2 id="final-title" class="section-title">Ready to train?</h2>
+  <h2 id="final-title" class="section-title">{{ 'landing.final.title' | translate }}</h2>
 
   <div class="actions">
-    <a class="button" routerLink="/login">Log in</a>
-    <a class="button button-outline" routerLink="/me">My card</a>
+    <a class="button" routerLink="/login">{{ 'landing.final.login' | translate }}</a>
+    <a class="button button-outline" routerLink="/me">{{ 'landing.final.myCard' | translate }}</a>
   </div>
 
   <dl class="info">
     <div>
-      <dt class="label">Address</dt>
-      <dd>Debar, North Macedonia</dd>
+      <dt class="label">{{ 'landing.final.address' | translate }}</dt>
+      <dd>{{ 'landing.final.city' | translate }}</dd>
       <!-- A <dt> can have more than one <dd>: here the map link is a second line -->
       <dd>
         <a
@@ -153,21 +153,21 @@
           target="_blank"
           rel="noopener"
         >
-          Find us on Google Maps
+          {{ 'landing.final.map' | translate }}
           <!-- Warns screen reader users that a new tab will open -->
-          <span class="visually-hidden">(opens in a new tab)</span>
+          <span class="visually-hidden">{{ 'landing.final.newTab' | translate }}</span>
         </a>
       </dd>
     </div>
     <div>
-      <dt class="label">Opening hours</dt>
+      <dt class="label">{{ 'landing.final.hours' | translate }}</dt>
       <!-- One line per group of days. <time> gives the time in a machine-readable form -->
       <dd>
-        Monday – Saturday
+        {{ 'landing.final.weekdays' | translate }}
         <time datetime="10:00">10:00</time>–<time datetime="22:00">22:00</time>
       </dd>
       <dd>
-        Sunday
+        {{ 'landing.final.sunday' | translate }}
         <time datetime="18:30">18:30</time>–<time datetime="22:00">22:00</time>
       </dd>
     </div>

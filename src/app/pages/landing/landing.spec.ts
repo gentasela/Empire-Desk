@@ -1,12 +1,13 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { provideTestTranslations } from '../../../testing/translations';
 import { LandingPage } from './landing';
 
 describe('LandingPage', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [LandingPage],
-      providers: [provideRouter([])], // routerLink needs a router
+      providers: [provideRouter([]), provideTestTranslations()], // router + real texts
     }).compileComponents();
   });
 

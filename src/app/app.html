@@ -1,5 +1,7 @@
 <!-- Skip link: first thing keyboard users reach; jumps over the navigation -->
-<a class="skip-link" href="#main" (click)="skipToMain($event)">Skip to content</a>
+<a class="skip-link" href="#main" (click)="skipToMain($event)">{{
+  'app.skipToContent' | translate
+}}</a>
 
 <app-header />
 
@@ -10,5 +12,5 @@
 </main>
 
 <footer class="footer">
-  <p>Empire gym · Debar</p>
+  <p>{{ 'app.footer' | translate }}</p>
 </footer>

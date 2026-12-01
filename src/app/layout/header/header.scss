@@ -126,9 +126,7 @@
   }
 }
 
-// Tablet and bigger: no menu button, links and languages always visible in a row.
-// "order" puts the language switch at the far right; in the HTML it comes
-// before the nav so the phone menu reads: menu button → languages → links.
+// Tablet and bigger: full-size brand (the links still use the menu button)
 @media (min-width: $breakpoint-tablet) {
   .brand {
     gap: $space-3;
@@ -139,7 +137,13 @@
   .brand-logo {
     height: 40px;
   }
+}
 
+// Wide screens: no menu button, links and languages always visible in one row.
+// Not earlier, because the longest translation (Macedonian) needs about 1240px.
+// "order" puts the language switch at the far right; in the HTML it comes
+// before the nav so the menu reads: menu button → languages → links.
+@media (min-width: $breakpoint-nav) {
   .menu-button {
     display: none;
   }
@@ -151,6 +155,10 @@
     ul {
       display: flex;
       gap: $space-2;
+    }
+
+    a {
+      white-space: nowrap; // a link never breaks onto two lines
     }
   }
 

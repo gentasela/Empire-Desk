@@ -1,4 +1,8 @@
 {
+  "app": {
+    "skipToContent": "Kalo te përmbajtja",
+    "footer": "Empire Gym · Dibër"
+  },
   "header": {
     "menu": "Menyja",
     "language": "Gjuha",
@@ -11,5 +15,73 @@
     "busy": "Sa plot është",
     "stats": "Statistikat",
     "login": "Hyr"
+  },
+  "titles": {
+    "home": "Empire Gym",
+    "login": "Hyrja",
+    "desk": "Recepsioni",
+    "members": "Anëtarët",
+    "member": "Anëtari",
+    "me": "Karta ime",
+    "busy": "Sa plot është",
+    "stats": "Statistikat",
+    "notFound": "Faqja nuk u gjet"
+  },
+  "pages": {
+    "login": "Hyr",
+    "desk": "Recepsioni",
+    "members": "Anëtarët",
+    "member": "Anëtari #{{id}}",
+    "me": "Karta ime",
+    "busy": "Sa plot është palestra",
+    "stats": "Statistikat"
+  },
+  "notFound": {
+    "title": "Faqja nuk u gjet",
+    "text": "Kjo adresë nuk ekziston.",
+    "home": "Shko në faqen kryesore"
+  },
+  "landing": {
+    "hero": {
+      "label": "Empire Gym · Dibër",
+      "word1": "Hekur.",
+      "word2": "Djersë.",
+      "word3": "Disiplinë.",
+      "subtitle": "Palestër e vërtetë me pesha në Dibër. Hyr me telefonin dhe stërvitu pa turmë.",
+      "login": "Hyr",
+      "busy": "Shiko sa plot është",
+      "logoAlt": "Logoja e Empire Gym"
+    },
+    "statement": {
+      "line1": "Më pak pritje.",
+      "line2": "Më shumë pesha."
+    },
+    "how": {
+      "title": "Si funksionon",
+      "step": "Hapi {{n}}",
+      "step1Title": "Trego kartën tënde QR",
+      "step1Text": "Hap „Karta ime“ në telefon. Kodi ndryshon çdo 30 sekonda.",
+      "step2Title": "Recepsioni e skanon",
+      "step2Text": "Tableti i recepsionit e lexon kodin me kamerë.",
+      "step3Title": "Je brenda",
+      "step3Text": "Vizita u regjistrua. Koha për stërvitje."
+    },
+    "busy": {
+      "titleStart": "Shiko sa njerëz ka në Empire",
+      "titleEnd": "para se të dalësh nga shtëpia",
+      "button": "Shiko gjendjen tani"
+    },
+    "final": {
+      "title": "Gati për stërvitje?",
+      "login": "Hyr",
+      "myCard": "Karta ime",
+      "address": "Adresa",
+      "city": "Dibër, Maqedonia e Veriut",
+      "map": "Na gjeni në Google Maps",
+      "newTab": "(hapet në skedë të re)",
+      "hours": "Orari",
+      "weekdays": "E hënë – e shtunë",
+      "sunday": "E diel"
+    }
   }
 }

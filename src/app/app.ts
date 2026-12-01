@@ -1,10 +1,11 @@
 import { Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+import { TranslatePipe } from '@ngx-translate/core';
 import { Header } from './layout/header/header';
 
 // Root component: the frame (shell) around every page
 @Component({
-  imports: [RouterOutlet, Header], // used in the template
+  imports: [RouterOutlet, Header, TranslatePipe], // used in the template
   selector: 'app-root', // matches <app-root> in index.html
   styleUrl: './app.scss',
   templateUrl: './app.html',

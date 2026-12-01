@@ -5,11 +5,12 @@ import {
   provideBrowserGlobalErrorListeners,
 } from '@angular/core';
 import { provideHttpClient, withFetch } from '@angular/common/http';
-import { provideRouter, withComponentInputBinding } from '@angular/router';
+import { provideRouter, TitleStrategy, withComponentInputBinding } from '@angular/router';
 import { provideTranslateService } from '@ngx-translate/core';
 import { provideTranslateHttpLoader } from '@ngx-translate/http-loader';
 import { routes } from './app.routes';
 import { LanguageService } from './shared/language.service';
+import { TranslatedTitleStrategy } from './shared/translated-title.strategy';
 
 // App-wide settings, used once in main.ts when the app starts
 export const appConfig: ApplicationConfig = {
@@ -17,6 +18,8 @@ export const appConfig: ApplicationConfig = {
     provideBrowserGlobalErrorListeners(), // log errors that nobody caught
     // withComponentInputBinding: route params like ":id" go straight into input()s
     provideRouter(routes, withComponentInputBinding()),
+    // Browser tab titles are translation keys: translate them (see the strategy file)
+    { provide: TitleStrategy, useClass: TranslatedTitleStrategy },
     provideHttpClient(withFetch()), // needed to download the translation files
     // Translations: loads public/i18n/<language>.json, e.g. /i18n/sq.json
     provideTranslateService({

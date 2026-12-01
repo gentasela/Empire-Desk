@@ -1,5 +1,6 @@
 import { afterNextRender, Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { TranslatePipe } from '@ngx-translate/core';
 import { scrollProgress } from '../../logic/scroll-progress';
 import { prefersReducedMotion } from '../../shared/reduced-motion';
 import { Reveal } from '../../shared/reveal.directive';
@@ -7,7 +8,7 @@ import { Reveal } from '../../shared/reveal.directive';
 // Public start page for Empire gym, with scroll effects
 @Component({
   selector: 'app-landing-page',
-  imports: [RouterLink, Reveal], // routerLink and appReveal in the template
+  imports: [RouterLink, Reveal, TranslatePipe], // routerLink, appReveal and translate in the template
   templateUrl: './landing.html',
   styleUrl: './landing.scss',
 })
