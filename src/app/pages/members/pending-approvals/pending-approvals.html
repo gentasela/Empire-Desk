@@ -1,0 +1,104 @@
+<section class="approvals" aria-labelledby="approvals-title">
+  <!-- tabindex="-1": we can move focus here after a row disappears -->
+  <h2 id="approvals-title" tabindex="-1">{{ 'approvals.title' | translate }}</h2>
+
+  <!-- Live regions: always in the page, so new text in them is read out.
+       status = polite (waits until the screen reader is quiet), alert = right away -->
+  <p class="done" role="status">
+    @if (done(); as message) {
+      {{ message.key | translate: { name: message.name } }}
+    }
+  </p>
+  <div role="alert">
+    @if (failed(); as message) {
+      <p class="form-alert">{{ message.key | translate: { name: message.name } }}</p>
+    }
+  </div>
+
+  @let pending = members.pending();
+  @switch (pending.status) {
+    @case ('loading') {
+      <p class="muted">{{ 'approvals.loading' | translate }}</p>
+    }
+
+    @case ('error') {
+      <div class="state-box" role="alert">
+        <p>{{ 'approvals.error' | translate }}</p>
+        <button type="button" class="button-outline" (click)="members.loadPending()">
+          {{ 'members.retry' | translate }}
+        </button>
+      </div>
+    }
+
+    @case ('ready') {
+      @if (pending.data.length === 0) {
+        <p class="muted">{{ 'approvals.empty' | translate }}</p>
+      } @else {
+        <ul class="pending-list">
+          @for (account of pending.data; track account.id) {
+            @let name = nameOf(account);
+            <li class="pending-item">
+              <div class="who">
+                <strong>{{ name }}</strong>
+                <span>{{ account.email }}</span>
+              </div>
+
+              @if (confirmingId() === account.id) {
+                <!-- Step 2 of Reject: are you sure? -->
+                <div class="actions">
+                  <p class="question">{{ 'approvals.confirm' | translate: { name } }}</p>
+                  <button
+                    type="button"
+                    class="button-danger"
+                    [id]="'confirm-reject-' + account.id"
+                    [disabled]="working() !== null"
+                    (click)="confirmReject(account)"
+                  >
+                    @if (isWorking(account, 'reject')) {
+                      <span class="spinner" aria-hidden="true"></span>
+                      {{ 'approvals.rejecting' | translate }}
+                    } @else {
+                      {{ 'approvals.confirmYes' | translate }}
+                    }
+                  </button>
+                  <button
+                    type="button"
+                    class="button-outline"
+                    [disabled]="working() !== null"
+                    (click)="cancelReject(account)"
+                  >
+                    {{ 'approvals.cancel' | translate }}
+                  </button>
+                </div>
+              } @else {
+                <div class="actions">
+                  <!-- The hidden name makes each button unique for screen readers:
+                       "Approve Arta Krasniqi", not ten times just "Approve" -->
+                  <button type="button" [disabled]="working() !== null" (click)="approve(account)">
+                    @if (isWorking(account, 'approve')) {
+                      <span class="spinner" aria-hidden="true"></span>
+                      {{ 'approvals.approving' | translate }}
+                    } @else {
+                      {{ 'approvals.approve' | translate }}
+                    }
+                    <span class="visually-hidden">{{ name }}</span>
+                  </button>
+                  <button
+                    type="button"
+                    class="button-outline"
+                    [id]="'reject-' + account.id"
+                    [disabled]="working() !== null"
+                    (click)="askReject(account)"
+                  >
+                    {{ 'approvals.reject' | translate }}
+                    <span class="visually-hidden">{{ name }}</span>
+                  </button>
+                </div>
+              }
+            </li>
+          }
+        </ul>
+      }
+    }
+  }
+</section>

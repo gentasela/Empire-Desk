@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable, signal } from '@angular/core';
-import { Observable, Subscription } from 'rxjs';
+import { map, Observable, Subscription } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { LoadState } from '../logic/load-state';
 
@@ -27,6 +27,13 @@ interface SpringPage<T> {
   number: number;
   totalPages: number;
   totalElements: number;
+}
+
+// A sign-up waiting for the owner's approval (from GET /api/users?status=PENDING)
+export interface PendingAccount {
+  id: number; // the account id (used to approve / reject)
+  email: string;
+  fullName: string | null; // the member's name from the sign-up form
 }
 
 // Members per page
@@ -57,6 +64,11 @@ export class MembersService {
 
   // The request that is running now (so we can cancel it)
   private listRequest?: Subscription;
+
+  // OWNER only: sign-ups waiting for approval
+  private readonly users = `${environment.apiUrl}/api/users`;
+  private readonly pendingState = signal<LoadState<PendingAccount[]>>({ status: 'loading' });
+  readonly pending = this.pendingState.asReadonly();
 
   // Load one page; with a search text, only members whose name contains it
   loadList(query: string, page: number): void {
@@ -97,6 +109,30 @@ export class MembersService {
   // A missing member comes back as an error with status 404.
   getMember(id: number): Observable<Member> {
     return this.http.get<Member>(`${this.api}/${id}`);
+  }
+
+  // Load the sign-ups waiting for approval
+  loadPending(): void {
+    this.pendingState.set({ status: 'loading' });
+    this.http.get<PendingAccount[]>(this.users, { params: { status: 'PENDING' } }).subscribe({
+      next: (accounts) => this.pendingState.set({ status: 'ready', data: accounts }),
+      error: () => this.pendingState.set({ status: 'error' }),
+    });
+  }
+
+  // Approve or reject a sign-up. On success the person is removed from the
+  // pending list. Errors go to the caller, which shows a message.
+  decide(id: number, action: 'approve' | 'reject'): Observable<void> {
+    return this.http.post(`${this.users}/${id}/${action}`, null).pipe(
+      map(() => {
+        const state = this.pendingState();
+        if (state.status === 'ready') {
+          // A new list without this person (filter makes a copy; signals need a new value)
+          const others = state.data.filter((account) => account.id !== id);
+          this.pendingState.set({ status: 'ready', data: others });
+        }
+      }),
+    );
   }
 
   // Load the same search and page again (when opening the page, or "Try again")

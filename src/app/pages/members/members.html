@@ -1,5 +1,10 @@
 <h1>{{ 'pages.members' | translate }}</h1>
 
+<!-- Sign-ups waiting for approval: OWNER only (DESK doesn't see this at all) -->
+@if (isOwner()) {
+  <app-pending-approvals />
+}
+
 <!-- Search. role="search" tells screen readers this area searches the page. -->
 <div class="search field" role="search">
   <label for="member-search">{{ 'members.search' | translate }}</label>

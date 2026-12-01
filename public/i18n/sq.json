@@ -117,6 +117,23 @@
     "error": "Ky anëtar nuk u ngarkua.",
     "whatsapp": "(WhatsApp, hapet në skedë të re)"
   },
+  "approvals": {
+    "title": "Në pritje të miratimit",
+    "loading": "Duke ngarkuar regjistrimet…",
+    "error": "Regjistrimet nuk u ngarkuan.",
+    "empty": "Askush nuk po pret miratimin.",
+    "approve": "Mirato",
+    "approving": "Duke miratuar…",
+    "reject": "Refuzo",
+    "rejecting": "Duke refuzuar…",
+    "confirm": "Të refuzohet {{name}}? Nuk do të mund të hyjë.",
+    "confirmYes": "Po, refuzo",
+    "cancel": "Anulo",
+    "approved": "{{name}} u miratua.",
+    "rejected": "{{name}} u refuzua.",
+    "approveFailed": "{{name}} nuk u miratua. Provo përsëri.",
+    "rejectFailed": "{{name}} nuk u refuzua. Provo përsëri."
+  },
   "password": {
     "show": "Shfaq fjalëkalimin"
   },

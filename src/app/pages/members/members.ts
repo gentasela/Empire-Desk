@@ -1,21 +1,27 @@
 import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
+import { AuthService } from '../../shared/auth.service';
 import { MembersService } from '../../shared/members.service';
+import { PendingApprovals } from './pending-approvals/pending-approvals';
 
 // How long to wait after the last key press before searching
-export const SEARCH_DELAY_MS = 300;
+const SEARCH_DELAY_MS = 300;
 
 // Member list for OWNER and DESK: search, pages, and a link to each member
 @Component({
   selector: 'app-members-page',
-  imports: [RouterLink, TranslatePipe], // used in the template
+  imports: [RouterLink, TranslatePipe, PendingApprovals], // used in the template
   templateUrl: './members.html',
   styleUrl: './members.scss',
   host: { class: 'page' }, // normal page width (see styles.scss)
 })
 export class MembersPage {
   protected readonly members = inject(MembersService);
+  private readonly auth = inject(AuthService);
+
+  // Only the OWNER approves sign-ups (the backend also refuses everyone else)
+  protected readonly isOwner = computed(() => this.auth.user()?.role === 'OWNER');
 
   // What is in the search box (starts with the last search, if we come back)
   protected readonly searchText = signal(this.members.query());

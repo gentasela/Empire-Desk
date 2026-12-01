@@ -1,0 +1,104 @@
+@use 'variables' as *;
+
+:host {
+  display: block;
+  margin-bottom: $space-8;
+}
+
+// Gold frame, so the owner notices the people waiting
+.approvals {
+  padding: $space-6;
+  border: 1px solid $color-gold;
+  border-radius: $radius-lg;
+  background: $color-surface;
+
+  h2 {
+    font-size: $font-size-lg;
+  }
+}
+
+.done {
+  margin: 0;
+  color: $color-success;
+
+  &:not(:empty) {
+    margin-bottom: $space-4;
+  }
+}
+
+.muted {
+  margin: 0;
+  color: $color-text-muted;
+}
+
+.pending-list {
+  display: grid;
+  gap: $space-4;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+// One person: name/email on the left, buttons on the right (below on phones)
+.pending-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: $space-3;
+  padding-top: $space-4;
+  border-top: 1px solid $color-border;
+}
+
+.who {
+  display: grid;
+
+  span {
+    color: $color-text-muted;
+    font-size: $font-size-sm;
+    overflow-wrap: anywhere;
+  }
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $space-2;
+}
+
+.question {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+// "Yes, reject": red, so it's clearly the dangerous choice
+.button-danger {
+  border-color: $color-danger;
+  background: $color-danger;
+
+  &:hover {
+    border-color: $color-danger;
+    background: $color-danger;
+    opacity: 0.85;
+  }
+}
+
+// Small turning circle inside a button while it works
+.spinner {
+  display: inline-block;
+  width: 0.9em;
+  height: 0.9em;
+  margin-right: $space-2;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  vertical-align: -0.1em;
+  animation: spin 0.8s linear infinite; // reduced motion: stops, the text still says "Approving…"
+}
+
+@keyframes spin {
+  to {
+    rotate: 360deg;
+  }
+}

@@ -7,6 +7,7 @@ import {
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { environment } from '../../../environments/environment';
+import { loginAs } from '../../../testing/auth';
 import { provideTestTranslations } from '../../../testing/translations';
 import { Member } from '../../shared/members.service';
 import { MembersPage } from './members';
@@ -41,6 +42,7 @@ describe('MembersPage', () => {
   let backend: HttpTestingController;
 
   beforeEach(async () => {
+    localStorage.clear(); // logged out unless a test logs in
     TestBed.configureTestingModule({
       imports: [MembersPage],
       providers: [
@@ -59,6 +61,7 @@ describe('MembersPage', () => {
   afterEach(() => {
     vi.useRealTimers(); // in case a test used fake timers
     backend.verify(); // no unexpected or unanswered requests
+    localStorage.clear();
   });
 
   // The request the page sent for the full list (not a search)
@@ -162,5 +165,31 @@ describe('MembersPage', () => {
   it('hides the page buttons when there is only one page', async () => {
     await answer(listRequest(), springPage([ARTA], 0, 1));
     expect(el.querySelector('.pagination')).toBeNull();
+  });
+
+  // ---- Who sees "Waiting for approval" ----
+
+  // Open the page again, after logging in as a role
+  async function openAs(role: 'OWNER' | 'DESK'): Promise<void> {
+    listRequest().flush(springPage([])); // the page opened in beforeEach (logged out)...
+    fixture.destroy(); // ...is closed, so only the new page reacts to the login
+    loginAs(role);
+    fixture = TestBed.createComponent(MembersPage);
+    el = fixture.nativeElement;
+    await fixture.whenStable();
+    listRequest().flush(springPage([]));
+  }
+
+  it('shows "Waiting for approval" to the OWNER', async () => {
+    await openAs('OWNER');
+    expect(el.querySelector('app-pending-approvals')).toBeTruthy();
+    backend.expectOne((r) => r.url === `${environment.apiUrl}/api/users`).flush([]);
+  });
+
+  it("hides it from DESK, and doesn't even ask the backend", async () => {
+    await openAs('DESK');
+    expect(el.querySelector('app-pending-approvals')).toBeNull();
+    expect(el.textContent).not.toContain('Waiting for approval');
+    // backend.verify(): no request to /api/users
   });
 });

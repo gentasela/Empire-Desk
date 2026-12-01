@@ -117,6 +117,23 @@
     "error": "Couldn't load this member.",
     "whatsapp": "(WhatsApp, opens in a new tab)"
   },
+  "approvals": {
+    "title": "Waiting for approval",
+    "loading": "Loading sign-ups…",
+    "error": "Couldn't load the sign-ups.",
+    "empty": "No one is waiting for approval.",
+    "approve": "Approve",
+    "approving": "Approving…",
+    "reject": "Reject",
+    "rejecting": "Rejecting…",
+    "confirm": "Reject {{name}}? They won't be able to log in.",
+    "confirmYes": "Yes, reject",
+    "cancel": "Cancel",
+    "approved": "{{name}} was approved.",
+    "rejected": "{{name}} was rejected.",
+    "approveFailed": "Couldn't approve {{name}}. Try again.",
+    "rejectFailed": "Couldn't reject {{name}}. Try again."
+  },
   "password": {
     "show": "Show password"
   },
