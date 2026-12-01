@@ -1,16 +1,69 @@
-import { Component, input } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
+import { Component, DestroyRef, effect, inject, input, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
+import { Subscription } from 'rxjs';
+import { LoadState } from '../../logic/load-state';
+import { initials, parseMemberId, whatsappLink } from '../../logic/members';
+import { Member, MembersService } from '../../shared/members.service';
 
-// Placeholder page for one member (real content comes in a later step)
+// The normal states, plus one more for this page: the member doesn't exist (404)
+type DetailState = LoadState<Member> | { status: 'notFound' };
+
+// One member: photo (or initials), name, email, phone as a WhatsApp link
 @Component({
   selector: 'app-member-detail-page',
-  imports: [TranslatePipe], // the translate pipe in the template
+  imports: [RouterLink, TranslatePipe], // used in the template
+  templateUrl: './member-detail.html',
+  styleUrl: './member-detail.scss',
   host: { class: 'page' }, // normal page width (see styles.scss)
-  // {{id}} in the translation is filled with the id from the address
-  template: `<h1>{{ 'pages.member' | translate: { id: id() } }}</h1>`,
 })
 export class MemberDetailPage {
+  private readonly members = inject(MembersService);
+
   // The ":id" from the address /members/:id.
   // The router fills this in for us (withComponentInputBinding in app.config.ts).
   readonly id = input.required<string>();
+
+  protected readonly state = signal<DetailState>({ status: 'loading' });
+  protected readonly photoFailed = signal(false); // the photo link is broken → show initials
+
+  // Pure helpers, so the template can use them
+  protected readonly initials = initials;
+  protected readonly whatsappLink = whatsappLink;
+
+  private request?: Subscription;
+
+  constructor() {
+    // Runs now and again whenever the id changes (e.g. going from member 5 to member 6)
+    effect(() => this.load(this.id()));
+    inject(DestroyRef).onDestroy(() => this.request?.unsubscribe()); // leaving: stop waiting
+  }
+
+  // "Try again" button
+  protected retry(): void {
+    this.load(this.id());
+  }
+
+  private load(idText: string): void {
+    this.request?.unsubscribe(); // forget an older request
+    this.photoFailed.set(false);
+
+    // Not a real id (e.g. /members/abc): it can't exist, no need to ask the backend
+    const id = parseMemberId(idText);
+    if (id === null) {
+      this.state.set({ status: 'notFound' });
+      return;
+    }
+
+    this.state.set({ status: 'loading' });
+    this.request = this.members.getMember(id).subscribe({
+      next: (member) => this.state.set({ status: 'ready', data: member }),
+      error: (error: unknown) => {
+        // 404 = no such member (or deleted); anything else = something went wrong
+        const notFound = error instanceof HttpErrorResponse && error.status === 404;
+        this.state.set({ status: notFound ? 'notFound' : 'error' });
+      },
+    });
+  }
 }

@@ -42,7 +42,7 @@
 
   <!-- ERROR: say what happened and offer to try again -->
   @case ('error') {
-    <div class="state" role="alert">
+    <div class="state-box" role="alert">
       <p>{{ 'members.error' | translate }}</p>
       <button type="button" class="button-outline" (click)="members.reloadList()">
         {{ 'members.retry' | translate }}
@@ -53,7 +53,7 @@
   @case ('ready') {
     @if (list.data.members.length === 0) {
       <!-- EMPTY: a different message when searching -->
-      <div class="state">
+      <div class="state-box">
         @if (members.query()) {
           <p>{{ 'members.noMatch' | translate: { query: members.query() } }}</p>
         } @else {

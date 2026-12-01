@@ -1,0 +1,125 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { environment } from '../../../environments/environment';
+import { provideTestTranslations } from '../../../testing/translations';
+import { Member } from '../../shared/members.service';
+import { MemberDetailPage } from './member-detail';
+
+const MEMBER_URL = `${environment.apiUrl}/api/members/5`;
+
+const ARTA: Member = {
+  id: 5,
+  fullName: 'Arta Krasniqi',
+  email: 'arta@example.com',
+  phoneNumber: '+38970123456',
+  photoUrl: null,
+};
+
+describe('MemberDetailPage', () => {
+  let fixture: ComponentFixture<MemberDetailPage>;
+  let el: HTMLElement;
+  let backend: HttpTestingController;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      imports: [MemberDetailPage],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideRouter([]),
+        provideTestTranslations(),
+      ],
+    });
+    backend = TestBed.inject(HttpTestingController);
+  });
+
+  afterEach(() => backend.verify());
+
+  // Open the page for an id, like the router does for /members/<id>
+  async function open(id: string): Promise<void> {
+    fixture = TestBed.createComponent(MemberDetailPage);
+    fixture.componentRef.setInput('id', id);
+    el = fixture.nativeElement;
+    await fixture.whenStable();
+  }
+
+  async function answer(body: object | null, status = 200): Promise<void> {
+    const request = backend.expectOne(MEMBER_URL);
+    if (status === 200) request.flush(body);
+    else request.flush(null, { status, statusText: 'Error' });
+    await fixture.whenStable();
+  }
+
+  it('shows "Loading member…" first, and a link back to the list', async () => {
+    await open('5');
+    expect(el.querySelector('[role="status"]')?.textContent).toContain('Loading member…');
+    expect(el.querySelector('a.back')?.getAttribute('href')).toBe('/members');
+    await answer(ARTA);
+  });
+
+  it('shows the name, email and initials when there is no photo', async () => {
+    await open('5');
+    await answer(ARTA);
+
+    expect(el.querySelector('h1')?.textContent).toContain('Arta Krasniqi');
+    expect(el.querySelector('a[href="mailto:arta@example.com"]')).toBeTruthy();
+    expect(el.querySelector('.initials')?.textContent?.trim()).toBe('AK');
+    expect(el.querySelector('img')).toBeNull();
+  });
+
+  it('links the phone to WhatsApp in a new tab', async () => {
+    await open('5');
+    await answer(ARTA);
+
+    const link = el.querySelector('a[target="_blank"]') as HTMLAnchorElement;
+    expect(link.getAttribute('href')).toBe('https://wa.me/38970123456'); // no "+"
+    expect(link.getAttribute('rel')).toBe('noopener');
+    expect(link.textContent).toContain('opens in a new tab'); // told to screen readers
+  });
+
+  it('shows "No phone" when there is none', async () => {
+    await open('5');
+    await answer({ ...ARTA, phoneNumber: null });
+    expect(el.querySelector('.details')?.textContent).toContain('No phone');
+  });
+
+  it('shows the photo when there is one, and initials if it fails to load', async () => {
+    await open('5');
+    await answer({ ...ARTA, photoUrl: 'https://example.com/arta.jpg' });
+
+    const img = el.querySelector('img') as HTMLImageElement;
+    expect(img.getAttribute('src')).toBe('https://example.com/arta.jpg');
+
+    img.dispatchEvent(new Event('error')); // broken link
+    await fixture.whenStable();
+    expect(el.querySelector('img')).toBeNull();
+    expect(el.querySelector('.initials')).toBeTruthy();
+  });
+
+  it("says the member doesn't exist on a 404", async () => {
+    await open('5');
+    await answer(null, 404);
+    expect(el.querySelector('h1')?.textContent).toContain("This member doesn't exist");
+  });
+
+  it('says the member doesn\'t exist for an id like "abc", without asking the backend', async () => {
+    await open('abc');
+    expect(el.querySelector('h1')?.textContent).toContain("This member doesn't exist");
+    // backend.verify(): no request was sent
+  });
+
+  it('shows an error with "Try again" for other errors', async () => {
+    await open('5');
+    await answer(null, 500);
+
+    const alert = el.querySelector('[role="alert"]');
+    expect(alert?.textContent).toContain("Couldn't load this member.");
+
+    (alert?.querySelector('button') as HTMLButtonElement).click();
+    await fixture.whenStable();
+    await answer(ARTA); // a new request was sent
+    expect(el.querySelector('h1')?.textContent).toContain('Arta Krasniqi');
+  });
+});

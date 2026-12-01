@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable, signal } from '@angular/core';
-import { Subscription } from 'rxjs';
+import { Observable, Subscription } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { LoadState } from '../logic/load-state';
 
@@ -91,6 +91,12 @@ export class MembersService {
       },
       error: () => this.listState.set({ status: 'error' }), // the page shows "Try again"
     });
+  }
+
+  // One member by id (for the detail page; it keeps its own state).
+  // A missing member comes back as an error with status 404.
+  getMember(id: number): Observable<Member> {
+    return this.http.get<Member>(`${this.api}/${id}`);
   }
 
   // Load the same search and page again (when opening the page, or "Try again")

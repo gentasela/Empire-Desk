@@ -34,7 +34,6 @@
     "login": "Log in",
     "desk": "Front desk",
     "members": "Members",
-    "member": "Member #{{id}}",
     "me": "My card",
     "busy": "How busy is the gym",
     "stats": "Statistics"
@@ -109,6 +108,14 @@
     "previous": "Previous",
     "next": "Next",
     "pageOf": "Page {{page}} of {{total}}"
+  },
+  "memberDetail": {
+    "back": "Back to members",
+    "loading": "Loading member…",
+    "notFound": "This member doesn't exist",
+    "notFoundText": "The member may have been deleted, or the address is wrong.",
+    "error": "Couldn't load this member.",
+    "whatsapp": "(WhatsApp, opens in a new tab)"
   },
   "password": {
     "show": "Show password"

@@ -1,7 +1,8 @@
 import { provideHttpClient } from '@angular/common/http';
-import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router, TitleStrategy, withComponentInputBinding } from '@angular/router';
+import { environment } from '../environments/environment';
 import { loginAs } from '../testing/auth';
 import { TranslateService } from '@ngx-translate/core';
 import { provideTestTranslations } from '../testing/translations';
@@ -38,10 +39,11 @@ describe('App routes', () => {
     return harness.routeNativeElement as HTMLElement;
   }
 
-  it('shows the member page with the id from the address', async () => {
+  it('loads the member with the id from the address', async () => {
     loginAs('OWNER');
-    const el = await visit('/members/5');
-    expect(el.querySelector('h1')?.textContent).toContain('Member #5');
+    await visit('/members/5');
+    // The ":id" reached the page: it asks the backend for member 5
+    TestBed.inject(HttpTestingController).expectOne(`${environment.apiUrl}/api/members/5`);
   });
 
   it('puts the translated page name in the browser tab', async () => {

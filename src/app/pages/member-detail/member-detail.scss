@@ -1,0 +1,58 @@
+@use 'variables' as *;
+
+.back {
+  display: inline-block;
+  margin-bottom: $space-6;
+}
+
+.muted {
+  color: $color-text-muted;
+}
+
+// Photo (or initials) next to the name
+.profile {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $space-6;
+  margin-bottom: $space-8;
+
+  h1 {
+    margin: 0;
+  }
+}
+
+.avatar {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  object-fit: cover; // fill the circle without stretching the photo
+}
+
+// Gold circle with dark letters
+.initials {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: $color-gold;
+  color: $color-on-gold;
+  font-family: $font-serif;
+  font-size: 2.25rem;
+  font-weight: $weight-semibold;
+}
+
+.details {
+  display: grid;
+  gap: $space-6;
+  margin: 0;
+
+  dt {
+    margin: 0 0 $space-1;
+  }
+
+  dd {
+    margin: 0;
+    overflow-wrap: anywhere; // long emails break instead of widening the page
+  }
+}

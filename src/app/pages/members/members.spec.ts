@@ -100,7 +100,7 @@ describe('MembersPage', () => {
 
   it('shows "No members yet" when the list is empty', async () => {
     await answer(listRequest(), springPage([]));
-    expect(el.querySelector('.state')?.textContent).toContain('No members yet.');
+    expect(el.querySelector('.state-box')?.textContent).toContain('No members yet.');
   });
 
   it('shows an error with "Try again", which loads again', async () => {
@@ -136,7 +136,7 @@ describe('MembersPage', () => {
 
     vi.useRealTimers();
     await answer(search, springPage([]));
-    expect(el.querySelector('.state')?.textContent).toContain('No member matches “Art”.');
+    expect(el.querySelector('.state-box')?.textContent).toContain('No member matches “Art”.');
   });
 
   it('pages with previous / next and shows "Page x of y"', async () => {

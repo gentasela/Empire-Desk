@@ -5,22 +5,6 @@
   margin-bottom: $space-6;
 }
 
-// Empty and error messages
-.state {
-  padding: $space-6;
-  border: 1px solid $color-border;
-  border-radius: $radius-md;
-  background: $color-surface;
-
-  p {
-    margin: 0 0 $space-4;
-  }
-
-  p:last-child {
-    margin: 0;
-  }
-}
-
 // ---- Loading skeleton: grey bars that slowly pulse ----
 .skeleton {
   margin: 0;

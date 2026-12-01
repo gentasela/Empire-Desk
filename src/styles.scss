@@ -114,6 +114,23 @@ button,
   padding: $space-6 $space-4;
 }
 
+// Box for "nothing here yet" and "something went wrong" messages
+// (used by every screen that loads data)
+.state-box {
+  padding: $space-6;
+  border: 1px solid $color-border;
+  border-radius: $radius-md;
+  background: $color-surface;
+
+  p {
+    margin: 0 0 $space-4;
+  }
+
+  p:last-child {
+    margin: 0;
+  }
+}
+
 // Hide text visually but keep it for screen readers
 .visually-hidden {
   position: absolute;

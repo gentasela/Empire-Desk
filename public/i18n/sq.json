@@ -34,7 +34,6 @@
     "login": "Hyr",
     "desk": "Recepsioni",
     "members": "Anëtarët",
-    "member": "Anëtari #{{id}}",
     "me": "Karta ime",
     "busy": "Sa plot është palestra",
     "stats": "Statistikat"
@@ -109,6 +108,14 @@
     "previous": "Para",
     "next": "Tjetra",
     "pageOf": "Faqja {{page}} nga {{total}}"
+  },
+  "memberDetail": {
+    "back": "Kthehu te anëtarët",
+    "loading": "Duke ngarkuar anëtarin…",
+    "notFound": "Ky anëtar nuk ekziston",
+    "notFoundText": "Anëtari mund të jetë fshirë, ose adresa është e gabuar.",
+    "error": "Ky anëtar nuk u ngarkua.",
+    "whatsapp": "(WhatsApp, hapet në skedë të re)"
   },
   "password": {
     "show": "Shfaq fjalëkalimin"

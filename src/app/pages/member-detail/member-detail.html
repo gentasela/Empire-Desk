@@ -1,0 +1,71 @@
+<a class="back" routerLink="/members">
+  <span aria-hidden="true">←</span> {{ 'memberDetail.back' | translate }}
+</a>
+
+@let current = state();
+@switch (current.status) {
+  @case ('loading') {
+    <h1>{{ 'titles.member' | translate }}</h1>
+    <p role="status">{{ 'memberDetail.loading' | translate }}</p>
+  }
+
+  @case ('notFound') {
+    <h1>{{ 'memberDetail.notFound' | translate }}</h1>
+    <p class="muted">{{ 'memberDetail.notFoundText' | translate }}</p>
+  }
+
+  @case ('error') {
+    <h1>{{ 'titles.member' | translate }}</h1>
+    <div class="state-box" role="alert">
+      <p>{{ 'memberDetail.error' | translate }}</p>
+      <button type="button" class="button-outline" (click)="retry()">
+        {{ 'members.retry' | translate }}
+      </button>
+    </div>
+  }
+
+  @case ('ready') {
+    @let member = current.data;
+    <div class="profile">
+      @if (member.photoUrl && !photoFailed()) {
+        <!-- alt="": the name is right next to it in the heading -->
+        <img
+          class="avatar"
+          [src]="member.photoUrl"
+          alt=""
+          width="96"
+          height="96"
+          (error)="photoFailed.set(true)"
+        />
+      } @else {
+        <!-- No photo: initials in a gold circle (decoration, the name is in the heading) -->
+        <span class="avatar initials" aria-hidden="true">{{ initials(member.fullName) }}</span>
+      }
+      <h1>{{ member.fullName }}</h1>
+    </div>
+
+    <!-- dl = a list of label/value pairs -->
+    <dl class="details">
+      <div>
+        <dt class="label">{{ 'members.email' | translate }}</dt>
+        <dd>
+          <a [href]="'mailto:' + member.email">{{ member.email }}</a>
+        </dd>
+      </div>
+      <div>
+        <dt class="label">{{ 'members.phone' | translate }}</dt>
+        <dd>
+          @if (member.phoneNumber) {
+            <!-- Opens a WhatsApp chat with the member (new tab) -->
+            <a [href]="whatsappLink(member.phoneNumber)" target="_blank" rel="noopener">
+              {{ member.phoneNumber }}
+              <span class="visually-hidden">{{ 'memberDetail.whatsapp' | translate }}</span>
+            </a>
+          } @else {
+            {{ 'members.noPhone' | translate }}
+          }
+        </dd>
+      </div>
+    </dl>
+  }
+}
