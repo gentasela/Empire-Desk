@@ -6,6 +6,7 @@ import { Subscription } from 'rxjs';
 import { LoadState } from '../../logic/load-state';
 import { initials, parseMemberId, whatsappLink } from '../../logic/members';
 import { Member, MembersService } from '../../shared/members.service';
+import { MembershipSection } from './membership-section/membership-section';
 
 // The normal states, plus one more for this page: the member doesn't exist (404)
 type DetailState = LoadState<Member> | { status: 'notFound' };
@@ -13,7 +14,7 @@ type DetailState = LoadState<Member> | { status: 'notFound' };
 // One member: photo (or initials), name, email, phone as a WhatsApp link
 @Component({
   selector: 'app-member-detail-page',
-  imports: [RouterLink, TranslatePipe], // used in the template
+  imports: [RouterLink, TranslatePipe, MembershipSection], // used in the template
   templateUrl: './member-detail.html',
   styleUrl: './member-detail.scss',
   host: { class: 'page' }, // normal page width (see styles.scss)

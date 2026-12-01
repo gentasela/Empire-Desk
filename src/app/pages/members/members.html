@@ -78,6 +78,7 @@
             <th scope="col">{{ 'members.name' | translate }}</th>
             <th scope="col">{{ 'members.email' | translate }}</th>
             <th scope="col">{{ 'members.phone' | translate }}</th>
+            <th scope="col">{{ 'members.membership' | translate }}</th>
           </tr>
         </thead>
         <tbody>
@@ -88,6 +89,7 @@
               </td>
               <td>{{ member.email }}</td>
               <td>{{ member.phoneNumber ?? ('members.noPhone' | translate) }}</td>
+              <td><app-membership-badge [status]="member.currentMembershipStatus" /></td>
             </tr>
           }
         </tbody>
@@ -100,6 +102,7 @@
             <a [routerLink]="['/members', member.id]">{{ member.fullName }}</a>
             <span>{{ member.email }}</span>
             <span>{{ member.phoneNumber ?? ('members.noPhone' | translate) }}</span>
+            <app-membership-badge class="card-badge" [status]="member.currentMembershipStatus" />
           </li>
         }
       </ul>

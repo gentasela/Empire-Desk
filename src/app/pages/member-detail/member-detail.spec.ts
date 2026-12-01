@@ -15,6 +15,8 @@ const ARTA: Member = {
   email: 'arta@example.com',
   phoneNumber: '+38970123456',
   photoUrl: null,
+  currentMembershipStatus: 'NONE',
+  membershipEndDate: null,
 };
 
 describe('MemberDetailPage', () => {

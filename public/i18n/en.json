@@ -108,7 +108,8 @@
     "pagination": "Pages",
     "previous": "Previous",
     "next": "Next",
-    "pageOf": "Page {{page}} of {{total}}"
+    "pageOf": "Page {{page}} of {{total}}",
+    "membership": "Membership"
   },
   "memberDetail": {
     "back": "Back to members",
@@ -117,6 +118,34 @@
     "notFoundText": "The member may have been deleted, or the address is wrong.",
     "error": "Couldn't load this member.",
     "whatsapp": "(WhatsApp, opens in a new tab)"
+  },
+  "membership": {
+    "title": "Membership",
+    "status": {
+      "NONE": "No membership",
+      "UPCOMING": "Upcoming",
+      "ACTIVE": "Active",
+      "EXPIRING": "Expiring soon",
+      "EXPIRED": "Expired"
+    },
+    "plan": {
+      "MONTH_1": "1 month",
+      "MONTHS_3": "3 months",
+      "MONTHS_12": "12 months"
+    },
+    "ends": "Ends {{date}}",
+    "ended": "Ended {{date}}",
+    "none": "No membership yet.",
+    "daysLeft": {
+      "lastDay": "Last day today",
+      "one": "1 day left",
+      "many": "{{count}} days left"
+    },
+    "history": "History",
+    "historyLoading": "Loading memberships…",
+    "historyEmpty": "No memberships yet.",
+    "historyError": "Couldn't load the memberships.",
+    "period": "{{start}} – {{end}}"
   },
   "approvals": {
     "title": "Waiting for approval",

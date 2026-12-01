@@ -2,6 +2,7 @@ import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { AuthService } from '../../shared/auth.service';
+import { MembershipBadge } from '../../shared/membership-badge/membership-badge';
 import { MembersService } from '../../shared/members.service';
 import { PendingApprovals } from './pending-approvals/pending-approvals';
 
@@ -11,7 +12,7 @@ const SEARCH_DELAY_MS = 300;
 // Member list for OWNER and DESK: search, pages, and a link to each member
 @Component({
   selector: 'app-members-page',
-  imports: [RouterLink, TranslatePipe, PendingApprovals], // used in the template
+  imports: [RouterLink, TranslatePipe, PendingApprovals, MembershipBadge], // used in the template
   templateUrl: './members.html',
   styleUrl: './members.scss',
   host: { class: 'page' }, // normal page width (see styles.scss)

@@ -1,0 +1,70 @@
+<section class="membership" aria-labelledby="membership-title">
+  <h2 id="membership-title">{{ 'membership.title' | translate }}</h2>
+
+  <!-- Current status: badge, end date and days left -->
+  @let current = member();
+  <div class="current">
+    <app-membership-badge [status]="current.currentMembershipStatus" />
+    @if (endKey(); as key) {
+      <p>
+        <!-- "!" = we know the date is there: endKey() is null when there's no membership -->
+        {{ key | translate: { date: formatDate(current.membershipEndDate!, language()) } }}
+        @if (daysLeft(); as days) {
+          <span class="days-left">· {{ days.key | translate: { count: days.count } }}</span>
+        }
+      </p>
+    } @else {
+      <p class="muted">{{ 'membership.none' | translate }}</p>
+    }
+  </div>
+
+  <!-- History: OWNER only (DESK doesn't see this at all) -->
+  @if (isOwner()) {
+    <h3>{{ 'membership.history' | translate }}</h3>
+
+    @let list = history();
+    @switch (list.status) {
+      @case ('loading') {
+        <p class="muted" role="status">{{ 'membership.historyLoading' | translate }}</p>
+      }
+
+      @case ('error') {
+        <div class="state-box" role="alert">
+          <p>{{ 'membership.historyError' | translate }}</p>
+          <button type="button" class="button-outline" (click)="loadHistory()">
+            {{ 'members.retry' | translate }}
+          </button>
+        </div>
+      }
+
+      @case ('ready') {
+        @if (list.data.length === 0) {
+          <p class="muted">{{ 'membership.historyEmpty' | translate }}</p>
+        } @else {
+          <!-- Newest first (the backend sorts it) -->
+          <ul class="history">
+            @for (item of list.data; track item.id) {
+              <li class="history-item">
+                <div>
+                  <strong>{{ 'membership.plan.' + item.plan | translate }}</strong>
+                  <span class="muted">
+                    {{
+                      'membership.period'
+                        | translate
+                          : {
+                              start: formatDate(item.startDate, language()),
+                              end: formatDate(item.endDate, language()),
+                            }
+                    }}
+                  </span>
+                </div>
+                <span class="amount">{{ formatMkd(item.amountPaid, language()) }}</span>
+                <app-membership-badge [status]="item.status" />
+              </li>
+            }
+          </ul>
+        }
+      }
+    }
+  }
+</section>

@@ -108,7 +108,8 @@
     "pagination": "Faqet",
     "previous": "Para",
     "next": "Tjetra",
-    "pageOf": "Faqja {{page}} nga {{total}}"
+    "pageOf": "Faqja {{page}} nga {{total}}",
+    "membership": "Anëtarësimi"
   },
   "memberDetail": {
     "back": "Kthehu te anëtarët",
@@ -117,6 +118,34 @@
     "notFoundText": "Anëtari mund të jetë fshirë, ose adresa është e gabuar.",
     "error": "Ky anëtar nuk u ngarkua.",
     "whatsapp": "(WhatsApp, hapet në skedë të re)"
+  },
+  "membership": {
+    "title": "Anëtarësimi",
+    "status": {
+      "NONE": "Pa anëtarësim",
+      "UPCOMING": "I ardhshëm",
+      "ACTIVE": "Aktiv",
+      "EXPIRING": "Skadon së shpejti",
+      "EXPIRED": "Ka skaduar"
+    },
+    "plan": {
+      "MONTH_1": "1 muaj",
+      "MONTHS_3": "3 muaj",
+      "MONTHS_12": "12 muaj"
+    },
+    "ends": "Skadon më {{date}}",
+    "ended": "Skadoi më {{date}}",
+    "none": "Ende pa anëtarësim.",
+    "daysLeft": {
+      "lastDay": "Dita e fundit sot",
+      "one": "Ka mbetur 1 ditë",
+      "many": "Kanë mbetur {{count}} ditë"
+    },
+    "history": "Historiku",
+    "historyLoading": "Duke ngarkuar anëtarësimet…",
+    "historyEmpty": "Ende nuk ka anëtarësime.",
+    "historyError": "Anëtarësimet nuk u ngarkuan.",
+    "period": "{{start}} – {{end}}"
   },
   "approvals": {
     "title": "Në pritje të miratimit",

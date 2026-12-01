@@ -81,6 +81,12 @@
   }
 }
 
+// The status badge under the phone, not stretched to the card's width
+.card-badge {
+  justify-self: start;
+  margin-top: $space-2;
+}
+
 // ---- Pages: previous · "Page 2 of 5" · next ----
 .pagination {
   display: flex;

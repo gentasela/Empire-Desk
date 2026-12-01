@@ -22,6 +22,8 @@ const ARTA: Member = {
   email: 'arta@example.com',
   phoneNumber: '+38970123456',
   photoUrl: null,
+  currentMembershipStatus: 'NONE',
+  membershipEndDate: null,
 };
 const BESNIK: Member = {
   id: 2,
@@ -29,6 +31,8 @@ const BESNIK: Member = {
   email: 'besnik@example.com',
   phoneNumber: null,
   photoUrl: null,
+  currentMembershipStatus: 'NONE',
+  membershipEndDate: null,
 };
 
 // What Spring would answer for one page
@@ -98,7 +102,30 @@ describe('MembersPage', () => {
     expect(rows[0].textContent).toContain('+38970123456');
     expect(rows[1].textContent).toContain('No phone'); // Besnik has none
     expect(rows[0].querySelector('a')?.getAttribute('href')).toBe('/members/1');
+    expect(rows[0].querySelector('app-membership-badge')?.textContent).toContain('No membership');
     expect(el.querySelector('.skeleton')).toBeNull(); // loading is over
+  });
+
+  it("shows each member's membership status as a badge with text", async () => {
+    const active = {
+      ...ARTA,
+      currentMembershipStatus: 'ACTIVE' as const,
+      membershipEndDate: '2027-02-28',
+    };
+    const expired = {
+      ...BESNIK,
+      currentMembershipStatus: 'EXPIRED' as const,
+      membershipEndDate: '2026-01-31',
+    };
+    await answer(listRequest(), springPage([active, expired]));
+
+    const badges = el.querySelectorAll('.members-table app-membership-badge span');
+    expect(badges[0].textContent).toBe('Active');
+    expect(badges[0].className).toContain('badge-success');
+    expect(badges[1].textContent).toBe('Expired');
+    expect(badges[1].className).toContain('badge-danger');
+    // Phones: the cards show the same badges
+    expect(el.querySelectorAll('.members-cards app-membership-badge').length).toBe(2);
   });
 
   it('shows "No members yet" when the list is empty', async () => {

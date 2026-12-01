@@ -1,0 +1,34 @@
+@use 'variables' as *;
+
+// Dark pill with a colored border and colored text (readable on the dark background)
+.badge {
+  display: inline-block;
+  padding: $space-1 $space-3;
+  border: 1px solid currentColor; // border in the same color as the text
+  border-radius: 999px; // fully rounded ends
+  font-size: $font-size-xs;
+  font-weight: $weight-semibold;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap; // "Expiring soon" stays on one line
+}
+
+.badge-success {
+  color: $color-success;
+}
+
+.badge-warning {
+  color: $color-warning;
+}
+
+.badge-danger {
+  color: $color-danger;
+}
+
+.badge-gold {
+  color: $color-gold;
+}
+
+.badge-muted {
+  color: $color-text-muted;
+}

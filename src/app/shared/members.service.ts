@@ -3,6 +3,7 @@ import { inject, Injectable, signal } from '@angular/core';
 import { map, Observable, Subscription } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { LoadState } from '../logic/load-state';
+import { MembershipStatus } from '../logic/membership';
 
 // One member, as GET /api/members sends it (only the fields we use)
 export interface Member {
@@ -11,6 +12,8 @@ export interface Member {
   email: string;
   phoneNumber: string | null; // e.g. "+38970123456", or null
   photoUrl: string | null;
+  currentMembershipStatus: MembershipStatus; // calculated by the backend for today
+  membershipEndDate: string | null; // e.g. "2027-02-28"; null when NONE
 }
 
 // One page of the member list
