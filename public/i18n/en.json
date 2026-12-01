@@ -56,7 +56,8 @@
       "passwordRequired": "Enter your password.",
       "wrongCredentials": "Wrong email or password.",
       "unreachable": "Can't reach the server, try again.",
-      "general": "Something went wrong. Try again in a moment."
+      "general": "Something went wrong. Try again in a moment.",
+      "rejected": "This account was not approved. Please ask at the front desk."
     },
     "newHere": "New here?",
     "createAccount": "Create an account"
@@ -87,6 +88,10 @@
       "mismatch": "The passwords don't match.",
       "emailTaken": "This email already has an account. Log in instead."
     }
+  },
+  "me": {
+    "pendingLabel": "Waiting for approval",
+    "pending": "Your account is waiting for approval. Pay your membership at the front desk and we'll activate it."
   },
   "password": {
     "show": "Show password"

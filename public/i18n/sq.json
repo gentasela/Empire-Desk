@@ -56,7 +56,8 @@
       "passwordRequired": "Shkruaj fjalëkalimin.",
       "wrongCredentials": "Email-i ose fjalëkalimi është i gabuar.",
       "unreachable": "Nuk lidhemi dot me serverin, provo përsëri.",
-      "general": "Diçka shkoi keq. Provo përsëri pas pak."
+      "general": "Diçka shkoi keq. Provo përsëri pas pak.",
+      "rejected": "Kjo llogari nuk u miratua. Të lutem pyet në recepsion."
     },
     "newHere": "Nuk ke llogari?",
     "createAccount": "Krijo llogari"
@@ -87,6 +88,10 @@
       "mismatch": "Fjalëkalimet nuk përputhen.",
       "emailTaken": "Ky email ka tashmë një llogari. Hyr me të."
     }
+  },
+  "me": {
+    "pendingLabel": "Në pritje të miratimit",
+    "pending": "Llogaria jote po pret miratimin. Paguaj anëtarësimin në recepsion dhe ne do ta aktivizojmë."
   },
   "password": {
     "show": "Shfaq fjalëkalimin"

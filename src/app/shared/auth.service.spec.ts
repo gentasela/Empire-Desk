@@ -2,10 +2,12 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
+import { environment } from '../../environments/environment';
 import { inOneHour, LOGIN_URL, loginAs } from '../../testing/auth';
 import { AuthService } from './auth.service';
 
 const STORAGE_KEY = 'empire-desk.session';
+const ME_URL = `${environment.apiUrl}/api/auth/me`;
 
 describe('AuthService', () => {
   beforeEach(() => {
@@ -32,20 +34,30 @@ describe('AuthService', () => {
     const request = TestBed.inject(HttpTestingController).expectOne(LOGIN_URL);
     expect(request.request.method).toBe('POST');
     expect(request.request.body).toEqual({ email: 'owner@empire-desk.test', password: 'pw' });
-    request.flush({ token: 'abc', expiresAt: inOneHour(), role: 'OWNER' });
+    request.flush({ token: 'abc', expiresAt: inOneHour(), role: 'OWNER', status: 'ACTIVE' });
 
     expect(role).toBe('OWNER'); // the caller gets the role
-    expect(auth.user()).toEqual({ email: 'owner@empire-desk.test', role: 'OWNER' });
+    expect(auth.user()).toEqual({
+      email: 'owner@empire-desk.test',
+      role: 'OWNER',
+      status: 'ACTIVE',
+    });
     expect(auth.token()).toBe('abc');
     expect(localStorage.getItem(STORAGE_KEY)).toContain('"token":"abc"'); // remembered
   });
 
   it('restores a saved session on startup', () => {
-    const saved = { token: 'abc', expiresAt: inOneHour(), email: 'a@b.mk', role: 'DESK' };
+    const saved = {
+      token: 'abc',
+      expiresAt: inOneHour(),
+      email: 'a@b.mk',
+      role: 'DESK',
+      status: 'ACTIVE',
+    };
     localStorage.setItem(STORAGE_KEY, JSON.stringify(saved)); // before the service starts
 
     const auth = TestBed.inject(AuthService);
-    expect(auth.user()).toEqual({ email: 'a@b.mk', role: 'DESK' });
+    expect(auth.user()).toEqual({ email: 'a@b.mk', role: 'DESK', status: 'ACTIVE' });
   });
 
   it('ignores an expired saved session on startup', () => {
@@ -54,6 +66,7 @@ describe('AuthService', () => {
       expiresAt: '2020-01-01T00:00:00Z',
       email: 'a@b.mk',
       role: 'DESK',
+      status: 'ACTIVE',
     };
     localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
 
@@ -79,9 +92,27 @@ describe('AuthService', () => {
 
     TestBed.inject(HttpTestingController)
       .expectOne(LOGIN_URL)
-      .flush({ token: 'abc', expiresAt: inOneHour(), role: 'ADMIN' });
+      .flush({ token: 'abc', expiresAt: inOneHour(), role: 'ADMIN', status: 'ACTIVE' });
 
     expect(failed).toBe(true);
     expect(auth.isLoggedIn()).toBe(false);
+  });
+
+  it('keeps the PENDING status from the login answer', () => {
+    loginAs('MEMBER', 'new@empire-desk.test', 'PENDING');
+    expect(TestBed.inject(AuthService).user()?.status).toBe('PENDING');
+  });
+
+  it('refreshStatus() updates and saves the status from /api/auth/me', () => {
+    loginAs('MEMBER', 'new@empire-desk.test', 'PENDING');
+    const auth = TestBed.inject(AuthService);
+
+    auth.refreshStatus().subscribe();
+    TestBed.inject(HttpTestingController)
+      .expectOne(ME_URL)
+      .flush({ email: 'new@empire-desk.test', role: 'MEMBER', status: 'ACTIVE' }); // approved!
+
+    expect(auth.user()?.status).toBe('ACTIVE');
+    expect(localStorage.getItem(STORAGE_KEY)).toContain('"status":"ACTIVE"'); // remembered
   });
 });

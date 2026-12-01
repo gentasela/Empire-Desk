@@ -11,12 +11,24 @@ export function isRole(value: unknown): value is Role {
   return ROLES.includes(value as Role);
 }
 
+// Whether the account may be used. PENDING = signed up, waiting for the owner's approval.
+// (REJECTED accounts can't log in, but the type lists it because the backend knows it.)
+export type AccountStatus = 'PENDING' | 'ACTIVE' | 'REJECTED';
+
+export const ACCOUNT_STATUSES: readonly AccountStatus[] = ['PENDING', 'ACTIVE', 'REJECTED'];
+
+// Is this value one of the statuses? (e.g. something read from localStorage)
+export function isAccountStatus(value: unknown): value is AccountStatus {
+  return ACCOUNT_STATUSES.includes(value as AccountStatus);
+}
+
 // Everything we remember about a logged-in user
 export interface Session {
   token: string; // the JWT the backend gave us, sent with every API call
   expiresAt: string; // when the token stops working, e.g. "2026-12-01T22:00:00Z"
   email: string;
   role: Role;
+  status: AccountStatus;
 }
 
 // Is the token expired at this moment? (now = milliseconds, like Date.now())
@@ -60,6 +72,7 @@ export function redirectFor(role: Role | null, allowed: readonly Role[]): string
 // (We check the code, not the message: some error answers have an empty body.)
 export function loginErrorKey(status: number): string {
   if (status === 401) return 'login.errors.wrongCredentials'; // wrong email or password
+  if (status === 403) return 'login.errors.rejected'; // right password, but the owner rejected the account
   if (status === 0) return 'login.errors.unreachable'; // no answer at all: server down or offline
   return 'login.errors.general'; // anything else (500, etc.)
 }
@@ -83,7 +96,8 @@ export function readSavedSession(saved: string | null, now: number): Session | n
     typeof data.token === 'string' &&
     typeof data.expiresAt === 'string' &&
     typeof data.email === 'string' &&
-    isRole(data.role);
+    isRole(data.role) &&
+    isAccountStatus(data.status); // sessions saved before statuses existed are thrown away
   if (!valid) return null;
 
   const session = data as Session; // all fields checked above

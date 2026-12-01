@@ -109,4 +109,11 @@ describe('App routes', () => {
     expect(await landOn('/desk')).toBe('/me');
     expect(await landOn('/stats')).toBe('/me');
   });
+
+  it('treats a PENDING member like any member: only /me', async () => {
+    loginAs('MEMBER', 'new@empire-desk.test', 'PENDING');
+    expect(await landOn('/me')).toBe('/me');
+    expect(await landOn('/members')).toBe('/me');
+    expect(await landOn('/stats')).toBe('/me');
+  });
 });

@@ -120,6 +120,14 @@ describe('LoginPage', () => {
     expect(alertText()).toBe("Can't reach the server, try again.");
   });
 
+  it('shows a clear message for a rejected account (403)', async () => {
+    const request = await sendValidForm();
+    request.flush(null, { status: 403, statusText: 'Forbidden' });
+    await fixture.whenStable();
+
+    expect(alertText()).toBe('This account was not approved. Please ask at the front desk.');
+  });
+
   it('shows a general message for other errors', async () => {
     const request = await sendValidForm();
     request.flush(null, { status: 500, statusText: 'Server Error' });
@@ -154,7 +162,7 @@ describe('LoginPage', () => {
 
     // What the user typed is sent to the backend
     expect(request.request.body).toEqual({ email: 'owner@empire-desk.test', password: 'secret' });
-    request.flush({ token: 'abc', expiresAt: inOneHour(), role: 'DESK' });
+    request.flush({ token: 'abc', expiresAt: inOneHour(), role: 'DESK', status: 'ACTIVE' });
 
     expect(navigate).toHaveBeenCalledWith('/desk');
   });

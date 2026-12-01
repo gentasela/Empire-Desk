@@ -64,8 +64,8 @@ describe('loginErrorKey', () => {
   it('picks the message for each kind of failure', () => {
     expect(loginErrorKey(401)).toBe('login.errors.wrongCredentials');
     expect(loginErrorKey(0)).toBe('login.errors.unreachable');
+    expect(loginErrorKey(403)).toBe('login.errors.rejected');
     expect(loginErrorKey(500)).toBe('login.errors.general');
-    expect(loginErrorKey(403)).toBe('login.errors.general');
   });
 });
 
@@ -84,6 +84,7 @@ describe('readSavedSession', () => {
     expiresAt: '2026-12-01T20:00:00Z', // 8 hours after NOW
     email: 'owner@empire-desk.test',
     role: 'OWNER',
+    status: 'ACTIVE',
   };
 
   it('reads a valid, not expired session', () => {
@@ -104,5 +105,11 @@ describe('readSavedSession', () => {
     expect(readSavedSession('null', NOW)).toBeNull();
     expect(readSavedSession(JSON.stringify({ ...session, role: 'ADMIN' }), NOW)).toBeNull();
     expect(readSavedSession(JSON.stringify({ ...session, token: 5 }), NOW)).toBeNull();
+    expect(readSavedSession(JSON.stringify({ ...session, status: 'MAYBE' }), NOW)).toBeNull();
+  });
+
+  it('throws away a session saved before statuses existed (log in again)', () => {
+    const old = { ...session, status: undefined }; // JSON.stringify leaves "status" out
+    expect(readSavedSession(JSON.stringify(old), NOW)).toBeNull();
   });
 });
