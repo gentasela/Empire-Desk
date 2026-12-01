@@ -93,6 +93,23 @@
     "pendingLabel": "Waiting for approval",
     "pending": "Your account is waiting for approval. Pay your membership at the front desk and we'll activate it."
   },
+  "members": {
+    "search": "Search by name",
+    "name": "Name",
+    "email": "Email",
+    "phone": "Phone",
+    "noPhone": "No phone",
+    "loading": "Loading members…",
+    "count": "Members found: {{count}}",
+    "empty": "No members yet.",
+    "noMatch": "No member matches “{{query}}”.",
+    "error": "Couldn't load the members.",
+    "retry": "Try again",
+    "pagination": "Pages",
+    "previous": "Previous",
+    "next": "Next",
+    "pageOf": "Page {{page}} of {{total}}"
+  },
   "password": {
     "show": "Show password"
   },

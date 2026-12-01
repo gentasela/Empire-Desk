@@ -1,0 +1,129 @@
+<h1>{{ 'pages.members' | translate }}</h1>
+
+<!-- Search. role="search" tells screen readers this area searches the page. -->
+<div class="search field" role="search">
+  <label for="member-search">{{ 'members.search' | translate }}</label>
+  <!-- type="search" gives a clear (×) button in most browsers -->
+  <input
+    #search
+    id="member-search"
+    type="search"
+    autocomplete="off"
+    [value]="searchText()"
+    (input)="onSearch(search.value)"
+  />
+</div>
+
+<!-- The list state: loading, error or ready (see logic/load-state.ts) -->
+@let list = members.list();
+
+<!-- Screen readers hear when the list changes (it changes without a page load) -->
+<p class="visually-hidden" role="status">
+  @switch (list.status) {
+    @case ('loading') {
+      {{ 'members.loading' | translate }}
+    }
+    @case ('ready') {
+      {{ 'members.count' | translate: { count: list.data.totalElements } }}
+    }
+  }
+</p>
+
+@switch (list.status) {
+  <!-- LOADING: grey rows where the members will be (hidden from screen readers;
+       the status line above says "Loading members…") -->
+  @case ('loading') {
+    <ul class="skeleton" aria-hidden="true">
+      @for (row of skeletonRows; track row) {
+        <li class="skeleton-row"><span></span><span></span><span></span></li>
+      }
+    </ul>
+  }
+
+  <!-- ERROR: say what happened and offer to try again -->
+  @case ('error') {
+    <div class="state" role="alert">
+      <p>{{ 'members.error' | translate }}</p>
+      <button type="button" class="button-outline" (click)="members.reloadList()">
+        {{ 'members.retry' | translate }}
+      </button>
+    </div>
+  }
+
+  @case ('ready') {
+    @if (list.data.members.length === 0) {
+      <!-- EMPTY: a different message when searching -->
+      <div class="state">
+        @if (members.query()) {
+          <p>{{ 'members.noMatch' | translate: { query: members.query() } }}</p>
+        } @else {
+          <p>{{ 'members.empty' | translate }}</p>
+        }
+      </div>
+    } @else {
+      <!-- DATA, desktop and tablet: a table -->
+      <table class="members-table">
+        <caption class="visually-hidden">
+          {{
+            'pages.members' | translate
+          }}
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">{{ 'members.name' | translate }}</th>
+            <th scope="col">{{ 'members.email' | translate }}</th>
+            <th scope="col">{{ 'members.phone' | translate }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (member of list.data.members; track member.id) {
+            <tr>
+              <td>
+                <a [routerLink]="['/members', member.id]">{{ member.fullName }}</a>
+              </td>
+              <td>{{ member.email }}</td>
+              <td>{{ member.phoneNumber ?? ('members.noPhone' | translate) }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+
+      <!-- DATA, phones: cards (CSS shows only one of the two) -->
+      <ul class="members-cards">
+        @for (member of list.data.members; track member.id) {
+          <li class="card">
+            <a [routerLink]="['/members', member.id]">{{ member.fullName }}</a>
+            <span>{{ member.email }}</span>
+            <span>{{ member.phoneNumber ?? ('members.noPhone' | translate) }}</span>
+          </li>
+        }
+      </ul>
+    }
+  }
+}
+
+<!-- Pages: only when there is more than one. Stays visible while the next page
+     loads (buttons disabled), so keyboard focus isn't lost. -->
+@if (members.totalPages() > 1 && list.status !== 'error') {
+  <nav class="pagination" [attr.aria-label]="'members.pagination' | translate">
+    <button
+      type="button"
+      class="button-outline"
+      [disabled]="loading() || members.page() === 0"
+      (click)="goToPage(members.page() - 1)"
+    >
+      {{ 'members.previous' | translate }}
+    </button>
+    <p>
+      {{ 'members.pageOf' | translate: { page: members.page() + 1, total: members.totalPages() } }}
+    </p>
+    <button
+      type="button"
+      class="button-outline"
+      [disabled]="loading() || members.page() >= members.totalPages() - 1"
+      (click)="goToPage(members.page() + 1)"
+    >
+      {{ 'members.next' | translate }}
+    </button>
+  </nav>
+}

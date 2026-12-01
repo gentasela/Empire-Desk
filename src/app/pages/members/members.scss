@@ -1,0 +1,122 @@
+@use 'variables' as *;
+
+.search {
+  max-width: 24rem;
+  margin-bottom: $space-6;
+}
+
+// Empty and error messages
+.state {
+  padding: $space-6;
+  border: 1px solid $color-border;
+  border-radius: $radius-md;
+  background: $color-surface;
+
+  p {
+    margin: 0 0 $space-4;
+  }
+
+  p:last-child {
+    margin: 0;
+  }
+}
+
+// ---- Loading skeleton: grey bars that slowly pulse ----
+.skeleton {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.skeleton-row {
+  display: flex;
+  gap: $space-4;
+  padding: $space-4 0;
+  border-bottom: 1px solid $color-border;
+
+  span {
+    height: 1rem;
+    flex: 1;
+    border-radius: $radius-sm;
+    background: $color-surface;
+    animation: pulse 1.2s ease-in-out infinite alternate; // turned off for reduced motion (styles.scss)
+  }
+}
+
+@keyframes pulse {
+  to {
+    background: $color-border;
+  }
+}
+
+// ---- Data: cards on phones, table from tablet width ----
+.members-table {
+  display: none;
+  width: 100%;
+  border-collapse: collapse;
+
+  th {
+    color: $color-text-muted;
+    font-size: $font-size-xs;
+    font-weight: $weight-semibold;
+    letter-spacing: 0.2em;
+    text-align: left;
+    text-transform: uppercase;
+  }
+
+  th,
+  td {
+    padding: $space-3 $space-4 $space-3 0;
+    border-bottom: 1px solid $color-border;
+  }
+}
+
+.members-cards {
+  display: grid;
+  gap: $space-3;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  display: grid;
+  padding: $space-4;
+  border: 1px solid $color-border;
+  border-radius: $radius-md;
+  background: $color-surface;
+
+  a {
+    font-size: 1.125rem;
+  }
+
+  span {
+    color: $color-text-muted;
+    font-size: $font-size-sm;
+    overflow-wrap: anywhere; // long emails break instead of widening the page
+  }
+}
+
+// ---- Pages: previous · "Page 2 of 5" · next ----
+.pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: $space-4;
+  margin-top: $space-6;
+
+  p {
+    margin: 0;
+  }
+}
+
+@media (min-width: $breakpoint-tablet) {
+  .members-table {
+    display: table;
+  }
+
+  .members-cards {
+    display: none;
+  }
+}

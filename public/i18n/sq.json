@@ -93,6 +93,23 @@
     "pendingLabel": "Në pritje të miratimit",
     "pending": "Llogaria jote po pret miratimin. Paguaj anëtarësimin në recepsion dhe ne do ta aktivizojmë."
   },
+  "members": {
+    "search": "Kërko sipas emrit",
+    "name": "Emri",
+    "email": "Email-i",
+    "phone": "Telefoni",
+    "noPhone": "Pa telefon",
+    "loading": "Duke ngarkuar anëtarët…",
+    "count": "Anëtarë të gjetur: {{count}}",
+    "empty": "Ende nuk ka anëtarë.",
+    "noMatch": "Asnjë anëtar nuk përputhet me „{{query}}“.",
+    "error": "Anëtarët nuk u ngarkuan.",
+    "retry": "Provo përsëri",
+    "pagination": "Faqet",
+    "previous": "Para",
+    "next": "Tjetra",
+    "pageOf": "Faqja {{page}} nga {{total}}"
+  },
   "password": {
     "show": "Shfaq fjalëkalimin"
   },
