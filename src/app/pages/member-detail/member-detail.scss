@@ -9,43 +9,84 @@
   color: $color-text-muted;
 }
 
+// Phone: one column. Desktop: profile left, membership right.
+.layout {
+  display: grid;
+  gap: $space-6;
+  align-items: start;
+
+  // The membership card's own top margin isn't needed inside the grid
+  app-membership-section {
+    margin-top: 0;
+  }
+}
+
+// The header card: the same subtle border as the Membership card
+// (the gold ring around the initials is the accent)
+.profile-card {
+  padding: $space-6;
+  border: 1px solid $color-border;
+  border-radius: $radius-lg;
+  background: $color-surface;
+}
+
 // Photo (or initials) next to the name
 .profile {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: $space-6;
-  margin-bottom: $space-8;
+  gap: $space-4 $space-6;
+  margin-bottom: $space-6;
 
   h1 {
-    margin: 0;
+    margin: 0 0 $space-2;
+    font-size: clamp(2rem, 6vw, $font-size-xxl); // smaller on phones, long names fit
+    overflow-wrap: anywhere;
   }
+}
+
+.who {
+  flex: 1 1 12rem; // takes the free space; drops under the photo on narrow phones
+}
+
+// Badge and "Member since ..."
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $space-2 $space-3;
+}
+
+.since {
+  color: $color-text-muted;
+  font-size: $font-size-sm;
 }
 
 .avatar {
   width: 96px;
   height: 96px;
+  flex-shrink: 0;
   border-radius: 50%;
   object-fit: cover; // fill the circle without stretching the photo
 }
 
-// Gold circle with dark letters
+// Dark circle with a gold ring and gold letters
 .initials {
   display: flex;
   align-items: center;
   justify-content: center;
-  flex-shrink: 0;
-  background: $color-gold;
-  color: $color-on-gold;
+  border: 2px solid $color-gold;
+  background: $color-bg;
+  color: $color-gold;
   font-family: $font-serif;
   font-size: 2.25rem;
   font-weight: $weight-semibold;
 }
 
-.details {
+.contact-info {
   display: grid;
-  gap: $space-6;
-  margin: 0;
+  gap: $space-3;
+  margin: 0 0 $space-6;
 
   dt {
     margin: 0 0 $space-1;
@@ -54,5 +95,34 @@
   dd {
     margin: 0;
     overflow-wrap: anywhere; // long emails break instead of widening the page
+  }
+}
+
+.contact-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-2;
+}
+
+// Outline button with a small icon before the word
+.contact {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-2;
+
+  svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+}
+
+@media (min-width: $breakpoint-desktop) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); // membership a bit wider (history)
   }
 }

@@ -14,10 +14,10 @@
     }
   </div>
 
-  <!-- Current status: badge, end date and days left -->
+  <!-- Current membership: end date and days left.
+       (The status badge is in the page header, so it isn't repeated here.) -->
   @let current = member();
   <div class="current">
-    <app-membership-badge [status]="current.currentMembershipStatus" />
     @if (endKey(); as key) {
       <p>
         <!-- "!" = we know the date is there: endKey() is null when there's no membership -->
@@ -27,7 +27,9 @@
           <span class="muted-inline">{{ 'membership.was' | translate: { date: wasText } }}</span>
         }
         @if (daysLeft(); as days) {
-          <span class="days-left">· {{ days.key | translate: { count: days.count } }}</span>
+          <!-- The space is INSIDE the span on purpose: Angular removes spaces that
+             stand alone between two tags, which glued "(was …)" and "·" together -->
+          <span class="days-left"> · {{ days.key | translate: { count: days.count } }}</span>
         }
       </p>
     } @else {

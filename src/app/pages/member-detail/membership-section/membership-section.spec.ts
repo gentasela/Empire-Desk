@@ -19,6 +19,7 @@ const ARTA: Member = {
   email: 'arta@example.com',
   phoneNumber: null,
   photoUrl: null,
+  createdAt: null,
   currentMembershipStatus: 'ACTIVE',
   membershipEndDate: '2027-02-28',
   frozenUntil: null,
@@ -97,7 +98,7 @@ describe('MembershipSection', () => {
 
     await answerHistory([CURRENT, OLD]);
 
-    expect(el.querySelector('.current app-membership-badge')?.textContent).toContain('Active');
+    expect(el.querySelector('.current app-membership-badge')).toBeNull(); // the badge is in the page header
     expect(text()).toContain('Ends 28 February 2027');
     expect(text()).toContain('89 days left'); // counted by the backend
 
@@ -166,11 +167,10 @@ describe('MembershipSection', () => {
     expect(endDate()).toContain('28 February 2027');
   });
 
-  it('DESK: sees the status and end date, but no history (and it is not requested)', async () => {
+  it('DESK: sees the end date, but no history (and it is not requested)', async () => {
     loginAs('DESK');
     await render(ARTA);
 
-    expect(el.querySelector('.current app-membership-badge')?.textContent).toContain('Active');
     expect(text()).toContain('Ends 28 February 2027');
     expect(text()).not.toContain('History');
     expect(el.querySelector('app-add-membership')).toBeNull(); // DESK can't add memberships
@@ -222,7 +222,6 @@ describe('MembershipSection', () => {
     await answerHistory([FROZEN_ITEM]);
 
     const current = el.querySelector('.current')?.textContent ?? '';
-    expect(current).toContain('Frozen');
     expect(current).toContain('Ends 10 March 2027');
     expect(current).toContain('(was 28 February)');
     expect(current).toContain('Frozen until 10 December 2026');
@@ -231,6 +230,18 @@ describe('MembershipSection', () => {
       'Frozen 1 December 2026 – 10 December 2026 · 10 days',
     );
     expect(el.querySelector('#freeze-button')).toBeNull(); // already frozen: no "Freeze" button
+  });
+
+  it('puts a space before "·" after "(was …)"', async () => {
+    loginAs('OWNER');
+    // A freeze is over: active again, end moved from 28 Feb to 10 Mar
+    await render({ ...ARTA, membershipEndDate: '2027-03-10' });
+    await answerHistory([
+      { ...CURRENT, endDate: '2027-03-10', originalEndDate: '2027-02-28', daysLeft: 99 },
+    ]);
+
+    const line = el.querySelector('.current p')?.textContent?.replace(/\s+/g, ' ');
+    expect(line).toContain('(was 28 February) · 99 days left'); // not "…February)· 99"
   });
 
   it('OWNER: shows "ended early" and cancelled freezes', async () => {

@@ -122,7 +122,12 @@
     "notFound": "This member doesn't exist",
     "notFoundText": "The member may have been deleted, or the address is wrong.",
     "error": "Couldn't load this member.",
-    "whatsapp": "(WhatsApp, opens in a new tab)"
+    "since": "Member since {{date}}",
+    "contact": {
+      "whatsapp": "WhatsApp",
+      "call": "Call",
+      "email": "Email"
+    }
   },
   "membership": {
     "title": "Membership",

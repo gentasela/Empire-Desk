@@ -1,4 +1,4 @@
-import { initials, parseMemberId, whatsappLink } from './members';
+import { formatPhone, initials, parseMemberId, whatsappLink } from './members';
 
 describe('whatsappLink', () => {
   it('uses wa.me with digits only (no "+")', () => {
@@ -40,5 +40,18 @@ describe('parseMemberId', () => {
     expect(parseMemberId('2.5')).toBeNull();
     expect(parseMemberId('')).toBeNull();
     expect(parseMemberId('99999999999999999999')).toBeNull(); // too big to be exact
+  });
+});
+
+describe('formatPhone', () => {
+  it('groups Macedonian numbers for reading', () => {
+    expect(formatPhone('+38970000003')).toBe('+389 70 000 003');
+    expect(formatPhone('+38923123456')).toBe('+389 23 123 456'); // Skopje landline
+    expect(formatPhone('+389 70 000 003')).toBe('+389 70 000 003'); // already grouped
+  });
+
+  it('leaves other numbers as they are', () => {
+    expect(formatPhone('+4915112345678')).toBe('+4915112345678'); // Germany
+    expect(formatPhone('+3897000000')).toBe('+3897000000'); // too short for +389
   });
 });

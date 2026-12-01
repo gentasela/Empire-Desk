@@ -133,6 +133,12 @@ export function formatDate(isoDate: string, language: Language): string {
   return `${day} ${MONTHS[language][month - 1]} ${year}`; // the list starts at 0 (January)
 }
 
+// "2026-12-01" → "December 2026" / "dhjetor 2026" / "декември 2026" (for "Member since")
+export function formatMonthYear(isoDate: string, language: Language): string {
+  const [year, month] = isoDate.split('-').map(Number);
+  return `${MONTHS[language][month - 1]} ${year}`;
+}
+
 // How each language writes thousands: 15,000 / 15 000 / 15.000
 // (\u00a0 is a space that never breaks the number onto two lines)
 const THOUSANDS: Record<Language, string> = { en: ',', sq: '\u00a0', mk: '.' };
@@ -170,13 +176,19 @@ export function isMembershipStatus(value: unknown): value is MembershipStatus {
 // <input type="date">. Used as the default start date. With the gym's time zone,
 // a laptop set to another zone still gets the right day.
 export function todayInGym(now: Date): string {
+  return dateInGym(now);
+}
+
+// The date AT THE GYM (Europe/Skopje) of any moment, as "YYYY-MM-DD".
+// e.g. the backend's "2026-11-30T23:30:00Z" is already 1 December in Skopje.
+export function dateInGym(moment: Date): string {
   // "en-US" only to get the numbers; the time zone decides which day it is
   const parts = new Intl.DateTimeFormat('en-US', {
     timeZone: 'Europe/Skopje',
     year: 'numeric',
     month: '2-digit',
     day: '2-digit',
-  }).formatToParts(now);
+  }).formatToParts(moment);
   const part = (type: string) => parts.find((p) => p.type === type)?.value; // e.g. "12"
   return `${part('year')}-${part('month')}-${part('day')}`;
 }

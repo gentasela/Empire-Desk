@@ -4,7 +4,10 @@ import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Subscription } from 'rxjs';
 import { LoadState } from '../../logic/load-state';
-import { initials, parseMemberId, whatsappLink } from '../../logic/members';
+import { dateInGym, formatMonthYear } from '../../logic/membership';
+import { formatPhone, initials, parseMemberId, whatsappLink } from '../../logic/members';
+import { LanguageService } from '../../shared/language.service';
+import { MembershipBadge } from '../../shared/membership-badge/membership-badge';
 import { Member, MembersService } from '../../shared/members.service';
 import { MembershipSection } from './membership-section/membership-section';
 
@@ -14,13 +17,14 @@ type DetailState = LoadState<Member> | { status: 'notFound' };
 // One member: photo (or initials), name, email, phone as a WhatsApp link
 @Component({
   selector: 'app-member-detail-page',
-  imports: [RouterLink, TranslatePipe, MembershipSection], // used in the template
+  imports: [RouterLink, TranslatePipe, MembershipSection, MembershipBadge], // used in the template
   templateUrl: './member-detail.html',
   styleUrl: './member-detail.scss',
   host: { class: 'page' }, // normal page width (see styles.scss)
 })
 export class MemberDetailPage {
   private readonly members = inject(MembersService);
+  private readonly language = inject(LanguageService).language; // month names follow the app language
 
   // The ":id" from the address /members/:id.
   // The router fills this in for us (withComponentInputBinding in app.config.ts).
@@ -32,6 +36,12 @@ export class MemberDetailPage {
   // Pure helpers, so the template can use them
   protected readonly initials = initials;
   protected readonly whatsappLink = whatsappLink;
+  protected readonly formatPhone = formatPhone;
+
+  // "December 2026" for "Member since ...", in the gym's time zone
+  protected memberSince(createdAt: string): string {
+    return formatMonthYear(dateInGym(new Date(createdAt)), this.language());
+  }
 
   private request?: Subscription;
 

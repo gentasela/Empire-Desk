@@ -2,12 +2,14 @@ import {
   addMembershipErrorKey,
   amountErrorKey,
   canFreeze,
+  dateInGym,
   dayCountText,
   daysLeftText,
   errorCode,
   endDateKey,
   formatDate,
   formatMkd,
+  formatMonthYear,
   freezeActionKey,
   freezeDaysErrorKey,
   freezeErrorKey,
@@ -283,5 +285,20 @@ describe('freezeErrorKey', () => {
     expect(freezeErrorKey(404)).toBe('membership.freeze.errors.notFound');
     expect(freezeErrorKey(0)).toBe('login.errors.unreachable');
     expect(freezeErrorKey(500)).toBe('login.errors.general');
+  });
+});
+
+describe('dateInGym', () => {
+  it('gives the Skopje date of a moment', () => {
+    expect(dateInGym(new Date('2026-11-30T23:30:00Z'))).toBe('2026-12-01'); // already December there
+    expect(dateInGym(new Date('2026-12-01T10:00:00Z'))).toBe('2026-12-01');
+  });
+});
+
+describe('formatMonthYear', () => {
+  it('writes the month and year in each language', () => {
+    expect(formatMonthYear('2026-12-01', 'en')).toBe('December 2026');
+    expect(formatMonthYear('2026-12-01', 'sq')).toBe('dhjetor 2026');
+    expect(formatMonthYear('2026-12-01', 'mk')).toBe('декември 2026');
   });
 });

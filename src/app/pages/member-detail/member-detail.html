@@ -26,49 +26,91 @@
 
   @case ('ready') {
     @let member = current.data;
-    <div class="profile">
-      @if (member.photoUrl && !photoFailed()) {
-        <!-- alt="": the name is right next to it in the heading -->
-        <img
-          class="avatar"
-          [src]="member.photoUrl"
-          alt=""
-          width="96"
-          height="96"
-          (error)="photoFailed.set(true)"
-        />
-      } @else {
-        <!-- No photo: initials in a gold circle (decoration, the name is in the heading) -->
-        <span class="avatar initials" aria-hidden="true">{{ initials(member.fullName) }}</span>
-      }
-      <h1>{{ member.fullName }}</h1>
-    </div>
-
-    <!-- dl = a list of label/value pairs -->
-    <dl class="details">
-      <div>
-        <dt class="label">{{ 'members.email' | translate }}</dt>
-        <dd>
-          <a [href]="'mailto:' + member.email">{{ member.email }}</a>
-        </dd>
-      </div>
-      <div>
-        <dt class="label">{{ 'members.phone' | translate }}</dt>
-        <dd>
-          @if (member.phoneNumber) {
-            <!-- Opens a WhatsApp chat with the member (new tab) -->
-            <a [href]="whatsappLink(member.phoneNumber)" target="_blank" rel="noopener">
-              {{ member.phoneNumber }}
-              <span class="visually-hidden">{{ 'memberDetail.whatsapp' | translate }}</span>
-            </a>
+    <!-- Desktop: profile left, membership right. Phone: one column. -->
+    <div class="layout">
+      <section class="profile-card" aria-labelledby="member-name">
+        <div class="profile">
+          @if (member.photoUrl && !photoFailed()) {
+            <!-- alt="": the name is right next to it in the heading -->
+            <img
+              class="avatar"
+              [src]="member.photoUrl"
+              alt=""
+              width="96"
+              height="96"
+              (error)="photoFailed.set(true)"
+            />
           } @else {
-            {{ 'members.noPhone' | translate }}
+            <!-- No photo: gold initials in a gold ring (decoration, the name is in the heading) -->
+            <span class="avatar initials" aria-hidden="true">{{ initials(member.fullName) }}</span>
           }
-        </dd>
-      </div>
-    </dl>
 
-    <!-- Status, end date and (for the OWNER) the history -->
-    <app-membership-section [member]="member" (changed)="refresh()" />
+          <div class="who">
+            <h1 id="member-name">{{ member.fullName }}</h1>
+            <div class="meta">
+              <app-membership-badge [status]="member.currentMembershipStatus" />
+              @if (member.createdAt) {
+                <span class="since">{{
+                  'memberDetail.since' | translate: { date: memberSince(member.createdAt) }
+                }}</span>
+              }
+            </div>
+          </div>
+        </div>
+
+        <!-- The contact details as text (easy to read and copy) -->
+        <dl class="contact-info">
+          @if (member.phoneNumber) {
+            <div>
+              <dt class="label">{{ 'members.phone' | translate }}</dt>
+              <dd>{{ formatPhone(member.phoneNumber) }}</dd>
+            </div>
+          }
+          <div>
+            <dt class="label">{{ 'members.email' | translate }}</dt>
+            <dd>{{ member.email }}</dd>
+          </div>
+        </dl>
+
+        <!-- Contact buttons: icon AND a word. The links use the raw number. -->
+        <div class="contact-buttons">
+          @if (member.phoneNumber) {
+            <a
+              class="button button-outline contact"
+              [href]="whatsappLink(member.phoneNumber)"
+              target="_blank"
+              rel="noopener"
+            >
+              <!-- Chat bubble -->
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <path d="M3 21l1.7-5.1A8.5 8.5 0 1 1 8.1 19.3z" />
+              </svg>
+              {{ 'memberDetail.contact.whatsapp' | translate }}
+              <span class="visually-hidden">{{ 'landing.final.newTab' | translate }}</span>
+            </a>
+            <a class="button button-outline contact" [href]="'tel:' + member.phoneNumber">
+              <!-- Phone handset -->
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <path
+                  d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"
+                />
+              </svg>
+              {{ 'memberDetail.contact.call' | translate }}
+            </a>
+          }
+          <a class="button button-outline contact" [href]="'mailto:' + member.email">
+            <!-- Envelope -->
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <rect x="3" y="5" width="18" height="14" rx="2" />
+              <path d="M3 7l9 6 9-6" />
+            </svg>
+            {{ 'memberDetail.contact.email' | translate }}
+          </a>
+        </div>
+      </section>
+
+      <!-- Status, end date and (for the OWNER) the history -->
+      <app-membership-section [member]="member" (changed)="refresh()" />
+    </div>
   }
 }

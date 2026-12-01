@@ -23,3 +23,13 @@ export function parseMemberId(text: string): number | null {
   const id = Number(text);
   return id > 0 && Number.isSafeInteger(id) ? id : null;
 }
+
+// A phone number written for reading. Macedonian numbers (+389 and 8 digits) are
+// grouped like people say them: "+38970000003" → "+389 70 000 003".
+// Other numbers are shown as they are. The links (tel:, wa.me) keep the raw number.
+export function formatPhone(phone: string): string {
+  const match = /^\+389(\d{8})$/.exec(phone.replace(/\s/g, '')); // the 8 digits after +389
+  if (!match) return phone;
+  const digits = match[1]; // "70000003"
+  return `+389 ${digits.slice(0, 2)} ${digits.slice(2, 5)} ${digits.slice(5)}`;
+}

@@ -122,7 +122,12 @@
     "notFound": "Ky anëtar nuk ekziston",
     "notFoundText": "Anëtari mund të jetë fshirë, ose adresa është e gabuar.",
     "error": "Ky anëtar nuk u ngarkua.",
-    "whatsapp": "(WhatsApp, hapet në skedë të re)"
+    "since": "Anëtar që nga {{date}}",
+    "contact": {
+      "whatsapp": "WhatsApp",
+      "call": "Telefono",
+      "email": "Email"
+    }
   },
   "membership": {
     "title": "Anëtarësimi",

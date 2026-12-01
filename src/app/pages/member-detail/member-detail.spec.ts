@@ -5,6 +5,7 @@ import { provideRouter } from '@angular/router';
 import { environment } from '../../../environments/environment';
 import { loginAs } from '../../../testing/auth';
 import { provideTestTranslations } from '../../../testing/translations';
+import { LanguageService } from '../../shared/language.service';
 import { Member } from '../../shared/members.service';
 import { MemberDetailPage } from './member-detail';
 
@@ -16,6 +17,7 @@ const ARTA: Member = {
   email: 'arta@example.com',
   phoneNumber: '+38970123456',
   photoUrl: null,
+  createdAt: null,
   currentMembershipStatus: 'NONE',
   membershipEndDate: null,
   frozenUntil: null,
@@ -87,10 +89,64 @@ describe('MemberDetailPage', () => {
     expect(link.textContent).toContain('opens in a new tab'); // told to screen readers
   });
 
-  it('shows "No phone" when there is none', async () => {
+  it('hides the WhatsApp and Call buttons (and the phone line) when there is no phone', async () => {
     await open('5');
     await answer({ ...ARTA, phoneNumber: null });
-    expect(el.querySelector('.details')?.textContent).toContain('No phone');
+
+    const buttons = Array.from(el.querySelectorAll('.contact')).map((a) => a.textContent?.trim());
+    expect(buttons).toEqual(['Email']); // only Email is left
+    expect(el.querySelector('a[href^="tel:"]')).toBeNull();
+    expect(el.querySelector('.contact-info')?.textContent).not.toContain('Phone');
+  });
+
+  it('has WhatsApp, Call and Email buttons with words, and the phone written for reading', async () => {
+    await open('5');
+    await answer(ARTA); // phone +38970123456
+
+    const labels = Array.from(el.querySelectorAll('.contact')).map((a) =>
+      a.textContent?.replace(/\s+/g, ' ').trim(),
+    );
+    expect(labels).toEqual(['WhatsApp (opens in a new tab)', 'Call', 'Email']);
+    expect(el.querySelector('a[href="tel:+38970123456"]')).toBeTruthy(); // raw number in the link
+    expect(el.querySelector('.contact-info')?.textContent).toContain('+389 70 123 456'); // grouped
+    // Icons are decoration: hidden from screen readers
+    for (const svg of Array.from(el.querySelectorAll('.contact svg'))) {
+      expect(svg.getAttribute('aria-hidden')).toBe('true');
+    }
+  });
+
+  it('shows the badge and "Member since" under the name', async () => {
+    await open('5');
+    await answer({
+      ...ARTA,
+      currentMembershipStatus: 'ACTIVE',
+      membershipEndDate: '2027-02-28', // ACTIVE always comes with an end date
+      createdAt: '2026-11-30T23:30:00Z',
+    });
+
+    const meta = el.querySelector('.profile .meta');
+    expect(meta?.querySelector('app-membership-badge')?.textContent).toContain('Active');
+    // 23:30 UTC on 30 Nov is already 1 December in Skopje
+    expect(meta?.textContent).toContain('Member since December 2026');
+  });
+
+  it('leaves out "Member since" for members added before the date was saved', async () => {
+    await open('5');
+    await answer({ ...ARTA, createdAt: null });
+    expect(el.textContent).not.toContain('Member since');
+  });
+
+  it('shows "Member since" in Albanian and Macedonian too', async () => {
+    await open('5');
+    await answer({ ...ARTA, createdAt: '2026-12-01T10:00:00Z' });
+
+    TestBed.inject(LanguageService).use('sq');
+    await fixture.whenStable();
+    expect(el.querySelector('.since')?.textContent).toContain('Anëtar që nga dhjetor 2026');
+
+    TestBed.inject(LanguageService).use('mk');
+    await fixture.whenStable();
+    expect(el.querySelector('.since')?.textContent).toContain('Член од декември 2026');
   });
 
   it('shows the photo when there is one, and initials if it fails to load', async () => {
@@ -156,7 +212,7 @@ describe('MemberDetailPage', () => {
     backend.expectOne(HISTORY_URL).flush([]);
     await fixture.whenStable();
 
-    expect(el.querySelector('.current app-membership-badge')?.textContent).toContain('Active');
+    expect(el.querySelector('.profile app-membership-badge')?.textContent).toContain('Active'); // header badge
     expect(el.querySelector('.current')?.textContent).toContain('Ends 31 December 2026');
   });
 });
