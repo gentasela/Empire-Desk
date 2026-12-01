@@ -6,7 +6,8 @@
   "header": {
     "menu": "Menu",
     "language": "Language",
-    "mainNav": "Main"
+    "mainNav": "Main",
+    "loggedInAs": "Logged in as"
   },
   "nav": {
     "desk": "Front desk",
@@ -14,7 +15,8 @@
     "me": "My card",
     "busy": "How busy",
     "stats": "Stats",
-    "login": "Log in"
+    "login": "Log in",
+    "logout": "Log out"
   },
   "titles": {
     "home": "Empire Gym",

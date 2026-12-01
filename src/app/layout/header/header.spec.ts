@@ -1,15 +1,31 @@
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
+import { loginAs } from '../../../testing/auth';
 import { provideTestTranslations } from '../../../testing/translations';
 import { Header } from './header';
 
 describe('Header', () => {
   beforeEach(async () => {
+    localStorage.clear(); // start logged out
     await TestBed.configureTestingModule({
       imports: [Header],
-      providers: [provideRouter([]), provideTestTranslations()], // router + real texts
+      providers: [
+        provideRouter([]),
+        provideTestTranslations(), // real texts
+        provideHttpClient(), // AuthService needs HttpClient...
+        provideHttpClientTesting(), // ...but no real server
+      ],
     }).compileComponents();
   });
+
+  afterEach(() => localStorage.clear());
+
+  // The texts of the visible navigation links
+  function linkTexts(el: HTMLElement): string[] {
+    return Array.from(el.querySelectorAll('nav a')).map((a) => a.textContent!.trim());
+  }
 
   // Small helper: build the header and return its HTML element
   async function render(): Promise<HTMLElement> {
@@ -30,11 +46,38 @@ describe('Header', () => {
     expect(logo?.getAttribute('alt')).toBe(''); // screen readers skip it
   });
 
-  it('shows the main navigation with links', async () => {
+  it('shows only public links and "Log in" when logged out', async () => {
     const el = await render();
-    const nav = el.querySelector('nav[aria-label="Main"]');
-    expect(nav).toBeTruthy(); // the nav exists
-    expect(nav?.querySelectorAll('a').length).toBe(6); // all 6 links
+    expect(el.querySelector('nav[aria-label="Main"]')).toBeTruthy(); // the nav exists
+    expect(linkTexts(el)).toEqual(['How busy', 'Log in']);
+  });
+
+  it('shows the OWNER links, the email and "Log out" when logged in', async () => {
+    loginAs('OWNER', 'owner@empire-desk.test');
+    const el = await render();
+
+    expect(linkTexts(el)).toEqual(['Front desk', 'Members', 'How busy', 'Stats']); // no "My card", no "Log in"
+    expect(el.querySelector('.account-email')?.textContent).toContain('owner@empire-desk.test');
+    expect(el.querySelector('.logout')?.textContent).toContain('Log out');
+  });
+
+  it('shows only "My card" and "How busy" to a MEMBER', async () => {
+    loginAs('MEMBER');
+    const el = await render();
+    expect(linkTexts(el)).toEqual(['My card', 'How busy']);
+  });
+
+  it('logs out with the "Log out" button', async () => {
+    loginAs('DESK');
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+    const fixture = TestBed.createComponent(Header);
+    await fixture.whenStable();
+
+    (fixture.nativeElement.querySelector('.logout') as HTMLButtonElement).click();
+    await fixture.whenStable();
+
+    expect(linkTexts(fixture.nativeElement)).toEqual(['How busy', 'Log in']); // logged out again
+    expect(navigate).toHaveBeenCalledWith('/login');
   });
 
   it('has a language switch in the order AL, MK, EN', async () => {

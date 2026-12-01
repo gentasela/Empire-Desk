@@ -38,6 +38,24 @@ export function startPageForRole(role: Role): string {
   }
 }
 
+// Which roles may open which protected page. ONE list, used by the
+// route guards (app.routes.ts) and by the header (to hide links).
+// Pages not in this list (landing, /login, /busy) are public.
+export const PAGE_ROLES: Record<'members' | 'desk' | 'stats' | 'me', readonly Role[]> = {
+  members: ['OWNER', 'DESK'], // also /members/:id
+  desk: ['OWNER', 'DESK'],
+  stats: ['OWNER'],
+  me: ['MEMBER'],
+};
+
+// May this user open a page for these roles? Where to send them if not?
+// role = null when logged out. Returns null = "yes, open it", or an address.
+export function redirectFor(role: Role | null, allowed: readonly Role[]): string | null {
+  if (role === null) return '/login'; // not logged in
+  if (allowed.includes(role)) return null; // allowed
+  return startPageForRole(role); // wrong role: back to their own start page
+}
+
 // Which message the login page shows for a failed login, by HTTP status code.
 // (We check the code, not the message: some error answers have an empty body.)
 export function loginErrorKey(status: number): string {

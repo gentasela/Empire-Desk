@@ -21,7 +21,7 @@ describe('LanguageService', () => {
     const fixture = TestBed.createComponent(Header);
     await fixture.whenStable();
     const el = fixture.nativeElement as HTMLElement;
-    expect(el.querySelector('nav')?.textContent).toContain('Members'); // English first
+    expect(el.querySelector('nav')?.textContent).toContain('How busy'); // English first
 
     // Click the "MK" button
     const mkButton = Array.from(el.querySelectorAll('.lang-button')).find((b) =>
@@ -30,7 +30,7 @@ describe('LanguageService', () => {
     mkButton.click();
     await fixture.whenStable();
 
-    expect(el.querySelector('nav')?.textContent).toContain('Членови'); // now Macedonian
+    expect(el.querySelector('nav')?.textContent).toContain('Колку е полно'); // now Macedonian
     expect(document.documentElement.lang).toBe('mk');
     expect(mkButton.getAttribute('aria-pressed')).toBe('true'); // marked as chosen
   });

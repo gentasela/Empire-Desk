@@ -98,7 +98,6 @@
 }
 
 .nav {
-
   ul {
     margin: 0;
     padding: 0;
@@ -123,6 +122,37 @@
       color: $color-gold;
       text-decoration: underline;
     }
+  }
+}
+
+// Logged in: email (muted) + "Log out" in one row
+.account {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $space-2;
+  padding: $space-2;
+}
+
+.account-email {
+  color: $color-text-muted;
+  font-size: $font-size-sm;
+  overflow-wrap: anywhere; // a long email may break instead of widening the page
+}
+
+// A real <button> (it does something), styled like the links next to it
+.logout {
+  padding: $space-1 $space-2;
+  border: none;
+  background: transparent;
+  color: $color-gold;
+  font-size: $font-size-xs;
+  font-weight: $weight-regular;
+  letter-spacing: 0.2em;
+
+  &:hover {
+    background: transparent;
+    color: $color-gold-hover;
   }
 }
 

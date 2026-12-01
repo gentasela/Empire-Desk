@@ -6,7 +6,8 @@
   "header": {
     "menu": "Menyja",
     "language": "Gjuha",
-    "mainNav": "Kryesore"
+    "mainNav": "Kryesore",
+    "loggedInAs": "Ke hyrë si"
   },
   "nav": {
     "desk": "Recepsioni",
@@ -14,7 +15,8 @@
     "me": "Karta ime",
     "busy": "Sa plot është",
     "stats": "Statistikat",
-    "login": "Hyr"
+    "login": "Hyr",
+    "logout": "Dil"
   },
   "titles": {
     "home": "Empire Gym",

@@ -1,10 +1,14 @@
 import { Routes } from '@angular/router';
+import { PAGE_ROLES } from './logic/auth';
+import { roleGuard } from './shared/role.guard';
 
 // All pages of the app.
 // loadComponent = lazy loading: a page's code is only downloaded
 // the first time the user opens that page, so the first load is small.
 // title = translation key for the browser tab text (screen readers read it too);
 // TranslatedTitleStrategy turns it into e.g. "Hyrja · Empire Desk".
+// canActivate = guard: only the listed roles may open the page (see role.guard.ts).
+// Pages without canActivate (landing, /login, /busy) are public.
 export const routes: Routes = [
   {
     path: '', // "/" = public landing page of the gym
@@ -20,22 +24,26 @@ export const routes: Routes = [
   },
   {
     path: 'desk', // front-desk QR scanner
+    canActivate: [roleGuard(PAGE_ROLES.desk)],
     title: 'titles.desk',
     loadComponent: () => import('./pages/desk/desk').then((m) => m.DeskPage),
   },
   {
     path: 'members', // list of all members
+    canActivate: [roleGuard(PAGE_ROLES.members)],
     title: 'titles.members',
     loadComponent: () => import('./pages/members/members').then((m) => m.MembersPage),
   },
   {
     path: 'members/:id', // one member; ":id" is a variable part of the address
+    canActivate: [roleGuard(PAGE_ROLES.members)],
     title: 'titles.member',
     loadComponent: () =>
       import('./pages/member-detail/member-detail').then((m) => m.MemberDetailPage),
   },
   {
     path: 'me', // the member's own QR card
+    canActivate: [roleGuard(PAGE_ROLES.me)],
     title: 'titles.me',
     loadComponent: () => import('./pages/me/me').then((m) => m.MyCardPage),
   },
@@ -46,6 +54,7 @@ export const routes: Routes = [
   },
   {
     path: 'stats', // owner statistics
+    canActivate: [roleGuard(PAGE_ROLES.stats)],
     title: 'titles.stats',
     loadComponent: () => import('./pages/stats/stats').then((m) => m.StatsPage),
   },

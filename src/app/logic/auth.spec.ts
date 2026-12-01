@@ -2,7 +2,9 @@ import {
   isRole,
   isTokenExpired,
   loginErrorKey,
+  PAGE_ROLES,
   readSavedSession,
+  redirectFor,
   Session,
   startPageForRole,
 } from './auth';
@@ -31,6 +33,30 @@ describe('startPageForRole', () => {
     expect(startPageForRole('OWNER')).toBe('/members');
     expect(startPageForRole('DESK')).toBe('/desk');
     expect(startPageForRole('MEMBER')).toBe('/me');
+  });
+});
+
+describe('redirectFor', () => {
+  it('sends a logged-out user to /login', () => {
+    expect(redirectFor(null, PAGE_ROLES.stats)).toBe('/login');
+  });
+
+  it('lets an allowed role in (null = no redirect)', () => {
+    expect(redirectFor('OWNER', PAGE_ROLES.stats)).toBeNull();
+    expect(redirectFor('DESK', PAGE_ROLES.members)).toBeNull();
+    expect(redirectFor('MEMBER', PAGE_ROLES.me)).toBeNull();
+  });
+
+  it('sends a wrong role back to its own start page', () => {
+    expect(redirectFor('DESK', PAGE_ROLES.stats)).toBe('/desk');
+    expect(redirectFor('MEMBER', PAGE_ROLES.members)).toBe('/me');
+    expect(redirectFor('OWNER', PAGE_ROLES.me)).toBe('/members');
+  });
+
+  it('never redirects a role away from its own start page (no loops)', () => {
+    expect(redirectFor('OWNER', PAGE_ROLES.members)).toBeNull(); // /members
+    expect(redirectFor('DESK', PAGE_ROLES.desk)).toBeNull(); // /desk
+    expect(redirectFor('MEMBER', PAGE_ROLES.me)).toBeNull(); // /me
   });
 });
 

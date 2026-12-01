@@ -1,3 +1,5 @@
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { provideTestTranslations } from '../testing/translations';
@@ -7,7 +9,12 @@ describe('App shell', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [App],
-      providers: [provideRouter([]), provideTestTranslations()], // router + real texts
+      providers: [
+        provideRouter([]),
+        provideTestTranslations(), // real texts
+        provideHttpClient(), // the header's AuthService needs HttpClient...
+        provideHttpClientTesting(), // ...but no real server
+      ],
     }).compileComponents();
   });
 

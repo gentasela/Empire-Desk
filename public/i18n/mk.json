@@ -6,7 +6,8 @@
   "header": {
     "menu": "Мени",
     "language": "Јазик",
-    "mainNav": "Главна"
+    "mainNav": "Главна",
+    "loggedInAs": "Профил:"
   },
   "nav": {
     "desk": "Рецепција",
@@ -14,7 +15,8 @@
     "me": "Мојата картичка",
     "busy": "Колку е полно",
     "stats": "Статистика",
-    "login": "Најави се"
+    "login": "Најави се",
+    "logout": "Одјави се"
   },
   "titles": {
     "home": "Empire Gym",
