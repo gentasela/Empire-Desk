@@ -132,3 +132,44 @@
 - Put the backend online and connect the frontend to it.
 - Add demo data with fake people in the online database.
 - Publish on Netlify and make the site public before the Dec 14 checkpoint.
+
+## 2026-12-01 → 12-02 (evening, until after midnight) — Memberships, freeze and the QR card
+
+**What I worked on**
+- Memberships (backend): plans of 1, 3 and 12 months, start and end date, amount paid in MKD. The status (UPCOMING, ACTIVE, EXPIRING with 7 days or less, EXPIRED) is calculated on every request, never stored.
+- Memberships (frontend): status badges in the members list, a Membership section on the member page with history, an "Add membership" form for the owner, and the member's own membership on "My card".
+- Freeze: the owner can pause a membership for 1–60 days (sick, travelling). The end date moves later by the frozen days. A running freeze can be ended early and a planned one cancelled, with an "are you sure?" inside the row.
+- Member page polish: a card with the initials in a gold ring, the phone written for reading (+389 70 000 003), and WhatsApp / Call / Email buttons. Two columns on desktop.
+- QR card: each member's QR code changes every 30 seconds. The phone shows the QR, a gold ring counting down, a ticking clock and a moving shine, so a screenshot looks wrong.
+- Check-ins (backend, not committed yet): the desk scans the code, and the backend checks the code, the membership and double scans within 2 hours.
+
+**Decisions**
+- The status is calculated, not stored, so it can't go out of date when midnight passes.
+- The current status is the membership that covers today, so a member who renews early stays ACTIVE.
+- A freeze never overwrites the original end date; the new end date is calculated from the freezes.
+- A membership that already has a later one can't be frozen, because moving the next one too would be easy to get wrong.
+- Error answers carry a code (like FREEZE_OVERLAP), so the frontend shows the exact translated reason without matching English text.
+- The QR code is signed with HMAC-SHA256 and a secret only the backend knows, so nobody can make a fake code. The secret is separate from the JWT secret, and the backend refuses to start without it.
+- The phone syncs its countdown with the server clock, because phone clocks can be wrong.
+- The countdown is hidden from screen readers, so it isn't read out every second.
+- I used the qrcode library only to calculate the squares and draw the QR myself as SVG.
+- Test data uses invented names (mostly English, some Albanian and Macedonian), @empire-desk.test emails and +389 70 000 0xx phones, because the repo is public.
+
+**Problems and how I fixed them**
+- The first end-date formula (Claude chat's suggestion) lost a day for months like May (1 May ended on 30 May). Claude Code noticed it, and the rule now uses the last day of the month when the start day doesn't fit (31 Jan → 28 Feb).
+- A decimal amount like 1500.5 was silently cut to 1500. Now it's a 400 error, because changing money silently is wrong.
+- Dates showed English month names in Albanian and Macedonian, because my browser has no date data for those languages. The app now uses its own month names.
+- In Swagger, the members list gave a 500 error because of the example sort value. Now Swagger shows page, size and sort as separate fields, and a wrong sort gives 400.
+- A space before "·" disappeared, because Angular removes a space that stands alone between two tags.
+- In Swagger I got 401 because reloading the page removed my token. I had to authorize again.
+
+**Where AI helped**
+- Claude (chat) planned the order of the features (memberships → QR → check-in → how busy), wrote the prompts, and guided my tests in Swagger and the browser.
+- Claude Code built each step with tests, asked me before unclear decisions (early renewals, freezing a renewed membership), and caught the wrong end-date formula.
+
+**Tests:** 257 frontend, 160 backend (+31 for check-ins, not committed yet).
+
+**Still to do**
+- Test and commit the check-ins, then the desk scanner with the tablet camera.
+- Before the backend goes online: stop the 500 errors from showing internal details.
+- Put the backend online, add demo data, and publish before Dec 14.
