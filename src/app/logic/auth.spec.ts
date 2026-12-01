@@ -1,4 +1,11 @@
-import { isRole, isTokenExpired, readSavedSession, Session, startPageForRole } from './auth';
+import {
+  isRole,
+  isTokenExpired,
+  loginErrorKey,
+  readSavedSession,
+  Session,
+  startPageForRole,
+} from './auth';
 
 // A fixed "now" so the tests never depend on the real clock
 const NOW = Date.parse('2026-12-01T12:00:00Z');
@@ -24,6 +31,15 @@ describe('startPageForRole', () => {
     expect(startPageForRole('OWNER')).toBe('/members');
     expect(startPageForRole('DESK')).toBe('/desk');
     expect(startPageForRole('MEMBER')).toBe('/me');
+  });
+});
+
+describe('loginErrorKey', () => {
+  it('picks the message for each kind of failure', () => {
+    expect(loginErrorKey(401)).toBe('login.errors.wrongCredentials');
+    expect(loginErrorKey(0)).toBe('login.errors.unreachable');
+    expect(loginErrorKey(500)).toBe('login.errors.general');
+    expect(loginErrorKey(403)).toBe('login.errors.general');
   });
 });
 

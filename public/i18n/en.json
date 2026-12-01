@@ -41,6 +41,21 @@
     "text": "This address doesn't exist.",
     "home": "Go to the start page"
   },
+  "login": {
+    "intro": "Welcome back. Log in with the account the gym gave you.",
+    "email": "Email",
+    "password": "Password",
+    "submit": "Log in",
+    "sending": "Logging in…",
+    "errors": {
+      "emailRequired": "Enter your email.",
+      "emailInvalid": "Enter a valid email, e.g. name@example.com.",
+      "passwordRequired": "Enter your password.",
+      "wrongCredentials": "Wrong email or password.",
+      "unreachable": "Can't reach the server, try again.",
+      "general": "Something went wrong. Try again in a moment."
+    }
+  },
   "landing": {
     "hero": {
       "label": "Empire Gym · Debar",

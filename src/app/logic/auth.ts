@@ -38,6 +38,14 @@ export function startPageForRole(role: Role): string {
   }
 }
 
+// Which message the login page shows for a failed login, by HTTP status code.
+// (We check the code, not the message: some error answers have an empty body.)
+export function loginErrorKey(status: number): string {
+  if (status === 401) return 'login.errors.wrongCredentials'; // wrong email or password
+  if (status === 0) return 'login.errors.unreachable'; // no answer at all: server down or offline
+  return 'login.errors.general'; // anything else (500, etc.)
+}
+
 // Turn the text saved in localStorage back into a session.
 // Returns null if nothing was saved, the text is broken, or the token is expired.
 export function readSavedSession(saved: string | null, now: number): Session | null {

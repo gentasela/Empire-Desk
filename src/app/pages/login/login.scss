@@ -1,0 +1,104 @@
+@use 'variables' as *;
+
+:host {
+  display: block;
+}
+
+// One narrow centered column: logo, title, form
+.login {
+  max-width: 26rem;
+  margin: 0 auto;
+  padding: $space-8 $space-4 $space-8 * 2;
+  text-align: center;
+}
+
+// Soft gold glow behind the logo (like the landing hero)
+.logo-wrap {
+  position: relative;
+  display: inline-block;
+  margin-bottom: $space-6;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: -15%;
+    background: radial-gradient(circle, rgba($color-gold, 0.18) 0%, transparent 65%);
+  }
+}
+
+.logo {
+  position: relative; // above the glow
+  display: block;
+  width: min(55vw, 220px);
+  height: auto;
+}
+
+.intro {
+  margin: 0 0 $space-6;
+  color: $color-text-muted;
+}
+
+// Server error box: a red line on the left plus the text (not color alone)
+.alert {
+  margin: 0 0 $space-6;
+  padding: $space-3 $space-4;
+  border-left: 3px solid $color-danger;
+  background: $color-surface;
+  text-align: left;
+}
+
+.form {
+  display: grid;
+  gap: $space-6;
+  text-align: left;
+}
+
+.field {
+  display: grid;
+  gap: $space-2;
+
+  // Small spaced-out capitals, like the labels on the landing page
+  label {
+    color: $color-text-muted;
+    font-size: $font-size-xs;
+    font-weight: $weight-semibold;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+
+  input {
+    width: 100%;
+    padding: $space-3 $space-4;
+    border: 1px solid $color-border;
+    border-radius: $radius-sm;
+    background: $color-surface;
+    color: $color-text;
+    font: inherit;
+
+    &:focus {
+      border-color: $color-gold;
+    }
+
+    &[aria-invalid='true'] {
+      border-color: $color-danger;
+    }
+  }
+}
+
+.field-error {
+  margin: 0;
+  color: $color-danger;
+  font-size: $font-size-sm;
+}
+
+// Full-width button, easy to tap on a phone
+.submit {
+  width: 100%;
+  margin-top: $space-2;
+}
+
+@media (min-width: $breakpoint-tablet) {
+  .logo {
+    width: 260px;
+  }
+}

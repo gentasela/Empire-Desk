@@ -41,6 +41,21 @@
     "text": "Kjo adresë nuk ekziston.",
     "home": "Shko në faqen kryesore"
   },
+  "login": {
+    "intro": "Mirë se u ktheve. Hyr me llogarinë që të dha palestra.",
+    "email": "Email-i",
+    "password": "Fjalëkalimi",
+    "submit": "Hyr",
+    "sending": "Duke hyrë…",
+    "errors": {
+      "emailRequired": "Shkruaj email-in tënd.",
+      "emailInvalid": "Shkruaj një email të vlefshëm, p.sh. emri@shembull.com.",
+      "passwordRequired": "Shkruaj fjalëkalimin.",
+      "wrongCredentials": "Email-i ose fjalëkalimi është i gabuar.",
+      "unreachable": "Nuk lidhemi dot me serverin, provo përsëri.",
+      "general": "Diçka shkoi keq. Provo përsëri pas pak."
+    }
+  },
   "landing": {
     "hero": {
       "label": "Empire Gym · Dibër",

@@ -16,7 +16,10 @@ export function isLanguage(value: unknown): value is Language {
 // 1. the language the user chose before (saved), if it's valid
 // 2. otherwise the first browser language we support ("mk-MK" counts as "mk")
 // 3. otherwise Albanian
-export function pickStartLanguage(saved: string | null, browserLanguages: readonly string[]): Language {
+export function pickStartLanguage(
+  saved: string | null,
+  browserLanguages: readonly string[],
+): Language {
   if (isLanguage(saved)) return saved; // 1
 
   for (const browserLanguage of browserLanguages) {
