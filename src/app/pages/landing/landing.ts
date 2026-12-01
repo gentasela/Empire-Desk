@@ -20,6 +20,7 @@ export class LandingPage {
   // Values calculated from the progress (computed = updates automatically)
   protected readonly logoScale = computed(() => 1 - 0.6 * this.heroProgress()); // 1 → 0.4
   protected readonly logoOpacity = computed(() => 1 - this.heroProgress()); // 1 → 0
+  protected readonly copyOpacity = computed(() => 1 - 0.5 * this.heroProgress()); // 1 → 0.5
   protected readonly hasScrolled = computed(() => this.heroProgress() > 0.02); // hides the arrow
 
   // Weight plate turns with the scroll: 1 degree for every 4px scrolled
@@ -31,7 +32,7 @@ export class LandingPage {
   }
 
   private listenToScroll(): void {
-    if (prefersReducedMotion()) return; // no movement: logo just stays as it is
+    if (prefersReducedMotion()) return; // no movement: logo and text just stay as they are
 
     let frame = 0; // id of a planned frame update; 0 = nothing planned
 

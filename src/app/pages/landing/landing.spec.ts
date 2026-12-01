@@ -21,11 +21,27 @@ describe('LandingPage', () => {
     return fixture.nativeElement as HTMLElement;
   }
 
-  it('shows the big logo as the page title', async () => {
+  it('uses the three words as the page title (h1)', async () => {
     const el = await render();
-    const logo = el.querySelector('h1 img');
+    const h1 = el.querySelector('h1');
+    expect(h1?.textContent).toContain('Iron.');
+    expect(h1?.textContent).toContain('Sweat.');
+    expect(h1?.textContent).toContain('Discipline.');
+    expect(el.querySelectorAll('h1').length).toBe(1); // only one main title per page
+  });
+
+  it('shows the logo next to the title, not inside it', async () => {
+    const el = await render();
+    const logo = el.querySelector('.hero-logo');
     expect(logo?.getAttribute('src')).toBe('empire-logo.png');
-    expect(logo?.getAttribute('alt')).toBe('Empire Gym');
+    expect(logo?.getAttribute('alt')).toBe('Empire Gym logo');
+    expect(el.querySelector('h1 img')).toBeNull(); // the logo is no longer the h1
+  });
+
+  it('shows "Iron." only once on the page', async () => {
+    const el = await render();
+    const count = (el.textContent?.match(/Iron\./g) ?? []).length;
+    expect(count).toBe(1);
   });
 
   it('shows the main headings', async () => {
@@ -35,18 +51,23 @@ describe('LandingPage', () => {
       .map((h) => h.textContent?.replace(/\s+/g, ' ').trim())
       .join(' | ');
 
-    expect(headings).toContain('Iron.');
-    expect(headings).toContain('Sweat.');
-    expect(headings).toContain('Discipline.');
+    expect(headings).toContain('Less waiting.');
+    expect(headings).toContain('More lifting.');
     expect(headings).toContain('How it works');
     expect(headings).toContain('See how busy Empire is before you leave home');
     expect(headings).toContain('Ready to train?');
   });
 
-  it('shows the label and the sentence under the big words', async () => {
+  it('shows the label and the sentence in the hero', async () => {
     const el = await render();
-    expect(el.querySelector('.statement .label')?.textContent).toContain('Empire Gym · Debar');
-    expect(el.querySelector('.statement-sub')?.textContent).toContain('A real weights gym in Debar.');
+    expect(el.querySelector('.hero .label')?.textContent).toContain('Empire Gym · Debar');
+    expect(el.querySelector('.hero-sub')?.textContent).toContain('A real weights gym in Debar.');
+  });
+
+  it('has hero buttons to /login and /busy', async () => {
+    const el = await render();
+    const links = Array.from(el.querySelectorAll('.hero-actions a')).map((a) => a.getAttribute('href'));
+    expect(links).toEqual(['/login', '/busy']);
   });
 
   it('has buttons that link to /login, /busy and /me', async () => {

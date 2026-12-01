@@ -1,50 +1,68 @@
-<!-- Hero: tall section; the logo stays in place (sticky) and shrinks/fades while you scroll -->
-<section class="hero" aria-label="Welcome">
-  <div class="hero-sticky">
-    <!-- The logo IS the page title, so its alt text is the gym's name -->
-    <h1 class="hero-title">
+<!-- Hero: split layout. Text and buttons on the left, logo on the right (logo on top on phones) -->
+<section class="hero" aria-labelledby="hero-title">
+  <!-- Giant outlined word in the background: decoration only -->
+  <span class="hero-bg-word" aria-hidden="true">Empire</span>
+
+  <div class="hero-inner">
+    <!-- Left side. The scroll effect fades this wrapper a little;
+         the page-load animation is on the children (so they don't fight) -->
+    <div class="hero-copy" [style.opacity]="copyOpacity()">
+      <!-- Written normally; CSS shows it in capitals -->
+      <p class="label load-in" style="--delay: 0ms">Empire Gym · Debar</p>
+
+      <!-- The page's main title: one word per line, appearing one after another -->
+      <h1 id="hero-title" class="hero-title">
+        <span class="line load-in" style="--delay: 150ms">Iron.</span>
+        <span class="line load-in" style="--delay: 300ms">Sweat.</span>
+        <span class="line gold load-in" style="--delay: 450ms">Discipline.</span>
+      </h1>
+
+      <p class="hero-sub load-in" style="--delay: 650ms">
+        A real weights gym in Debar. Check in with your phone and train without the crowd.
+      </p>
+
+      <div class="hero-actions load-in" style="--delay: 800ms">
+        <a class="button" routerLink="/login">Log in</a>
+        <a class="button button-outline" routerLink="/busy">See how busy</a>
+      </div>
+    </div>
+
+    <!-- Right side: logo with a soft gold glow behind it (the glow is CSS, see .hero-art) -->
+    <div class="hero-art load-in" style="--delay: 0ms">
       <img
         class="hero-logo"
         src="empire-logo.png"
-        alt="Empire Gym"
+        alt="Empire Gym logo"
         width="1092"
         height="1092"
         [style.transform]="'scale(' + logoScale() + ')'"
         [style.opacity]="logoOpacity()"
       />
-    </h1>
-
-    <!-- "Scroll down" arrow: decoration only, hidden from screen readers -->
-    <svg
-      class="scroll-hint"
-      [class.hidden]="hasScrolled()"
-      aria-hidden="true"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      stroke-width="2.5"
-      stroke-linecap="round"
-      stroke-linejoin="round"
-    >
-      <path d="M6 9l6 6 6-6" />
-    </svg>
+    </div>
   </div>
+
+  <!-- "Scroll down" arrow: decoration only, hidden from screen readers -->
+  <svg
+    class="scroll-hint"
+    [class.hidden]="hasScrolled()"
+    aria-hidden="true"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2.5"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  >
+    <path d="M6 9l6 6 6-6" />
+  </svg>
 </section>
 
-<!-- Statement: label, three big words one after another, then a short sentence -->
+<!-- Statement: a short line next to the weight plate -->
 <section class="section statement" aria-labelledby="statement-title">
-  <div>
-    <!-- Written normally; CSS shows it in capitals -->
-    <p class="label" appReveal>Empire Gym · Debar</p>
-    <h2 id="statement-title" class="statement-text">
-      <span class="line" appReveal [appRevealDelay]="150">Iron.</span>
-      <span class="line" appReveal [appRevealDelay]="300">Sweat.</span>
-      <span class="line gold" appReveal [appRevealDelay]="450">Discipline.</span>
-    </h2>
-    <p class="statement-sub" appReveal [appRevealDelay]="600">
-      A real weights gym in Debar. Check in with your phone and train without the crowd.
-    </p>
-  </div>
+  <h2 id="statement-title" class="statement-text">
+    <span class="line" appReveal>Less waiting.</span>
+    <span class="line gold" appReveal [appRevealDelay]="200">More lifting.</span>
+  </h2>
 
   <!-- Weight plate: decoration that turns while you scroll -->
   <svg

@@ -4,44 +4,113 @@
   display: block;
 }
 
-// Twice the screen height: the extra height is the "scroll room"
-// during which the logo shrinks and fades
+// Hero fills the first screen (minus the header, about 4.5rem)
 .hero {
-  height: 200svh; // svh = small viewport height (correct on phones with toolbars)
-  background: $color-bg;
-}
-
-// Stays stuck to the top of the screen while the hero scrolls by
-.hero-sticky {
-  position: sticky;
-  top: 0;
-  // Screen height minus the header (about 4.5rem), so the arrow at the
-  // bottom is visible when the page opens
-  height: calc(100svh - 4.5rem);
+  position: relative; // the background word and the arrow are placed inside it
+  overflow: hidden; // the giant word must never make the page scroll sideways
+  min-height: calc(100svh - 4.5rem); // svh = correct height on phones with toolbars
   display: flex;
   align-items: center;
-  justify-content: center;
-  overflow: hidden;
 }
 
+// Giant outlined "EMPIRE" behind everything: very faint, only a thin outline
+.hero-bg-word {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%; // center it exactly
+  font-family: $font-serif;
+  font-size: 30vw; // as wide as the screen
+  line-height: 1;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: transparent; // no fill...
+  -webkit-text-stroke: 1px rgba($color-gold, 0.12); // ...only a faint gold outline
+  user-select: none; // can't be selected by accident
+  pointer-events: none; // clicks go through it
+}
+
+// Two columns on desktop, one on phones (logo on top)
+.hero-inner {
+  position: relative; // sits above the background word
+  display: grid;
+  align-items: center;
+  gap: $space-6;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: $space-8 $space-4 $space-8 * 2;
+}
+
+// Huge serif words: between 56px (phone) and 120px (desktop)
 .hero-title {
-  margin: 0;
+  margin: 0 0 $space-6;
+  font-size: clamp(3.5rem, 11vw, 7.5rem);
+  line-height: 0.95;
 }
 
-// Big logo: never wider than the screen or taller than most of it
+// One sentence under the words: calm, light grey
+.hero-sub {
+  max-width: 30rem;
+  margin: 0 0 $space-8;
+  color: $color-text-muted;
+  font-size: 1.125rem;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-4;
+}
+
+// Logo side. On phones it comes first (on top), but in the HTML it's after
+// the text, so screen readers hear the title first.
+.hero-art {
+  position: relative;
+  order: -1;
+  justify-self: center;
+
+  // Soft gold glow behind the logo: a radial gradient, no image
+  &::before {
+    content: '';
+    position: absolute;
+    inset: -15%;
+    background: radial-gradient(circle, rgba($color-gold, 0.18) 0%, transparent 65%);
+  }
+}
+
+// The logo has a transparent background, so the glow shows through (no square)
 .hero-logo {
+  position: relative; // above the glow
   display: block;
-  width: min(85vw, 70svh, 560px);
+  width: min(60vw, 260px); // smaller on phones
   height: auto;
   will-change: transform, opacity; // hint to the browser: animate this smoothly
 }
 
-// Small bouncing arrow near the bottom
+// Page-load animation: fade in and slide up. Each element sets its own
+// --delay in the HTML, so they appear one after another.
+.load-in {
+  animation: load-in 0.8s ease both;
+  animation-delay: var(--delay, 0ms);
+}
+
+@keyframes load-in {
+  from {
+    opacity: 0;
+    translate: 0 1.5rem;
+  }
+}
+
+// Small bouncing arrow at the bottom center of the hero
 .scroll-hint {
   position: absolute;
-  bottom: $space-6;
+  bottom: $space-4;
+  left: 50%;
   width: 32px;
   height: 32px;
+  margin-left: -16px; // half its width, to center it
   color: $color-gold;
   transition: opacity 0.3s;
   animation: bounce 1.6s ease-in-out infinite;
@@ -83,19 +152,11 @@
   align-items: center;
 }
 
-// Very large serif words: between 56px (phone) and 128px (desktop)
+// Big serif line next to the plate
 .statement-text {
-  margin: 0 0 $space-6;
-  font-size: clamp(3.5rem, 14vw, 8rem);
-  line-height: 0.95;
-}
-
-// Short sentence under the big words: calm, light grey
-.statement-sub {
-  max-width: 32rem;
   margin: 0;
-  color: $color-text-muted;
-  font-size: 1.125rem;
+  font-size: clamp(2.5rem, 8vw, 5rem);
+  line-height: 1.05;
 }
 
 .line {
@@ -209,22 +270,25 @@
 }
 
 @media (min-width: $breakpoint-tablet) {
+  // Hero: text left (wider), logo right
+  .hero-inner {
+    grid-template-columns: 1.2fr 1fr;
+    gap: $space-8;
+  }
+
+  .hero-art {
+    order: 0; // back to its place in the HTML: right side
+  }
+
+  .hero-logo {
+    width: min(38vw, 480px);
+  }
+
   .statement {
     grid-template-columns: 2fr 1fr; // text wider than the plate
   }
 
   .steps {
     grid-template-columns: repeat(3, 1fr);
-  }
-}
-
-// Reduced motion: no scroll room, no sticky; the logo just sits there
-@media (prefers-reduced-motion: reduce) {
-  .hero {
-    height: auto;
-  }
-
-  .hero-sticky {
-    position: static;
   }
 }
