@@ -1,11 +1,97 @@
-import { Component } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
+import {
+  BusyAnswer,
+  busyLevel,
+  gymClock,
+  heatStep,
+  hourText,
+  nextOpening,
+  openHours,
+  peopleKey,
+  quietestHour,
+  WEEKDAYS,
+} from '../../logic/busy';
+import { timeInGym } from '../../logic/checkin';
+import { BusyFeed } from '../../shared/busy-feed';
 
-// Placeholder page: How busy is the gym (real content comes in a later step)
+// One cell of the forecast table: the rounded number and its color step (null = closed)
+interface Cell {
+  people: number;
+  step: number;
+}
+
+// "How busy is the gym" (public): right now, and the usual week as a table.
+// The data comes from BusyFeed, which refreshes it every minute while the page is visible.
 @Component({
   selector: 'app-busy-page',
-  imports: [TranslatePipe], // the translate pipe in the template
+  imports: [TranslatePipe], // translate in the template
+  providers: [BusyFeed], // this page's own feed: it stops when the page is left
+  templateUrl: './busy.html',
+  styleUrl: './busy.scss',
   host: { class: 'page' }, // normal page width (see styles.scss)
-  template: `<h1>{{ 'pages.busy' | translate }}</h1>`,
 })
-export class BusyPage {}
+export class BusyPage {
+  protected readonly feed = inject(BusyFeed);
+
+  protected readonly weekdays = WEEKDAYS;
+  protected readonly peopleKey = peopleKey;
+  protected readonly hourText = hourText;
+
+  // The data, or null while loading / after an error
+  private readonly data = computed<BusyAnswer | null>(() => {
+    const state = this.feed.state();
+    return state.status === 'ready' ? state.data : null;
+  });
+
+  // Everything below uses the SERVER's time (updatedAt), not the phone's clock
+  private readonly moment = computed(() => {
+    const data = this.data();
+    return data ? Date.parse(data.now.updatedAt) : Date.now();
+  });
+
+  // Today and the current hour at the gym (Skopje)
+  protected readonly clock = computed(() => gymClock(this.moment()));
+
+  // Quiet / Normal / Busy / Very busy
+  protected readonly level = computed(() => {
+    const data = this.data();
+    return data ? busyLevel(data.now.inside, data.now.capacity) : 'QUIET';
+  });
+
+  // When closed: when it opens next (with the opening hours the backend sent).
+  // No hours in the answer (an older backend) → no "Opens …" line, the rest still works.
+  protected readonly next = computed(() => {
+    const data = this.data();
+    return data?.hours ? nextOpening(this.moment(), data.hours) : null;
+  });
+
+  // "Updated at 18:05"
+  protected readonly updatedAt = computed(() => {
+    const data = this.data();
+    return data ? timeInGym(data.now.updatedAt) : '';
+  });
+
+  // The table rows: one per opening hour, one cell per weekday
+  protected readonly rows = computed(() => {
+    const data = this.data();
+    if (!data) return [];
+    return openHours(data.forecast).map((hour) => ({
+      hour,
+      cells: WEEKDAYS.map((day): Cell | null => {
+        const people = data.forecast[day]?.[hour];
+        if (people == null) return null; // closed that hour
+        return { people: Math.round(people), step: heatStep(people, data.now.capacity) };
+      }),
+    }));
+  });
+
+  // "Quietest time today: 14:00" (null when the gym doesn't open again today)
+  protected readonly quietest = computed(() => {
+    const data = this.data();
+    if (!data) return null;
+    const { weekday, minutes } = this.clock();
+    const hour = quietestHour(data.forecast[weekday] ?? [], Math.floor(minutes / 60));
+    return hour === null ? null : hourText(hour);
+  });
+}

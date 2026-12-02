@@ -1,3 +1,5 @@
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { provideTestTranslations } from '../../../testing/translations';
@@ -7,7 +9,13 @@ describe('LandingPage', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [LandingPage],
-      providers: [provideRouter([]), provideTestTranslations()], // router + real texts
+      // router + real texts + a fake server (the "Right now" card asks for /api/busy)
+      providers: [
+        provideRouter([]),
+        provideTestTranslations(),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+      ],
     }).compileComponents();
   });
 
@@ -67,7 +75,9 @@ describe('LandingPage', () => {
 
   it('has hero buttons to /login and /busy', async () => {
     const el = await render();
-    const links = Array.from(el.querySelectorAll('.hero-actions a')).map((a) => a.getAttribute('href'));
+    const links = Array.from(el.querySelectorAll('.hero-actions a')).map((a) =>
+      a.getAttribute('href'),
+    );
     expect(links).toEqual(['/login', '/busy']);
   });
 

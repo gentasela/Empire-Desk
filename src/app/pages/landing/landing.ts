@@ -4,11 +4,12 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { scrollProgress } from '../../logic/scroll-progress';
 import { prefersReducedMotion } from '../../shared/reduced-motion';
 import { Reveal } from '../../shared/reveal.directive';
+import { BusyCard } from './busy-card/busy-card';
 
 // Public start page for Empire gym, with scroll effects
 @Component({
   selector: 'app-landing-page',
-  imports: [RouterLink, Reveal, TranslatePipe], // routerLink, appReveal and translate in the template
+  imports: [RouterLink, Reveal, TranslatePipe, BusyCard], // used in the template
   templateUrl: './landing.html',
   styleUrl: './landing.scss',
 })

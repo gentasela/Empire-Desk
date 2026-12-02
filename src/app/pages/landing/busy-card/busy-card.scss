@@ -1,0 +1,66 @@
+@use 'variables' as *;
+
+:host {
+  display: flex;
+  justify-content: center;
+}
+
+// A card-shaped link: label on top, the live text, and an arrow
+.busy-card {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: $space-1 $space-6;
+  min-width: min(100%, 22rem);
+  padding: $space-4 $space-6;
+  border: 1px solid $color-gold;
+  border-radius: $radius-lg;
+  background: $color-surface;
+  color: $color-text;
+  text-align: left;
+  text-decoration: none;
+
+  &:hover {
+    color: $color-text;
+    border-color: $color-gold-hover;
+  }
+
+  .label {
+    grid-column: 1;
+    margin: 0;
+  }
+}
+
+.text {
+  grid-column: 1;
+  font-size: 1.25rem;
+}
+
+.muted {
+  color: $color-text-muted;
+}
+
+// The arrow sits on the right, next to both lines
+.arrow {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  color: $color-gold;
+  font-size: $font-size-lg;
+}
+
+// The level word in its color (the word itself says it, the color only repeats it)
+.level-QUIET {
+  color: $color-success;
+}
+
+.level-NORMAL {
+  color: $color-gold;
+}
+
+.level-BUSY {
+  color: $color-warning;
+}
+
+.level-VERY_BUSY {
+  color: $color-danger;
+}

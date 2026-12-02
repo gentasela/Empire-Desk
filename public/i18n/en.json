@@ -337,5 +337,60 @@
       "checkedIn": "Checked in",
       "noName": "Unknown code"
     }
+  },
+  "busy": {
+    "loading": "Loading…",
+    "error": "Couldn't load how busy the gym is.",
+    "now": {
+      "title": "Right now"
+    },
+    "people": {
+      "one": "person inside",
+      "many": "people inside"
+    },
+    "level": {
+      "QUIET": "Quiet",
+      "NORMAL": "Normal",
+      "BUSY": "Busy",
+      "VERY_BUSY": "Very busy"
+    },
+    "closed": "Closed now",
+    "opens": {
+      "today": "Opens today at {{time}}",
+      "tomorrow": "Opens tomorrow at {{time}}",
+      "day": "Opens on {{day}} at {{time}}"
+    },
+    "updated": "Updated at {{time}}",
+    "refreshError": "Couldn't update. Trying again in a minute.",
+    "forecast": {
+      "title": "A usual week",
+      "caption": "Average number of people inside, by day and hour.",
+      "hour": "Hour",
+      "closed": "Closed",
+      "legend": "What the colors mean",
+      "quietest": "Quietest time today: {{time}}",
+      "notEnough": "Not enough data yet, the forecast appears after the first week."
+    },
+    "card": {
+      "loading": "Checking…"
+    },
+    "days": {
+      "MONDAY": "Monday",
+      "TUESDAY": "Tuesday",
+      "WEDNESDAY": "Wednesday",
+      "THURSDAY": "Thursday",
+      "FRIDAY": "Friday",
+      "SATURDAY": "Saturday",
+      "SUNDAY": "Sunday"
+    },
+    "daysShort": {
+      "MONDAY": "Mon",
+      "TUESDAY": "Tue",
+      "WEDNESDAY": "Wed",
+      "THURSDAY": "Thu",
+      "FRIDAY": "Fri",
+      "SATURDAY": "Sat",
+      "SUNDAY": "Sun"
+    }
   }
 }

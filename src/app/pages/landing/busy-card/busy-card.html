@@ -1,0 +1,29 @@
+<!-- The whole card is one link, so it's one stop for the keyboard -->
+<a class="busy-card" routerLink="/busy">
+  <span class="label">{{ 'busy.now.title' | translate }}</span>
+
+  @let state = feed.state();
+  @switch (state.status) {
+    @case ('loading') {
+      <span class="text muted">{{ 'busy.card.loading' | translate }}</span>
+    }
+    @case ('error') {
+      <!-- No live number, but the link still works -->
+      <span class="text">{{ 'landing.busy.button' | translate }}</span>
+    }
+    @case ('ready') {
+      @if (state.data.now.open) {
+        <span class="text">
+          {{ state.data.now.inside }} {{ peopleKey(state.data.now.inside) | translate }}
+          <!-- The spaces are inside the span: Angular removes spaces that are only between tags -->
+          <span aria-hidden="true">&nbsp;·&nbsp;</span>
+          <span [class]="'level-' + level()">{{ 'busy.level.' + level() | translate }}</span>
+        </span>
+      } @else {
+        <span class="text">{{ 'busy.closed' | translate }}</span>
+      }
+    }
+  }
+
+  <span class="arrow" aria-hidden="true">→</span>
+</a>

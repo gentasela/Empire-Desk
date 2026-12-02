@@ -337,5 +337,60 @@
       "checkedIn": "Hyri",
       "noName": "Kod i panjohur"
     }
+  },
+  "busy": {
+    "loading": "Duke u ngarkuar…",
+    "error": "Nuk u ngarkua sa e ngarkuar është palestra.",
+    "now": {
+      "title": "Tani"
+    },
+    "people": {
+      "one": "person brenda",
+      "many": "persona brenda"
+    },
+    "level": {
+      "QUIET": "E qetë",
+      "NORMAL": "Normale",
+      "BUSY": "E ngarkuar",
+      "VERY_BUSY": "Shumë e ngarkuar"
+    },
+    "closed": "Mbyllur tani",
+    "opens": {
+      "today": "Hapet sot në {{time}}",
+      "tomorrow": "Hapet nesër në {{time}}",
+      "day": "Hapet përsëri: {{day}}, në {{time}}"
+    },
+    "updated": "Përditësuar në {{time}}",
+    "refreshError": "Nuk u përditësua. Provojmë përsëri pas një minute.",
+    "forecast": {
+      "title": "Një javë e zakonshme",
+      "caption": "Numri mesatar i personave brenda, sipas ditës dhe orës.",
+      "hour": "Ora",
+      "closed": "Mbyllur",
+      "legend": "Çfarë tregojnë ngjyrat",
+      "quietest": "Koha më e qetë sot: {{time}}",
+      "notEnough": "Ende nuk ka të dhëna të mjaftueshme, parashikimi shfaqet pas javës së parë."
+    },
+    "card": {
+      "loading": "Duke kontrolluar…"
+    },
+    "days": {
+      "MONDAY": "e hënë",
+      "TUESDAY": "e martë",
+      "WEDNESDAY": "e mërkurë",
+      "THURSDAY": "e enjte",
+      "FRIDAY": "e premte",
+      "SATURDAY": "e shtunë",
+      "SUNDAY": "e diel"
+    },
+    "daysShort": {
+      "MONDAY": "Hën",
+      "TUESDAY": "Mar",
+      "WEDNESDAY": "Mër",
+      "THURSDAY": "Enj",
+      "FRIDAY": "Pre",
+      "SATURDAY": "Sht",
+      "SUNDAY": "Die"
+    }
   }
 }

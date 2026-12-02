@@ -1,0 +1,148 @@
+<h1>{{ 'pages.busy' | translate }}</h1>
+
+@let state = feed.state();
+@switch (state.status) {
+  @case ('loading') {
+    <p class="muted" role="status">{{ 'busy.loading' | translate }}</p>
+  }
+
+  @case ('error') {
+    <div class="state-box" role="alert">
+      <p>{{ 'busy.error' | translate }}</p>
+      <button type="button" class="button-outline" (click)="feed.retry()">
+        {{ 'members.retry' | translate }}
+      </button>
+    </div>
+  }
+
+  @case ('ready') {
+    @let now = state.data.now;
+
+    <!-- ---- Right now ---- -->
+    <section class="now" aria-labelledby="now-title">
+      <h2 id="now-title" class="label">{{ 'busy.now.title' | translate }}</h2>
+
+      @if (now.open) {
+        <p class="inside">
+          <span class="count">{{ now.inside }}</span>
+          {{ peopleKey(now.inside) | translate }}
+        </p>
+        <!-- The level as a word AND a color (never color alone) -->
+        <p [class]="'level level-' + level()">{{ 'busy.level.' + level() | translate }}</p>
+      } @else {
+        <p class="inside">{{ 'busy.closed' | translate }}</p>
+        @if (next(); as next) {
+          <p class="opens">
+            @switch (next.daysAhead) {
+              @case (0) {
+                {{ 'busy.opens.today' | translate: { time: next.time } }}
+              }
+              @case (1) {
+                {{ 'busy.opens.tomorrow' | translate: { time: next.time } }}
+              }
+              @default {
+                {{
+                  'busy.opens.day'
+                    | translate: { day: ('busy.days.' + next.weekday | translate), time: next.time }
+                }}
+              }
+            }
+          </p>
+        }
+      }
+
+      <p class="muted">{{ 'busy.updated' | translate: { time: updatedAt() } }}</p>
+      @if (feed.refreshFailed()) {
+        <p class="muted" role="status">{{ 'busy.refreshError' | translate }}</p>
+      }
+    </section>
+
+    <!-- ---- The usual week ---- -->
+    <section class="forecast" aria-labelledby="forecast-title">
+      <h2 id="forecast-title">{{ 'busy.forecast.title' | translate }}</h2>
+
+      @if (state.data.weeksUsed === 0) {
+        <!-- EMPTY: no full week of check-ins yet -->
+        <p class="state-box">{{ 'busy.forecast.notEnough' | translate }}</p>
+      } @else {
+        @if (quietest(); as time) {
+          <p class="quietest">{{ 'busy.forecast.quietest' | translate: { time } }}</p>
+        }
+
+        <!-- A real table: screen readers read the day, the hour and the number of each cell.
+             The color only repeats what the number says. -->
+        <div class="table-scroll">
+          <table class="heatmap">
+            <caption>
+              {{
+                'busy.forecast.caption' | translate
+              }}
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">
+                  <span class="visually-hidden">{{ 'busy.forecast.hour' | translate }}</span>
+                </th>
+                @for (day of weekdays; track day) {
+                  <!-- Short name on screen, full name for screen readers; today is marked -->
+                  <th
+                    scope="col"
+                    [class.today]="day === clock().weekday"
+                    [attr.aria-current]="day === clock().weekday ? 'date' : null"
+                  >
+                    <span aria-hidden="true">{{ 'busy.daysShort.' + day | translate }}</span>
+                    <span class="visually-hidden">{{ 'busy.days.' + day | translate }}</span>
+                  </th>
+                }
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of rows(); track row.hour) {
+                <tr>
+                  <th scope="row">{{ hourText(row.hour) }}</th>
+                  @for (cell of row.cells; track $index) {
+                    @if (cell) {
+                      <td
+                        [class]="'heat-' + cell.step"
+                        [class.today]="weekdays[$index] === clock().weekday"
+                      >
+                        {{ cell.people }}
+                      </td>
+                    } @else {
+                      <td class="closed" [class.today]="weekdays[$index] === clock().weekday">
+                        <span aria-hidden="true">–</span>
+                        <span class="visually-hidden">{{
+                          'busy.forecast.closed' | translate
+                        }}</span>
+                      </td>
+                    }
+                  }
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <!-- What the colors mean (the same words as "right now") -->
+        <ul class="legend" [attr.aria-label]="'busy.forecast.legend' | translate">
+          <li>
+            <span class="swatch heat-1" aria-hidden="true"></span
+            >{{ 'busy.level.QUIET' | translate }}
+          </li>
+          <li>
+            <span class="swatch heat-2" aria-hidden="true"></span
+            >{{ 'busy.level.NORMAL' | translate }}
+          </li>
+          <li>
+            <span class="swatch heat-3" aria-hidden="true"></span
+            >{{ 'busy.level.BUSY' | translate }}
+          </li>
+          <li>
+            <span class="swatch heat-4" aria-hidden="true"></span
+            >{{ 'busy.level.VERY_BUSY' | translate }}
+          </li>
+        </ul>
+      }
+    </section>
+  }
+}
