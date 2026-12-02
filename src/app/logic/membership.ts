@@ -133,6 +133,12 @@ export function formatDate(isoDate: string, language: Language): string {
   return `${day} ${MONTHS[language][month - 1]} ${year}`; // the list starts at 0 (January)
 }
 
+// A short month name for chart labels: the first 3 letters of our own list,
+// 12 → "Dec" / "dhj" / "дек" (unique in all three languages)
+export function shortMonthName(month: number, language: Language): string {
+  return MONTHS[language][month - 1].slice(0, 3);
+}
+
 // "2026-12-01" → "December 2026" / "dhjetor 2026" / "декември 2026" (for "Member since")
 export function formatMonthYear(isoDate: string, language: Language): string {
   const [year, month] = isoDate.split('-').map(Number);
@@ -143,8 +149,8 @@ export function formatMonthYear(isoDate: string, language: Language): string {
 // (\u00a0 is a space that never breaks the number onto two lines)
 const THOUSANDS: Record<Language, string> = { en: ',', sq: '\u00a0', mk: '.' };
 
-// 15000 → "15,000 MKD" / "15 000 MKD" / "15.000 MKD"
-export function formatMkd(amount: number, language: Language): string {
+// 15000 → "15,000" / "15 000" / "15.000" (a whole number, written the way each language writes it)
+export function groupThousands(amount: number, language: Language): string {
   const digits = String(amount); // "15000"
   let grouped = '';
   for (let i = 0; i < digits.length; i++) {
@@ -152,7 +158,12 @@ export function formatMkd(amount: number, language: Language): string {
     if (i > 0 && digitsLeft % 3 === 0) grouped += THOUSANDS[language]; // a separator before every 3 digits from the end
     grouped += digits[i];
   }
-  return `${grouped} MKD`;
+  return grouped;
+}
+
+// 15000 → "15,000 MKD" / "15 000 MKD" / "15.000 MKD"
+export function formatMkd(amount: number, language: Language): string {
+  return `${groupThousands(amount, language)} MKD`;
 }
 
 // ---- Adding a membership ----

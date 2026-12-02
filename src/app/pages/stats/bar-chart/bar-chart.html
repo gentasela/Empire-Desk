@@ -1,0 +1,135 @@
+<figure class="chart">
+  <figcaption class="chart-title">{{ chartTitle() }}</figcaption>
+
+  @if (empty()) {
+    <p class="muted">{{ 'stats.chart.noData' | translate }}</p>
+  } @else {
+    <!-- The exact value of the bar under the mouse / chosen with the arrow keys.
+         aria-live: screen readers also hear it when the arrow keys move. -->
+    <p class="readout" aria-live="polite">{{ readout() || ' ' }}</p>
+
+    <!-- One keyboard stop for the whole chart; the arrow keys go from bar to bar -->
+    <div
+      class="plot"
+      role="group"
+      tabindex="0"
+      [attr.aria-label]="chartTitle() + '. ' + ('stats.chart.hint' | translate)"
+      (keydown)="onKey($event)"
+      (focus)="onFocus()"
+      (blur)="active.set(null)"
+      (mouseleave)="active.set(null)"
+    >
+      <!-- The drawing itself is for the eyes only: the table below has the same numbers -->
+      <svg
+        [attr.viewBox]="'0 0 ' + width + ' ' + height()"
+        aria-hidden="true"
+        [class.horizontal]="horizontal()"
+      >
+        @if (!horizontal()) {
+          <!-- Grid lines with their numbers on the left -->
+          @for (tick of ticks(); track $index) {
+            <line
+              class="grid"
+              [attr.x1]="pad.left"
+              [attr.x2]="width - pad.right"
+              [attr.y1]="tick.y"
+              [attr.y2]="tick.y"
+            />
+            <text
+              class="axis"
+              [attr.x]="pad.left - 8"
+              [attr.y]="tick.y"
+              text-anchor="end"
+              dominant-baseline="middle"
+            >
+              {{ tick.text }}
+            </text>
+          }
+
+          @for (column of columns(); track $index) {
+            <!-- A see-through rectangle over the whole slot: easier to hover than a thin bar -->
+            <rect
+              class="hover-area"
+              [attr.x]="column.x - column.width * 0.2"
+              [attr.y]="pad.top"
+              [attr.width]="column.width * 1.4"
+              [attr.height]="height() - pad.top - pad.bottom"
+              (mouseenter)="active.set($index)"
+            />
+            <rect
+              class="bar"
+              [class.active]="active() === $index"
+              [attr.x]="column.x"
+              [attr.y]="column.y"
+              [attr.width]="column.width"
+              [attr.height]="column.height"
+            />
+            @if (column.showLabel) {
+              <text
+                class="axis"
+                [attr.x]="column.labelX"
+                [attr.y]="height() - 8"
+                text-anchor="middle"
+              >
+                {{ bars()[$index].short }}
+              </text>
+            }
+          }
+        } @else {
+          @for (row of rows(); track $index) {
+            <rect
+              class="hover-area"
+              x="0"
+              [attr.y]="row.y - 6"
+              [attr.width]="width"
+              [attr.height]="row.height + 12"
+              (mouseenter)="active.set($index)"
+            />
+            <text class="label" x="0" [attr.y]="row.textY" dominant-baseline="middle">
+              {{ bars()[$index].short }}
+            </text>
+            <rect
+              class="bar"
+              [class.active]="active() === $index"
+              [attr.x]="hLabel"
+              [attr.y]="row.y"
+              [attr.width]="row.length"
+              [attr.height]="row.height"
+            />
+            <text
+              class="value"
+              [attr.x]="row.valueX"
+              [attr.y]="row.textY"
+              dominant-baseline="middle"
+            >
+              {{ bars()[$index].valueText }}
+            </text>
+          }
+        }
+      </svg>
+    </div>
+
+    <!-- The same numbers as a table, for screen readers (not color or shape only) -->
+    <table class="visually-hidden">
+      <caption>
+        {{
+          chartTitle()
+        }}
+      </caption>
+      <thead>
+        <tr>
+          <th scope="col">{{ labelHeader() }}</th>
+          <th scope="col">{{ valueHeader() }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (bar of bars(); track $index) {
+          <tr>
+            <th scope="row">{{ bar.full }}</th>
+            <td>{{ bar.valueText }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+</figure>

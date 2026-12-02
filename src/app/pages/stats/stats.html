@@ -1,0 +1,91 @@
+<h1>{{ 'pages.stats' | translate }}</h1>
+
+@let current = state();
+@switch (current.status) {
+  @case ('loading') {
+    <p class="muted" role="status">{{ 'stats.loading' | translate }}</p>
+  }
+
+  @case ('error') {
+    <div class="state-box" role="alert">
+      <p>{{ 'stats.error' | translate }}</p>
+      <button type="button" class="button-outline" (click)="load()">
+        {{ 'members.retry' | translate }}
+      </button>
+    </div>
+  }
+
+  @case ('ready') {
+    @if (empty()) {
+      <!-- EMPTY: a new gym without any data yet -->
+      <p class="state-box">{{ 'stats.empty' | translate }}</p>
+    } @else {
+      @let members = current.data.members;
+
+      <!-- ---- Number cards ---- -->
+      <ul class="cards">
+        <li class="card card-wide">
+          <span class="label">{{ 'stats.cards.revenue' | translate }}</span>
+          <span class="number">{{ revenueText() }}</span>
+          <span [class]="'change change-' + change().tone">
+            {{ change().key | translate: { percent: change().percent } }}
+          </span>
+        </li>
+        <li class="card">
+          <span class="label">{{ 'stats.cards.active' | translate }}</span>
+          <span class="number">{{ members.active }}</span>
+        </li>
+        <li class="card">
+          <span class="label">{{ 'stats.cards.frozen' | translate }}</span>
+          <span class="number">{{ members.frozen }}</span>
+        </li>
+        <li class="card">
+          <span class="label">{{ 'stats.cards.expiring' | translate }}</span>
+          <span class="number">{{ members.expiringSoon }}</span>
+        </li>
+        <li class="card">
+          <span class="label">{{ 'stats.cards.new' | translate }}</span>
+          <span class="number">{{ members.newThisMonth }}</span>
+        </li>
+      </ul>
+
+      <!-- ---- Charts ---- -->
+      <div class="charts">
+        <app-bar-chart
+          class="chart-wide"
+          [chartTitle]="'stats.charts.revenue' | translate"
+          [bars]="revenueBars()"
+          [labelHeader]="'stats.columns.month' | translate"
+          [valueHeader]="'stats.columns.revenue' | translate"
+          [tickFormat]="moneyTicks()"
+        />
+        <app-bar-chart
+          class="chart-wide"
+          [chartTitle]="'stats.charts.checkIns' | translate"
+          [bars]="dayBars()"
+          [labelHeader]="'stats.columns.day' | translate"
+          [valueHeader]="'stats.columns.checkIns' | translate"
+          [labelEvery]="5"
+          [tickFormat]="numberTicks()"
+        />
+        <app-bar-chart
+          [chartTitle]="'stats.charts.weekdays' | translate"
+          [bars]="weekdayBars()"
+          [labelHeader]="'stats.columns.weekday' | translate"
+          [valueHeader]="'stats.columns.average' | translate"
+          [tickFormat]="numberTicks()"
+        />
+        <app-bar-chart
+          [chartTitle]="'stats.charts.plans' | translate"
+          [bars]="planBars()"
+          [labelHeader]="'stats.columns.plan' | translate"
+          [valueHeader]="'stats.columns.share' | translate"
+          [horizontal]="true"
+          [scaleTop]="100"
+        />
+      </div>
+    }
+
+    <p class="muted updated">{{ 'stats.updated' | translate: { time: updatedAt() } }}</p>
+  }
+}

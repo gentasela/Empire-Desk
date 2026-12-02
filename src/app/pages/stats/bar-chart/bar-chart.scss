@@ -1,0 +1,98 @@
+@use 'variables' as *;
+
+:host {
+  display: block;
+}
+
+.chart {
+  margin: 0;
+  padding: $space-6;
+  border: 1px solid $color-border;
+  border-radius: $radius-lg;
+  background: $color-surface;
+}
+
+.chart-title {
+  margin-bottom: $space-2;
+  font-family: $font-serif;
+  font-size: $font-size-lg;
+  line-height: 1.2;
+}
+
+.muted {
+  margin: 0;
+  color: $color-text-muted;
+}
+
+// The exact value of the chosen bar; always one line high, so nothing jumps
+.readout {
+  min-height: 1.7em;
+  margin: 0 0 $space-2;
+  color: $color-gold;
+  font-variant-numeric: tabular-nums;
+  white-space: pre; // keeps the single space when nothing is chosen
+}
+
+// On a narrow phone the chart keeps a readable size and scrolls sideways
+// (an SVG that shrinks to 300 px would make its text tiny)
+.plot {
+  overflow-x: auto;
+  border-radius: $radius-sm;
+
+  svg {
+    display: block;
+    width: 100%;
+    min-width: 30rem;
+    height: auto;
+  }
+}
+
+// ---- Inside the SVG (SVG uses fill and stroke instead of color and border) ----
+
+.grid {
+  stroke: $color-border;
+  stroke-width: 1;
+}
+
+.axis,
+.label,
+.value {
+  fill: $color-text-muted;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.label {
+  fill: $color-text;
+  font-size: 15px;
+}
+
+.value {
+  fill: $color-gold;
+  font-size: 15px;
+  font-weight: $weight-semibold;
+}
+
+// Bars and texts let the mouse through to the wider hover area behind them
+.bar,
+.axis,
+.label,
+.value {
+  pointer-events: none;
+}
+
+.bar {
+  fill: $color-gold;
+  opacity: 0.75;
+  transition: opacity 0.15s ease;
+
+  // The chosen bar: full gold
+  &.active {
+    opacity: 1;
+    fill: $color-gold-hover;
+  }
+}
+
+.hover-area {
+  fill: transparent; // invisible, but it still catches the mouse
+}

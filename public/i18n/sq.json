@@ -392,5 +392,44 @@
       "SATURDAY": "Sht",
       "SUNDAY": "Die"
     }
+  },
+  "stats": {
+    "loading": "Duke ngarkuar statistikat…",
+    "error": "Statistikat nuk u ngarkuan.",
+    "empty": "Ende nuk ka të dhëna. Statistikat shfaqen pas anëtarësimeve dhe hyrjeve të para.",
+    "updated": "Llogaritur në {{time}}",
+    "cards": {
+      "revenue": "Të ardhurat këtë muaj",
+      "active": "Anëtarë aktivë",
+      "frozen": "Të ngrirë",
+      "expiring": "Skadojnë brenda 7 ditëve",
+      "new": "Të rinj këtë muaj"
+    },
+    "change": {
+      "up": "+{{percent}}% krahasuar me të njëjtën kohë muajin e kaluar",
+      "down": "−{{percent}}% krahasuar me të njëjtën kohë muajin e kaluar",
+      "same": "Njësoj si në të njëjtën kohë muajin e kaluar",
+      "none": "Asnjë pagesë në të njëjtën kohë muajin e kaluar"
+    },
+    "charts": {
+      "revenue": "Të ardhurat sipas muajve (MKD)",
+      "checkIns": "Hyrjet në ditë, 30 ditët e fundit",
+      "weekdays": "Mesatarja e hyrjeve sipas ditës së javës",
+      "plans": "Planet e shitura, 12 muajt e fundit"
+    },
+    "columns": {
+      "month": "Muaji",
+      "revenue": "Të ardhurat",
+      "day": "Dita",
+      "checkIns": "Hyrjet",
+      "weekday": "Dita e javës",
+      "average": "Mesatarja e hyrjeve",
+      "plan": "Plani",
+      "share": "Pjesa (numri)"
+    },
+    "chart": {
+      "noData": "Ende nuk ka të dhëna.",
+      "hint": "Përdorni shigjetat për të lexuar çdo shtyllë."
+    }
   }
 }

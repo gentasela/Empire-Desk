@@ -1,0 +1,91 @@
+@use 'variables' as *;
+
+.muted {
+  color: $color-text-muted;
+}
+
+// ---- Number cards: 1 column on phones, 2 on tablets, 5 in a row on desktops ----
+
+.cards {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: $space-4;
+  margin: 0 0 $space-8;
+  padding: 0;
+  list-style: none;
+
+  @media (min-width: $breakpoint-tablet) {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  @media (min-width: $breakpoint-desktop) {
+    grid-template-columns: 2fr repeat(4, 1fr); // revenue a bit wider
+  }
+}
+
+.card {
+  display: grid;
+  align-content: start;
+  gap: $space-1;
+  padding: $space-4 $space-6;
+  border: 1px solid $color-border;
+  border-radius: $radius-lg;
+  background: $color-surface;
+
+  .label {
+    margin: 0;
+  }
+}
+
+// On tablets the revenue card takes the whole first row
+.card-wide {
+  @media (min-width: $breakpoint-tablet) and (max-width: $breakpoint-desktop - 1px) {
+    grid-column: 1 / -1;
+  }
+}
+
+.number {
+  font-family: $font-serif;
+  font-size: $font-size-xl;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+// The change vs last month: the word says up or down, the color only repeats it
+.change {
+  font-size: $font-size-sm;
+}
+
+.change-up {
+  color: $color-success;
+}
+
+.change-down {
+  color: $color-danger;
+}
+
+.change-same,
+.change-none {
+  color: $color-text-muted;
+}
+
+// ---- Charts: 1 column on phones and tablets, 2 on desktops (revenue and days full width) ----
+
+.charts {
+  display: grid;
+  gap: $space-6;
+
+  @media (min-width: $breakpoint-desktop) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.chart-wide {
+  @media (min-width: $breakpoint-desktop) {
+    grid-column: 1 / -1;
+  }
+}
+
+.updated {
+  margin-top: $space-6;
+}

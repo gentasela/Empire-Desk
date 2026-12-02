@@ -392,5 +392,44 @@
       "SATURDAY": "Sat",
       "SUNDAY": "Sun"
     }
+  },
+  "stats": {
+    "loading": "Loading statistics…",
+    "error": "Couldn't load the statistics.",
+    "empty": "No data yet. The statistics appear after the first memberships and check-ins.",
+    "updated": "Calculated at {{time}}",
+    "cards": {
+      "revenue": "Revenue this month",
+      "active": "Active members",
+      "frozen": "Frozen",
+      "expiring": "Expiring in 7 days",
+      "new": "New this month"
+    },
+    "change": {
+      "up": "+{{percent}}% vs the same point last month",
+      "down": "−{{percent}}% vs the same point last month",
+      "same": "The same as at this point last month",
+      "none": "No payments at this point last month"
+    },
+    "charts": {
+      "revenue": "Revenue per month (MKD)",
+      "checkIns": "Check-ins per day, last 30 days",
+      "weekdays": "Average check-ins per weekday",
+      "plans": "Plans sold, last 12 months"
+    },
+    "columns": {
+      "month": "Month",
+      "revenue": "Revenue",
+      "day": "Day",
+      "checkIns": "Check-ins",
+      "weekday": "Weekday",
+      "average": "Average check-ins",
+      "plan": "Plan",
+      "share": "Share (count)"
+    },
+    "chart": {
+      "noData": "No data yet.",
+      "hint": "Use the arrow keys to read each bar."
+    }
   }
 }

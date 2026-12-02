@@ -19,6 +19,7 @@ import {
   MembershipFreeze,
   MembershipStatus,
   showsDaysLeft,
+  shortMonthName,
   statusBadge,
   todayInGym,
   wasDate,
@@ -300,5 +301,14 @@ describe('formatMonthYear', () => {
     expect(formatMonthYear('2026-12-01', 'en')).toBe('December 2026');
     expect(formatMonthYear('2026-12-01', 'sq')).toBe('dhjetor 2026');
     expect(formatMonthYear('2026-12-01', 'mk')).toBe('декември 2026');
+  });
+});
+
+describe('shortMonthName', () => {
+  it('takes the first 3 letters of our own month names', () => {
+    expect(shortMonthName(1, 'en')).toBe('Jan');
+    expect(shortMonthName(12, 'sq')).toBe('dhj');
+    expect(shortMonthName(6, 'mk')).toBe('јун');
+    expect(shortMonthName(7, 'mk')).toBe('јул'); // June and July stay different
   });
 });
