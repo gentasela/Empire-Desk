@@ -108,6 +108,10 @@
       "QR_EXPIRED": "Your membership has ended, so there is no check-in code. Renew it at the front desk.",
       "QR_NO_MEMBERSHIP": "You'll get your check-in code when you have a membership. Ask at the front desk.",
       "QR_UPCOMING": "Your membership starts on {{date}}. Your check-in code will appear here then."
+    },
+    "checkedIn": {
+      "title": "Checked in at {{time}}",
+      "wish": "Have a good workout!"
     }
   },
   "members": {

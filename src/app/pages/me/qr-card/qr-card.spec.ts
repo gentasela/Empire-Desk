@@ -1,11 +1,13 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TranslateService } from '@ngx-translate/core';
 import { environment } from '../../../../environments/environment';
 import { provideTestTranslations } from '../../../../testing/translations';
-import { QrCard } from './qr-card';
+import { CHECKED_IN_MS, CHECKIN_POLL_MS, QrCard } from './qr-card';
 
 const QR_URL = `${environment.apiUrl}/api/me/qr`;
+const LATEST_URL = `${environment.apiUrl}/api/me/checkins/latest`;
 const CODE = 'ED1.12.60000000.Xk3v9QmB0aZ7c1LpR2sT4w';
 
 describe('QrCard', () => {
@@ -38,6 +40,7 @@ describe('QrCard', () => {
     fixture.destroy(); // stops the timer
     vi.useRealTimers();
     setVisibility('visible');
+    backend.match(LATEST_URL); // the "was I checked in?" questions in the background: not tested here
     backend.verify();
   });
 
@@ -148,6 +151,98 @@ describe('QrCard', () => {
     expect(el.textContent).toContain('Loading your card…'); // the old code is not shown again
     await flush(answer('2026-12-01T12:01:30Z'));
     expect(qr()).toBeTruthy();
+  });
+
+  // ---- "✓ Checked in" ----
+
+  // Answer the next "was I checked in?" question
+  async function latest(checkedInAt: string | null): Promise<void> {
+    const body = checkedInAt ? { checkedInAt, method: 'QR' } : null;
+    backend
+      .expectOne(LATEST_URL)
+      .flush(body, checkedInAt ? {} : { status: 204, statusText: 'No Content' });
+    await fixture.whenStable();
+  }
+
+  const overlay = () => el.querySelector('.checked-in');
+
+  it('only starts asking once the first code is shown', async () => {
+    await wait(CHECKIN_POLL_MS);
+    expect(backend.match(LATEST_URL).length).toBe(0); // no code yet: no question
+    await flush(answer('2026-12-01T12:00:30Z'));
+    await wait(CHECKIN_POLL_MS);
+    backend.expectOne(LATEST_URL); // now it asks
+  });
+
+  it('shows a green "Checked in at …" for 5 seconds, announced once, then the QR again', async () => {
+    await flush(answer('2026-12-01T12:00:30Z'));
+    await wait(CHECKIN_POLL_MS);
+    await latest('2026-12-01T12:00:12Z'); // scanned at the desk (13:00:12 in Skopje)
+
+    const status = el.querySelector('.checked-in-slot');
+    expect(status?.getAttribute('role')).toBe('status'); // screen readers read it by themselves
+    expect(overlay()?.textContent).toContain('Checked in at 13:00');
+    expect(overlay()?.textContent).toContain('Have a good workout!');
+    expect(overlay()?.querySelector('.check')?.getAttribute('aria-hidden')).toBe('true'); // ✓ is decoration
+
+    await wait(CHECKED_IN_MS - 250);
+    backend
+      .match(LATEST_URL)
+      .forEach((r) => r.flush({ checkedInAt: '2026-12-01T12:00:12Z', method: 'QR' }));
+    await fixture.whenStable();
+    expect(overlay()).toBeTruthy(); // still shown, and the same check-in doesn't start it again
+    await wait(250);
+    expect(overlay()).toBeNull(); // gone
+    expect(qr()).toBeTruthy(); // the QR is back
+  });
+
+  it('shows it in Albanian and Macedonian too', async () => {
+    const translate = TestBed.inject(TranslateService);
+    translate.use('sq');
+    await flush(answer('2026-12-01T12:00:30Z'));
+    await wait(CHECKIN_POLL_MS);
+    await latest('2026-12-01T12:00:12Z');
+    expect(overlay()?.textContent).toContain('Hyrja u regjistrua në 13:00');
+    translate.use('mk');
+    await fixture.whenStable();
+    expect(overlay()?.textContent).toContain('Пријавено во 13:00');
+  });
+
+  it('does not celebrate a check-in from before the card opened', async () => {
+    await flush(answer('2026-12-01T12:00:30Z'));
+    await wait(CHECKIN_POLL_MS);
+    await latest('2026-12-01T11:58:00Z'); // earlier today, before /me was opened
+    expect(overlay()).toBeNull();
+  });
+
+  it('shows nothing when there is no check-in yet (204)', async () => {
+    await flush(answer('2026-12-01T12:00:30Z'));
+    await wait(CHECKIN_POLL_MS);
+    await latest(null);
+    expect(overlay()).toBeNull();
+  });
+
+  it('asks one question at a time', async () => {
+    await flush(answer('2026-12-01T12:00:30Z'));
+    await wait(CHECKIN_POLL_MS * 3); // three turns, the first question still has no answer
+    expect(backend.match(LATEST_URL).length).toBe(1);
+  });
+
+  it('stops asking while the tab is hidden', async () => {
+    await flush(answer('2026-12-01T12:00:30Z'));
+    setVisibility('hidden');
+    await wait(CHECKIN_POLL_MS * 5);
+    expect(backend.match(LATEST_URL).length).toBe(0);
+  });
+
+  it('keeps asking after a failed question (the QR still works)', async () => {
+    await flush(answer('2026-12-01T12:00:30Z'));
+    await wait(CHECKIN_POLL_MS);
+    backend.expectOne(LATEST_URL).error(new ProgressEvent('error'));
+    await fixture.whenStable();
+    expect(qr()).toBeTruthy();
+    await wait(CHECKIN_POLL_MS);
+    backend.expectOne(LATEST_URL); // asked again
   });
 });
 

@@ -59,4 +59,19 @@
       <p class="hint">{{ 'qr.hint' | translate }}</p>
     }
   }
+
+  <!-- "✓ Checked in" on top of the card for 5 seconds. The slot is ALWAYS in the page
+       (role="status"), so screen readers read the text once, when it appears. -->
+  <div class="checked-in-slot" role="status">
+    @if (checkedIn(); as shown) {
+      <div class="checked-in">
+        <span class="check" aria-hidden="true">✓</span>
+        <p class="checked-in-title">{{ 'qr.checkedIn.title' | translate: { time: shown.time } }}</p>
+        <p>
+          {{ 'qr.checkedIn.wish' | translate }}
+          <span aria-hidden="true">💪</span>
+        </p>
+      </div>
+    }
+  </div>
 </section>

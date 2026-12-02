@@ -219,3 +219,24 @@ export function cameraProblem(error: unknown): CameraProblem {
   if (name === 'NotFoundError' || name === 'OverconstrainedError') return 'no-camera';
   return 'error';
 }
+
+// ---- The member's side: "✓ Checked in" on the QR card ----
+
+// The member's newest check-in, as GET /api/me/checkins/latest answers it
+export interface LatestCheckIn {
+  checkedInAt: string; // e.g. "2026-12-02T17:05:00Z"
+  method: 'QR' | 'MANUAL';
+}
+
+// Only a check-in from the last 2 minutes is "just now" (an old one is not celebrated)
+export const NEW_CHECKIN_MAX_AGE_MS = 2 * 60 * 1000;
+
+// Show "✓ Checked in"? Only for a check-in that is
+// - newer than the last one we saw (or than the moment the card first showed a code), and
+// - from the last 2 minutes (e.g. the tab was hidden for an hour: no old surprise).
+// lastSeen and now are on the SERVER's clock (the card corrects the phone's clock).
+export function isNewCheckIn(checkedInAt: string, lastSeen: number, now: number): boolean {
+  const at = Date.parse(checkedInAt);
+  if (Number.isNaN(at)) return false; // not a real time: never show it
+  return at > lastSeen && now - at <= NEW_CHECKIN_MAX_AGE_MS;
+}

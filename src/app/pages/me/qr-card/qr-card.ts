@@ -12,6 +12,7 @@ import {
 import { TranslatePipe } from '@ngx-translate/core';
 import { create } from 'qrcode';
 import { Subscription } from 'rxjs';
+import { isNewCheckIn, timeInGym } from '../../../logic/checkin';
 import { LoadState } from '../../../logic/load-state';
 import { errorCode } from '../../../logic/membership';
 import {
@@ -36,6 +37,12 @@ interface ShownCode {
 
 // How often the countdown and clock update (4 times a second: smooth, but cheap)
 const TICK_MS = 250;
+
+// How often the card asks "was I checked in?" while it is visible
+export const CHECKIN_POLL_MS = 3000;
+
+// How long "✓ Checked in" stays on the card before the QR comes back
+export const CHECKED_IN_MS = 5000;
 
 // Length of the countdown ring's circle (2 × π × radius 19), for stroke-dasharray
 export const RING_LENGTH = 2 * Math.PI * 19;
@@ -72,14 +79,26 @@ export class QrCard {
   );
   protected readonly clock = computed(() => clockText(this.now()));
 
+  // While the green "✓ Checked in" is shown: its time ("18:05") and until when (phone clock, ms)
+  protected readonly checkedIn = signal<{ time: string; until: number } | null>(null);
+
   private timer?: ReturnType<typeof setInterval>;
   private request?: Subscription;
   private refreshing = false; // a background refresh is running
   private wakeLock: WakeLockSentinel | null = null;
 
+  // Asking for the newest check-in
+  private pollTimer?: ReturnType<typeof setInterval>;
+  private pollRequest?: Subscription;
+  private polling = false; // a question is on its way: don't ask again yet
+  // The newest check-in time already known (server clock). Set when the first code is shown,
+  // so check-ins from before the card opened are never celebrated. null = not yet.
+  private lastSeen: number | null = null;
+
   constructor() {
     this.load(true);
     this.startTicking();
+    this.startPolling();
     this.keepScreenOn();
 
     // Page Visibility: hidden tab or locked phone → pause; back → get a fresh code
@@ -90,6 +109,7 @@ export class QrCard {
     inject(DestroyRef).onDestroy(() => {
       this.document.removeEventListener('visibilitychange', onVisibility);
       this.stopTicking();
+      this.stopPolling();
       this.request?.unsubscribe();
       this.releaseScreen();
     });
@@ -118,6 +138,7 @@ export class QrCard {
         this.refreshing = false;
         this.offset.set(clockOffset(answer.serverTime, Date.now())); // fix the phone's clock
         this.localNow.set(Date.now());
+        this.lastSeen ??= this.now(); // the first code: only check-ins after this moment count
 
         // The library only calculates the grid of squares; we draw it ourselves as SVG
         const grid = create(answer.code, { errorCorrectionLevel: 'M' }).modules;
@@ -146,6 +167,11 @@ export class QrCard {
   // Every 250 ms: move the countdown and clock; get the next code when the window ends
   private tick(): void {
     this.localNow.set(Date.now());
+
+    // "✓ Checked in" has been shown long enough: the QR comes back
+    const shown = this.checkedIn();
+    if (shown && Date.now() >= shown.until) this.checkedIn.set(null);
+
     const state = this.state();
     if (state.status !== 'ready') return;
 
@@ -169,6 +195,7 @@ export class QrCard {
     if (this.document.visibilityState === 'hidden') {
       // Nobody can see the card: no timers, no requests (saves battery and data)
       this.stopTicking();
+      this.stopPolling();
       this.request?.unsubscribe();
       this.refreshing = false;
       this.releaseScreen();
@@ -178,7 +205,45 @@ export class QrCard {
     this.localNow.set(Date.now());
     this.load(true);
     this.startTicking();
+    this.startPolling();
     this.keepScreenOn(); // the browser drops the wake lock when the page is hidden
+  }
+
+  // ---- "✓ Checked in" ----
+
+  private startPolling(): void {
+    this.stopPolling();
+    this.pollTimer = setInterval(() => this.poll(), CHECKIN_POLL_MS);
+  }
+
+  private stopPolling(): void {
+    clearInterval(this.pollTimer);
+    this.pollRequest?.unsubscribe();
+    this.polling = false;
+  }
+
+  // Every 3 seconds: was I checked in? (only after the first code was shown, one question at a time)
+  private poll(): void {
+    if (this.lastSeen === null || this.polling) return;
+    this.polling = true;
+    this.pollRequest = this.qr.myLatestCheckIn().subscribe({
+      next: (latest) => {
+        this.polling = false;
+        const lastSeen = this.lastSeen ?? 0;
+        // The rule (logic/checkin.ts): newer than what we saw, and from the last 2 minutes
+        if (latest && isNewCheckIn(latest.checkedInAt, lastSeen, this.now())) {
+          this.lastSeen = Date.parse(latest.checkedInAt); // celebrate each check-in only once
+          this.showCheckedIn(timeInGym(latest.checkedInAt));
+        }
+      },
+      // No answer this time: simply ask again in 3 seconds (the QR itself still works)
+      error: () => (this.polling = false),
+    });
+  }
+
+  // Show the green "✓ Checked in at 18:05" on top of the card; tick() hides it after 5 seconds
+  private showCheckedIn(time: string): void {
+    this.checkedIn.set({ time, until: Date.now() + CHECKED_IN_MS });
   }
 
   // Wake Lock API: keep the phone screen on while the card is shown.

@@ -108,6 +108,10 @@
       "QR_EXPIRED": "Anëtarësimi yt ka skaduar, prandaj nuk ka kod hyrjeje. Rinovoje në recepsion.",
       "QR_NO_MEMBERSHIP": "Kodin e hyrjes do ta marrësh kur të kesh anëtarësim. Pyet në recepsion.",
       "QR_UPCOMING": "Anëtarësimi yt fillon më {{date}}. Kodi i hyrjes do të shfaqet këtu atëherë."
+    },
+    "checkedIn": {
+      "title": "Hyrja u regjistrua në {{time}}",
+      "wish": "Stërvitje të mbarë!"
     }
   },
   "members": {

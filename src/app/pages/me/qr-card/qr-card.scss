@@ -6,6 +6,7 @@
 }
 
 .qr-card {
+  position: relative; // the "✓ Checked in" layer is placed on top of it
   padding: $space-6;
   border: 1px solid $color-border;
   border-radius: $radius-lg;
@@ -118,4 +119,45 @@
 .hint {
   color: $color-text-muted;
   font-size: $font-size-sm;
+}
+
+// ---- "✓ Checked in" ----
+
+// Green layer over the whole card (dark text on green: easy to read). Pops in gently
+// (the animation is turned off for reduced motion in styles.scss).
+.checked-in {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  gap: $space-2;
+  padding: $space-6;
+  border-radius: $radius-lg;
+  background: $color-success;
+  color: $color-bg;
+  animation: pop-in 0.3s ease-out;
+
+  p {
+    font-size: 1.25rem;
+  }
+}
+
+.check {
+  font-size: 4rem;
+  font-weight: $weight-semibold;
+  line-height: 1;
+}
+
+// ".checked-in" in front makes this win over the card's "p { margin: 0 }" and the size above
+.checked-in .checked-in-title {
+  font-family: $font-serif;
+  font-size: $font-size-xl;
+  line-height: 1.1;
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
 }

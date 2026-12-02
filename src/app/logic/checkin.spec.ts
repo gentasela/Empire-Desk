@@ -6,6 +6,7 @@ import {
   decideScan,
   EMPTY_SCAN_MEMORY,
   finishScan,
+  isNewCheckIn,
   IGNORE_SAME_CODE_MS,
   RECENT_MAX,
   RecentEntry,
@@ -221,5 +222,30 @@ describe('cameraProblem', () => {
   it('calls everything else an error', () => {
     expect(cameraProblem(new DOMException('busy', 'NotReadableError'))).toBe('error');
     expect(cameraProblem('strange')).toBe('error');
+  });
+});
+
+describe('isNewCheckIn', () => {
+  const opened = Date.parse('2026-12-02T17:00:00Z'); // the card showed its first code
+  const now = Date.parse('2026-12-02T17:05:10Z');
+
+  it('is new when it is after the last one seen and just happened', () => {
+    expect(isNewCheckIn('2026-12-02T17:05:00Z', opened, now)).toBe(true);
+  });
+
+  it('is not new when it is the one we already saw (or older)', () => {
+    const seen = Date.parse('2026-12-02T17:05:00Z');
+    expect(isNewCheckIn('2026-12-02T17:05:00Z', seen, now)).toBe(false); // the same one
+    expect(isNewCheckIn('2026-12-02T16:30:00Z', opened, now)).toBe(false); // before the page opened
+  });
+
+  it('is not new when it is older than 2 minutes', () => {
+    const later = Date.parse('2026-12-02T17:07:00Z');
+    expect(isNewCheckIn('2026-12-02T17:05:00Z', opened, later)).toBe(true); // exactly 2 minutes: still new
+    expect(isNewCheckIn('2026-12-02T17:05:00Z', opened, later + 1)).toBe(false);
+  });
+
+  it('ignores a broken time', () => {
+    expect(isNewCheckIn('yesterday', opened, now)).toBe(false);
   });
 });
