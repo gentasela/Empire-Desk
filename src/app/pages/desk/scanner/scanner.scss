@@ -1,0 +1,77 @@
+@use 'variables' as *;
+
+:host {
+  display: block;
+}
+
+// A 4:3 box (like most cameras); the video and the messages fill it
+.scanner {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border: 1px solid $color-border;
+  border-radius: $radius-lg;
+  background: $color-surface;
+}
+
+.preview {
+  width: 100%;
+  height: 100%;
+  object-fit: cover; // fill the box, cut the edges if needed
+  visibility: hidden; // in the page, but invisible until the camera runs
+
+  &.on {
+    visibility: visible;
+  }
+}
+
+// Messages sit on top of the (hidden) video, centered
+.message {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  gap: $space-3;
+  padding: $space-6;
+  text-align: center;
+  font-size: 1.25rem; // readable from a step away
+
+  p {
+    margin: 0;
+  }
+
+  .title {
+    font-family: $font-serif;
+    font-size: $font-size-lg;
+  }
+
+  button {
+    justify-self: center;
+  }
+}
+
+// Gold corners in the middle: "hold the code here"
+.frame {
+  position: absolute;
+  inset: 18% 28%;
+  border: 3px solid $color-gold;
+  border-radius: $radius-lg;
+  // Only the corners: a mask cuts out the middle of each side
+  mask:
+    linear-gradient(#000 0 0) top left / 30% 30% no-repeat,
+    linear-gradient(#000 0 0) top right / 30% 30% no-repeat,
+    linear-gradient(#000 0 0) bottom left / 30% 30% no-repeat,
+    linear-gradient(#000 0 0) bottom right / 30% 30% no-repeat;
+}
+
+// The hint at the bottom, on a dark strip so it's readable over any picture
+.aim {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  margin: 0;
+  padding: $space-2 $space-4;
+  background: rgba($color-bg, 0.75);
+  text-align: center;
+}

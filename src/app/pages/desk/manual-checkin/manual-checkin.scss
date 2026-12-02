@@ -1,0 +1,49 @@
+@use 'variables' as *;
+
+:host {
+  display: block;
+}
+
+.manual h2 {
+  font-size: $font-size-lg;
+}
+
+.field {
+  margin-bottom: $space-4;
+
+  input {
+    font-size: 1.25rem; // big for fingers on a tablet
+    min-height: 3.25rem;
+  }
+}
+
+.muted {
+  margin: 0;
+  color: $color-text-muted;
+}
+
+.results {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  // One member: name, badge and a big button in a row (they wrap on narrow screens)
+  li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $space-3;
+    padding: $space-3 0;
+    border-bottom: 1px solid $color-border;
+  }
+
+  .name {
+    flex: 1 1 10rem;
+    font-size: 1.25rem;
+    overflow-wrap: anywhere; // long names don't push the button out
+  }
+
+  button {
+    min-height: 3rem; // easy to hit with a finger
+  }
+}

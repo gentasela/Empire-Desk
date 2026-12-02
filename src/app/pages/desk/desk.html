@@ -1,0 +1,88 @@
+<h1>{{ 'pages.desk' | translate }}</h1>
+
+<div class="desk">
+  <div class="main">
+    <!-- The camera with the result on top of it. The camera keeps running underneath,
+         so the next scan starts at once when the result goes away. -->
+    <div class="scan-area">
+      <app-scanner (scanned)="onScanned($event)" />
+
+      <!-- aria-live: screen readers read every new result by themselves -->
+      <div class="overlay-slot" aria-live="assertive" aria-atomic="true">
+        @if (sending()) {
+          <div class="overlay checking">
+            <p>{{ 'desk.checking' | translate }}</p>
+          </div>
+        }
+
+        @if (result(); as r) {
+          <!-- The color is never alone: the symbol and the text say the same thing -->
+          <div [class]="'overlay result result-' + r.tone">
+            <span class="symbol" aria-hidden="true">
+              @switch (r.tone) {
+                @case ('success') {
+                  ✓
+                }
+                @case ('warning') {
+                  !
+                }
+                @default {
+                  ✕
+                }
+              }
+            </span>
+
+            @if (r.initials) {
+              <!-- Decoration: the name is written below -->
+              <span class="initials" aria-hidden="true">{{ r.initials }}</span>
+            }
+
+            <p class="headline">{{ r.messageKey | translate: r.params }}</p>
+
+            <!-- Green already says the name ("Welcome, …"); amber and red say it here -->
+            @if (r.tone !== 'success' && r.fullName) {
+              <p class="who">{{ r.fullName }}</p>
+            }
+
+            @if (r.status || r.daysLeft) {
+              <p class="details">
+                @if (r.status) {
+                  <app-membership-badge [status]="r.status" />
+                }
+                @if (r.daysLeft) {
+                  <span>{{ r.daysLeft.key | translate: { count: r.daysLeft.count } }}</span>
+                }
+              </p>
+            }
+
+            <button type="button" class="button-outline next" (click)="next()">
+              {{ 'desk.next' | translate }}
+            </button>
+          </div>
+        }
+      </div>
+    </div>
+
+    <app-manual-checkin [busy]="busy()" (checkIn)="onManual($event)" />
+  </div>
+
+  <!-- Results of this session (nothing is loaded from the server, so no loading state) -->
+  <aside class="recent" aria-labelledby="recent-title">
+    <h2 id="recent-title">{{ 'desk.recent.title' | translate }}</h2>
+    @if (recent().length === 0) {
+      <p class="muted">{{ 'desk.recent.empty' | translate }}</p>
+    } @else {
+      <ol>
+        @for (entry of recent(); track entry.id) {
+          <li [class]="'tone-' + entry.result.tone">
+            <span class="time">{{ entry.time }}</span>
+            <span class="name">{{
+              entry.result.fullName ?? ('desk.recent.noName' | translate)
+            }}</span>
+            <span class="outcome">{{ entry.result.listKey | translate: entry.result.params }}</span>
+          </li>
+        }
+      </ol>
+    }
+  </aside>
+</div>

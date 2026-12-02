@@ -1,0 +1,60 @@
+<section class="manual" aria-labelledby="manual-title">
+  <h2 id="manual-title">{{ 'desk.manual.title' | translate }}</h2>
+
+  <div class="field" role="search">
+    <label for="manual-search">{{ 'desk.manual.search' | translate }}</label>
+    <input
+      #searchBox
+      id="manual-search"
+      type="search"
+      autocomplete="off"
+      [value]="query()"
+      (input)="onInput(searchBox.value)"
+    />
+  </div>
+
+  @let current = results();
+  <!-- Nothing typed yet → nothing below the box -->
+  @if (current) {
+    @switch (current.status) {
+      @case ('loading') {
+        <p class="muted" role="status">{{ 'desk.manual.searching' | translate }}</p>
+      }
+
+      @case ('error') {
+        <div class="state-box" role="alert">
+          <p>{{ 'members.error' | translate }}</p>
+          <button type="button" class="button-outline" (click)="search()">
+            {{ 'members.retry' | translate }}
+          </button>
+        </div>
+      }
+
+      @case ('ready') {
+        @if (current.data.length === 0) {
+          <p class="muted" role="status">
+            {{ 'members.noMatch' | translate: { query: query().trim() } }}
+          </p>
+        } @else {
+          <ul class="results">
+            @for (member of current.data; track member.id) {
+              <li>
+                <span class="name">{{ member.fullName }}</span>
+                <app-membership-badge [status]="member.currentMembershipStatus" />
+                <!-- aria-label: a screen reader hears WHO gets checked in, not just "Check in" -->
+                <button
+                  type="button"
+                  [disabled]="busy()"
+                  [attr.aria-label]="'desk.manual.buttonFor' | translate: { name: member.fullName }"
+                  (click)="checkIn.emit(member)"
+                >
+                  {{ 'desk.manual.button' | translate }}
+                </button>
+              </li>
+            }
+          </ul>
+        }
+      }
+    }
+  }
+</section>

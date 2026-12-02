@@ -1,0 +1,171 @@
+@use 'variables' as *;
+
+// Phones and small tablets: one column. Wide screens: the list sits on the right.
+.desk {
+  display: grid;
+  gap: $space-8;
+
+  @media (min-width: $breakpoint-desktop) {
+    grid-template-columns: minmax(0, 2fr) minmax(16rem, 1fr);
+    align-items: start;
+  }
+}
+
+.main {
+  display: grid;
+  gap: $space-8;
+}
+
+// The result is laid over the camera, in the same box
+.scan-area {
+  position: relative;
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: $space-3;
+  padding: $space-6;
+  border-radius: $radius-lg;
+  background: $color-surface;
+  text-align: center;
+
+  p {
+    margin: 0;
+  }
+}
+
+.checking {
+  background: rgba($color-bg, 0.8); // the camera stays a little visible
+  font-size: $font-size-lg;
+}
+
+// Thick colored border + symbol + text: green, amber or red
+.result {
+  border: 6px solid currentColor;
+}
+
+.result-success {
+  color: $color-success;
+}
+
+.result-warning {
+  color: $color-warning;
+}
+
+.result-danger {
+  color: $color-danger;
+}
+
+.symbol {
+  font-size: 2.5rem;
+  font-weight: $weight-semibold;
+  line-height: 1;
+}
+
+// The member's initials in a big gold ring (same look as on the member page)
+.initials {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 7rem;
+  height: 7rem;
+  border: 3px solid $color-gold;
+  border-radius: 50%;
+  background: $color-bg;
+  color: $color-gold;
+  font-family: $font-serif;
+  font-size: 3rem;
+  font-weight: $weight-semibold;
+}
+
+// Big enough to read from a step away; clamp = smaller on a phone
+.headline {
+  font-family: $font-serif;
+  font-size: clamp(1.75rem, 4vw, 2.75rem);
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.who,
+.details {
+  color: $color-text;
+  font-size: 1.25rem;
+}
+
+.details {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: $space-3;
+}
+
+.next {
+  min-height: 3rem;
+  margin-top: $space-2;
+}
+
+// ---- Last check-ins ----
+
+.recent {
+  padding: $space-6;
+  border: 1px solid $color-border;
+  border-radius: $radius-lg;
+  background: $color-surface;
+
+  h2 {
+    font-size: $font-size-lg;
+  }
+
+  ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  // Time | name, and the outcome under the name; a colored line on the left
+  li {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: $space-3;
+    padding: $space-2 0 $space-2 $space-3;
+    border-left: 3px solid currentColor;
+    margin-bottom: $space-2;
+  }
+
+  .time {
+    grid-row: span 2;
+    color: $color-text-muted;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .name {
+    color: $color-text;
+    overflow-wrap: anywhere;
+  }
+
+  .outcome {
+    font-size: $font-size-sm;
+  }
+}
+
+.tone-success {
+  color: $color-success;
+}
+
+.tone-warning {
+  color: $color-warning;
+}
+
+.tone-danger {
+  color: $color-danger;
+}
+
+.muted {
+  margin: 0;
+  color: $color-text-muted;
+}

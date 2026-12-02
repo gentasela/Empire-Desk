@@ -294,5 +294,44 @@
       "weekdays": "E hënë – e shtunë",
       "sunday": "E diel"
     }
+  },
+  "desk": {
+    "camera": {
+      "starting": "Po ndizet kamera… Nëse shfletuesi pyet, lejoni kamerën.",
+      "aim": "Mbajeni kodin QR brenda këndeve të arta.",
+      "denied": "Kamera është e bllokuar.",
+      "deniedHow": "Prekni ikonën e kamerës ose të drynit në shiritin e adresës, lejoni kamerën për këtë faqe, pastaj shtypni Provo përsëri.",
+      "none": "Nuk u gjet asnjë kamerë.",
+      "error": "Kamera nuk mund të ndizet.",
+      "useManual": "Anëtarët mund t'i regjistroni edhe me emër."
+    },
+    "checking": "Duke kontrolluar…",
+    "next": "Skano tjetrin",
+    "result": {
+      "welcome": "Mirë se erdhe, {{name}}",
+      "ALREADY_CHECKED_IN": "Ka hyrë tashmë në {{time}}",
+      "alreadyNoTime": "Ka hyrë tashmë",
+      "QR_EXPIRED": "Ky kod QR është shumë i vjetër. Hapeni kartën përsëri.",
+      "QR_INVALID": "Ky nuk është kod QR i Empire.",
+      "ACCOUNT_NOT_APPROVED": "Llogaria ende nuk është miratuar",
+      "MEMBERSHIP_FROZEN": "Anëtarësimi është i ngrirë",
+      "MEMBERSHIP_EXPIRED": "Anëtarësimi ka skaduar",
+      "MEMBERSHIP_UPCOMING": "Anëtarësimi ende nuk ka filluar",
+      "NO_MEMBERSHIP": "Pa anëtarësim",
+      "notFound": "Ky anëtar nuk ekziston më."
+    },
+    "manual": {
+      "title": "Hyrje me emër",
+      "search": "Emri i anëtarit",
+      "searching": "Duke kërkuar…",
+      "button": "Regjistro hyrjen",
+      "buttonFor": "Regjistro hyrjen: {{name}}"
+    },
+    "recent": {
+      "title": "Hyrjet e fundit",
+      "empty": "Ende asnjë hyrje.",
+      "checkedIn": "Hyri",
+      "noName": "Kod i panjohur"
+    }
   }
 }

@@ -1,0 +1,56 @@
+<div class="scanner">
+  <!-- The camera picture. Always in the page (the camera needs it), hidden until it runs.
+       playsinline = don't go full screen on iPad; muted = allowed to start by itself. -->
+  <video
+    #video
+    class="preview"
+    [class.on]="state() === 'running'"
+    playsinline
+    muted
+    aria-hidden="true"
+  ></video>
+
+  @switch (state()) {
+    @case ('starting') {
+      <div class="message" role="status">
+        <p>{{ 'desk.camera.starting' | translate }}</p>
+      </div>
+    }
+
+    @case ('running') {
+      <!-- Gold corners show where to hold the code (decoration only) -->
+      <div class="frame" aria-hidden="true"></div>
+      <p class="aim">{{ 'desk.camera.aim' | translate }}</p>
+    }
+
+    @case ('denied') {
+      <div class="message" role="alert">
+        <p class="title">{{ 'desk.camera.denied' | translate }}</p>
+        <p>{{ 'desk.camera.deniedHow' | translate }}</p>
+        <button type="button" class="button-outline" (click)="retry()">
+          {{ 'members.retry' | translate }}
+        </button>
+      </div>
+    }
+
+    @case ('no-camera') {
+      <div class="message" role="alert">
+        <p class="title">{{ 'desk.camera.none' | translate }}</p>
+        <p>{{ 'desk.camera.useManual' | translate }}</p>
+        <button type="button" class="button-outline" (click)="retry()">
+          {{ 'members.retry' | translate }}
+        </button>
+      </div>
+    }
+
+    @case ('error') {
+      <div class="message" role="alert">
+        <p class="title">{{ 'desk.camera.error' | translate }}</p>
+        <p>{{ 'desk.camera.useManual' | translate }}</p>
+        <button type="button" class="button-outline" (click)="retry()">
+          {{ 'members.retry' | translate }}
+        </button>
+      </div>
+    }
+  }
+</div>

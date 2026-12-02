@@ -294,5 +294,44 @@
       "weekdays": "Monday – Saturday",
       "sunday": "Sunday"
     }
+  },
+  "desk": {
+    "camera": {
+      "starting": "Starting the camera… If the browser asks, allow the camera.",
+      "aim": "Hold the QR code inside the gold corners.",
+      "denied": "The camera is blocked.",
+      "deniedHow": "Tap the camera or lock icon in the address bar, allow the camera for this site, then press Try again.",
+      "none": "No camera found.",
+      "error": "The camera couldn't start.",
+      "useManual": "You can still check members in by name."
+    },
+    "checking": "Checking…",
+    "next": "Scan next",
+    "result": {
+      "welcome": "Welcome, {{name}}",
+      "ALREADY_CHECKED_IN": "Already checked in at {{time}}",
+      "alreadyNoTime": "Already checked in",
+      "QR_EXPIRED": "This QR code is too old. Open the card again.",
+      "QR_INVALID": "This is not an Empire QR code.",
+      "ACCOUNT_NOT_APPROVED": "Account not approved yet",
+      "MEMBERSHIP_FROZEN": "Membership is frozen",
+      "MEMBERSHIP_EXPIRED": "Membership has expired",
+      "MEMBERSHIP_UPCOMING": "Membership hasn't started yet",
+      "NO_MEMBERSHIP": "No membership",
+      "notFound": "This member doesn't exist anymore."
+    },
+    "manual": {
+      "title": "Check in by name",
+      "search": "Member's name",
+      "searching": "Searching…",
+      "button": "Check in",
+      "buttonFor": "Check in {{name}}"
+    },
+    "recent": {
+      "title": "Last check-ins",
+      "empty": "No check-ins yet.",
+      "checkedIn": "Checked in",
+      "noName": "Unknown code"
+    }
   }
 }
