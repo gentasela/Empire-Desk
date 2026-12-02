@@ -112,7 +112,8 @@
     "checkedIn": {
       "title": "Checked in at {{time}}",
       "wish": "Have a good workout!"
-    }
+    },
+    "showCode": "Show my code"
   },
   "members": {
     "search": "Search by name",

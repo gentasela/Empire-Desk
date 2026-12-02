@@ -112,7 +112,8 @@
     "checkedIn": {
       "title": "Hyrja u regjistrua në {{time}}",
       "wish": "Stërvitje të mbarë!"
-    }
+    },
+    "showCode": "Shfaq kodin tim"
   },
   "members": {
     "search": "Kërko sipas emrit",

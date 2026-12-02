@@ -161,3 +161,40 @@
     transform: scale(0.95);
   }
 }
+
+// ---- "You're in" (calm, after the green overlay) ----
+
+.you-are-in {
+  display: grid;
+  justify-items: center;
+  gap: $space-2;
+  padding: $space-4 0;
+
+  .in-title {
+    font-family: $font-serif;
+    font-size: $font-size-lg;
+  }
+
+  button {
+    margin-top: $space-4;
+  }
+}
+
+// A green check in a thin green ring (calm, not the full green of the overlay)
+.in-check {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 4rem;
+  height: 4rem;
+  border: 2px solid $color-success;
+  border-radius: 50%;
+  color: $color-success;
+  font-size: 2rem;
+  line-height: 1;
+}
+
+// The heading can get the focus from "Show my code": no ring around a plain heading
+#qr-title:focus {
+  outline: none;
+}

@@ -226,6 +226,9 @@ export function cameraProblem(error: unknown): CameraProblem {
 export interface LatestCheckIn {
   checkedInAt: string; // e.g. "2026-12-02T17:05:00Z"
   method: 'QR' | 'MANUAL';
+  // checkedInAt + the backend's double-scan gap (2 hours): until then the member is "in".
+  // The 2 hours are written only once, in the backend; optional for an older backend.
+  canCheckInAgainAt?: string;
 }
 
 // Only a check-in from the last 2 minutes is "just now" (an old one is not celebrated)
@@ -239,4 +242,22 @@ export function isNewCheckIn(checkedInAt: string, lastSeen: number, now: number)
   const at = Date.parse(checkedInAt);
   if (Number.isNaN(at)) return false; // not a real time: never show it
   return at > lastSeen && now - at <= NEW_CHECKIN_MAX_AGE_MS;
+}
+
+// What the QR card shows:
+// - 'celebrate': the green "✓ Checked in" right after a new check-in (for 5 seconds)
+// - 'in': the calm "You're in" until the member could check in again (2 hours)
+// - 'qr': the normal live code (also when the member pressed "Show my code")
+export type CardView = 'celebrate' | 'in' | 'qr';
+
+export function cardView(options: {
+  celebrating: boolean; // the green overlay is on right now
+  latest: LatestCheckIn | null; // the newest check-in (null = none yet)
+  now: number; // the server's "now" (ms)
+  showCode: boolean; // the member pressed "Show my code"
+}): CardView {
+  if (options.celebrating) return 'celebrate';
+  if (options.showCode) return 'qr';
+  const until = Date.parse(options.latest?.canCheckInAgainAt ?? ''); // NaN when missing
+  return !Number.isNaN(until) && options.now < until ? 'in' : 'qr'; // after 2 hours: the QR again
 }

@@ -11,6 +11,7 @@ import { MyCardPage } from './me';
 const ME_URL = `${environment.apiUrl}/api/auth/me`;
 const WAITING = 'Your account is waiting for approval.';
 const QR_URL = `${environment.apiUrl}/api/me/qr`;
+const LATEST_URL = `${environment.apiUrl}/api/me/checkins/latest`;
 const NO_MEMBERSHIP_CODE = "You'll get your check-in code when you have a membership.";
 
 // What /api/auth/me answers for a member (change only what a test needs)
@@ -46,7 +47,8 @@ describe('MyCardPage', () => {
   });
 
   afterEach(() => {
-    backend.match(QR_URL); // the QR card's own request is tested in qr-card.spec.ts
+    backend.match(QR_URL); // the QR card's own requests are tested in qr-card.spec.ts
+    backend.match(LATEST_URL);
     backend.verify();
     localStorage.clear();
   });

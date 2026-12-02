@@ -1,5 +1,6 @@
 import {
   addRecent,
+  cardView,
   cameraProblem,
   CheckInAnswer,
   decideManual,
@@ -247,5 +248,40 @@ describe('isNewCheckIn', () => {
 
   it('ignores a broken time', () => {
     expect(isNewCheckIn('yesterday', opened, now)).toBe(false);
+  });
+});
+
+describe('cardView', () => {
+  const now = Date.parse('2026-12-02T23:30:00Z'); // 00:30 in Skopje
+  // Checked in at 00:14 in Skopje; the desk accepts a new check-in 2 hours later
+  const latest = {
+    checkedInAt: '2026-12-02T23:14:00Z',
+    method: 'QR' as const,
+    canCheckInAgainAt: '2026-12-03T01:14:00Z',
+  };
+
+  it('celebrates first, whatever else is true', () => {
+    expect(cardView({ celebrating: true, latest, now, showCode: true })).toBe('celebrate');
+  });
+
+  it('shows "You\'re in" until the member could check in again', () => {
+    expect(cardView({ celebrating: false, latest, now, showCode: false })).toBe('in');
+    const oneMsBefore = Date.parse(latest.canCheckInAgainAt) - 1;
+    expect(cardView({ celebrating: false, latest, now: oneMsBefore, showCode: false })).toBe('in');
+  });
+
+  it('brings the QR back by itself after 2 hours', () => {
+    const then = Date.parse(latest.canCheckInAgainAt); // exactly then: the desk accepts again
+    expect(cardView({ celebrating: false, latest, now: then, showCode: false })).toBe('qr');
+  });
+
+  it('shows the QR when the member asks for it', () => {
+    expect(cardView({ celebrating: false, latest, now, showCode: true })).toBe('qr');
+  });
+
+  it('shows the QR without a check-in, or without the time from an older backend', () => {
+    expect(cardView({ celebrating: false, latest: null, now, showCode: false })).toBe('qr');
+    const old = { checkedInAt: latest.checkedInAt, method: 'QR' as const };
+    expect(cardView({ celebrating: false, latest: old, now, showCode: false })).toBe('qr');
   });
 });

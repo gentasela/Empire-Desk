@@ -5,14 +5,16 @@ import {
   DestroyRef,
   DOCUMENT,
   inject,
+  ElementRef,
   input,
   output,
   signal,
+  viewChild,
 } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { create } from 'qrcode';
 import { Subscription } from 'rxjs';
-import { isNewCheckIn, timeInGym } from '../../../logic/checkin';
+import { cardView, isNewCheckIn, LatestCheckIn, timeInGym } from '../../../logic/checkin';
 import { LoadState } from '../../../logic/load-state';
 import { errorCode } from '../../../logic/membership';
 import {
@@ -82,6 +84,31 @@ export class QrCard {
   // While the green "✓ Checked in" is shown: its time ("18:05") and until when (phone clock, ms)
   protected readonly checkedIn = signal<{ time: string; until: number } | null>(null);
 
+  // The member's newest check-in (from the questions every 3 seconds); null = none yet
+  private readonly latest = signal<LatestCheckIn | null>(null);
+  // The member pressed "Show my code" while "You're in" was shown
+  private readonly showCode = signal(false);
+
+  // What the card shows: the green overlay, the calm "You're in", or the QR (logic/checkin.ts).
+  // now() moves every tick, so after 2 hours the QR comes back by itself.
+  protected readonly view = computed(() =>
+    cardView({
+      celebrating: this.checkedIn() !== null,
+      latest: this.latest(),
+      now: this.now(),
+      showCode: this.showCode(),
+    }),
+  );
+
+  // "00:14" for "You're in"
+  protected readonly latestTime = computed(() => {
+    const latest = this.latest();
+    return latest ? timeInGym(latest.checkedInAt) : '';
+  });
+
+  // The card's heading: gets the focus after "Show my code" (the button is gone then)
+  private readonly heading = viewChild.required<ElementRef<HTMLElement>>('heading');
+
   private timer?: ReturnType<typeof setInterval>;
   private request?: Subscription;
   private refreshing = false; // a background refresh is running
@@ -91,8 +118,8 @@ export class QrCard {
   private pollTimer?: ReturnType<typeof setInterval>;
   private pollRequest?: Subscription;
   private polling = false; // a question is on its way: don't ask again yet
-  // The newest check-in time already known (server clock). Set when the first code is shown,
-  // so check-ins from before the card opened are never celebrated. null = not yet.
+  // The newest check-in time already known. Set by the first answer, so a check-in from
+  // before the card opened is never celebrated (it shows "You're in" instead). null = no answer yet.
   private lastSeen: number | null = null;
 
   constructor() {
@@ -120,6 +147,12 @@ export class QrCard {
     this.load(true);
   }
 
+  // "Show my code": the QR comes back (e.g. the desk needs to scan again)
+  protected showMyCode(): void {
+    this.showCode.set(true);
+    this.heading().nativeElement.focus(); // the button disappears: keep the keyboard focus on the card
+  }
+
   // A value from the shown code, or 0 while there is none
   private whenReady(read: (code: ShownCode) => number): number {
     const state = this.state();
@@ -138,7 +171,6 @@ export class QrCard {
         this.refreshing = false;
         this.offset.set(clockOffset(answer.serverTime, Date.now())); // fix the phone's clock
         this.localNow.set(Date.now());
-        this.lastSeen ??= this.now(); // the first code: only check-ins after this moment count
 
         // The library only calculates the grid of squares; we draw it ourselves as SVG
         const grid = create(answer.code, { errorCorrectionLevel: 'M' }).modules;
@@ -213,6 +245,7 @@ export class QrCard {
 
   private startPolling(): void {
     this.stopPolling();
+    this.poll(); // at once: a check-in less than 2 hours old shows "You're in" right away
     this.pollTimer = setInterval(() => this.poll(), CHECKIN_POLL_MS);
   }
 
@@ -222,17 +255,24 @@ export class QrCard {
     this.polling = false;
   }
 
-  // Every 3 seconds: was I checked in? (only after the first code was shown, one question at a time)
+  // Every 3 seconds: was I checked in? (one question at a time)
   private poll(): void {
-    if (this.lastSeen === null || this.polling) return;
+    if (this.polling) return;
     this.polling = true;
     this.pollRequest = this.qr.myLatestCheckIn().subscribe({
       next: (latest) => {
         this.polling = false;
-        const lastSeen = this.lastSeen ?? 0;
+        this.latest.set(latest); // for "You're in" (and when the QR comes back)
+
+        if (this.lastSeen === null) {
+          // The first answer: whatever it is happened before the card opened. Remember it, don't celebrate.
+          this.lastSeen = latest ? Date.parse(latest.checkedInAt) : 0;
+          return;
+        }
         // The rule (logic/checkin.ts): newer than what we saw, and from the last 2 minutes
-        if (latest && isNewCheckIn(latest.checkedInAt, lastSeen, this.now())) {
+        if (latest && isNewCheckIn(latest.checkedInAt, this.lastSeen, this.now())) {
           this.lastSeen = Date.parse(latest.checkedInAt); // celebrate each check-in only once
+          this.showCode.set(false); // after the green overlay: "You're in", not the code
           this.showCheckedIn(timeInGym(latest.checkedInAt));
         }
       },
