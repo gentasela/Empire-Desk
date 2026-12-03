@@ -146,3 +146,61 @@
     </section>
   }
 }
+
+<!-- ---- "Tell me when it's quiet" (works logged out too) ---- -->
+<section class="watch" aria-labelledby="watch-title">
+  <h2 id="watch-title">{{ 'busy.watch.title' | translate }}</h2>
+
+  <!-- It's quiet: the banner (also when a notification was sent). role="alert": read at once. -->
+  @if (watcher.found(); as inside) {
+    <div class="banner" role="alert">
+      <p>
+        {{
+          'busy.watch.quietNow'
+            | translate: { count: inside, people: (peopleKey(inside) | translate) }
+        }}
+      </p>
+      <button type="button" class="button-outline" (click)="watcher.dismiss()">
+        {{ 'busy.watch.gotIt' | translate }}
+      </button>
+    </div>
+  }
+
+  @if (watcher.watch()) {
+    <!-- Watching: until when, how we'll tell, and Stop -->
+    <p role="status">{{ 'busy.watch.watching' | translate: { time: watchingUntil() } }}</p>
+    @if (watcher.notify() === 'blocked') {
+      <p class="muted">{{ 'busy.watch.blocked' | translate }}</p>
+    } @else if (watcher.notify() === 'unsupported') {
+      <p class="muted">{{ 'busy.watch.unsupported' | translate }}</p>
+    }
+    <button type="button" class="button-outline" (click)="watcher.stop()">
+      {{ 'busy.watch.stop' | translate }}
+    </button>
+  } @else {
+    @if (watcher.expired(); as hours) {
+      <p role="status">{{ expiredKey(hours) | translate: { count: hours } }}</p>
+    }
+    <p class="muted">{{ 'busy.watch.intro' | translate }}</p>
+
+    <!-- For how long: three radio buttons (arrow keys move between them) -->
+    <fieldset class="hours">
+      <legend>{{ 'busy.watch.forHowLong' | translate }}</legend>
+      @for (hours of watchHours; track hours) {
+        <label>
+          <input
+            type="radio"
+            name="watch-hours"
+            [value]="hours"
+            [checked]="chosenHours() === hours"
+            (change)="chosenHours.set(hours)"
+          />
+          {{ hoursKey(hours) | translate: { count: hours } }}
+        </label>
+      }
+    </fieldset>
+    <button type="button" (click)="watcher.start(chosenHours())">
+      {{ 'busy.watch.start' | translate }}
+    </button>
+  }
+</section>

@@ -395,6 +395,27 @@
       "FRIDAY": "Pre",
       "SATURDAY": "Sht",
       "SUNDAY": "Die"
+    },
+    "watch": {
+      "title": "Shmang turmën",
+      "intro": "Do të të njoftojmë sapo palestra të jetë e qetë.",
+      "forHowLong": "Ndiq për",
+      "hours": {
+        "one": "1 orë",
+        "many": "{{count}} orë"
+      },
+      "start": "Më njofto kur të jetë e qetë",
+      "watching": "Po ndjekim deri në {{time}}. Do të të njoftojmë kur të jetë e qetë.",
+      "stop": "Ndalo ndjekjen",
+      "quietNow": "Empire Gym është e qetë tani: {{count}} {{people}} 💪",
+      "gotIt": "Në rregull",
+      "expired": {
+        "one": "Asnjë moment i qetë në orën e fundit.",
+        "many": "Asnjë moment i qetë në {{count}} orët e fundit."
+      },
+      "blocked": "Njoftimet janë të bllokuara për këtë faqe. Për t'i lejuar, kliko ikonën e drynit pranë adresës dhe lejo Njoftimet. Deri atëherë do ta tregojmë këtu dhe në titullin e skedës.",
+      "unsupported": "Ky shfletues nuk mund të shfaqë njoftime, prandaj do ta tregojmë këtu dhe në titullin e skedës.",
+      "titlePrefix": "(E qetë!)"
     }
   },
   "stats": {

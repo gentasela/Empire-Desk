@@ -1,4 +1,4 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import {
   BusyAnswer,
@@ -13,7 +13,9 @@ import {
   WEEKDAYS,
 } from '../../logic/busy';
 import { timeInGym } from '../../logic/checkin';
+import { expiredKey, hoursKey, WATCH_HOURS, WatchHours } from '../../logic/quiet-watch';
 import { BusyFeed } from '../../shared/busy-feed';
+import { QuietWatcher } from '../../shared/quiet-watcher';
 
 // One cell of the forecast table: the rounded number and its color step (null = closed)
 interface Cell {
@@ -26,13 +28,27 @@ interface Cell {
 @Component({
   selector: 'app-busy-page',
   imports: [TranslatePipe], // translate in the template
-  providers: [BusyFeed], // this page's own feed: it stops when the page is left
+  // This page's own feed and quiet watcher: they stop when the page is left
+  providers: [BusyFeed, QuietWatcher],
   templateUrl: './busy.html',
   styleUrl: './busy.scss',
   host: { class: 'page' }, // normal page width (see styles.scss)
 })
 export class BusyPage {
   protected readonly feed = inject(BusyFeed);
+  protected readonly watcher = inject(QuietWatcher);
+
+  // "Tell me when it's quiet": the choices and the chosen one (2 hours at first)
+  protected readonly watchHours = WATCH_HOURS;
+  protected readonly chosenHours = signal<WatchHours>(2);
+  protected readonly hoursKey = hoursKey;
+  protected readonly expiredKey = expiredKey;
+
+  // "Watching until 20:15"
+  protected readonly watchingUntil = computed(() => {
+    const watch = this.watcher.watch();
+    return watch ? timeInGym(watch.until) : '';
+  });
 
   protected readonly weekdays = WEEKDAYS;
   protected readonly peopleKey = peopleKey;

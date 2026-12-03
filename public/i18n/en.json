@@ -395,6 +395,27 @@
       "FRIDAY": "Fri",
       "SATURDAY": "Sat",
       "SUNDAY": "Sun"
+    },
+    "watch": {
+      "title": "Avoid the crowd",
+      "intro": "We'll tell you as soon as the gym is quiet.",
+      "forHowLong": "Watch for the next",
+      "hours": {
+        "one": "1 hour",
+        "many": "{{count}} hours"
+      },
+      "start": "Tell me when it's quiet",
+      "watching": "Watching until {{time}}. We'll tell you when it's quiet.",
+      "stop": "Stop watching",
+      "quietNow": "Empire Gym is quiet now: {{count}} {{people}} 💪",
+      "gotIt": "Got it",
+      "expired": {
+        "one": "No quiet moment in the last hour.",
+        "many": "No quiet moment in the last {{count}} hours."
+      },
+      "blocked": "Notifications are blocked for this site. To allow them, click the lock icon next to the address and allow Notifications. Until then we'll show it here and in the tab title.",
+      "unsupported": "This browser can't show notifications, so we'll show it here and in the tab title.",
+      "titlePrefix": "(Quiet!)"
     }
   },
   "stats": {

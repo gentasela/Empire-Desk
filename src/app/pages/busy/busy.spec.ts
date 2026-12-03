@@ -280,3 +280,151 @@ describe('BusyPage', () => {
     expect(el.querySelector('thead th .visually-hidden')?.textContent).toBe('Час');
   });
 });
+
+describe('BusyPage: "Tell me when it\'s quiet"', () => {
+  let fixture: ComponentFixture<BusyPage>;
+  let el: HTMLElement;
+  let backend: HttpTestingController;
+  // Like a real browser: the answer also changes Notification.permission
+  const requestPermission = vi.fn(async () => {
+    (Notification as unknown as { permission: string }).permission = 'granted';
+    return 'granted';
+  });
+  const sent: string[] = [];
+
+  // Now: 18:15 in Skopje. A fake Notification that the member allows.
+  beforeEach(async () => {
+    vi.useFakeTimers({
+      toFake: ['setInterval', 'clearInterval', 'Date'],
+      now: Date.parse('2026-12-03T17:15:00Z'),
+    });
+    localStorage.clear();
+    sent.length = 0;
+    requestPermission.mockClear(); // (keeps the "allow" answer above)
+    vi.stubGlobal(
+      'Notification',
+      Object.assign(
+        class {
+          constructor(title: string) {
+            sent.push(title);
+          }
+        },
+        { permission: 'default', requestPermission },
+      ),
+    );
+    TestBed.configureTestingModule({
+      imports: [BusyPage],
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideTestTranslations()],
+    });
+    backend = TestBed.inject(HttpTestingController);
+  });
+
+  afterEach(() => {
+    fixture.destroy();
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+    localStorage.clear();
+    backend.match(BUSY_URL); // the page's own "right now" requests: tested above
+    backend.verify();
+  });
+
+  async function render(): Promise<void> {
+    fixture = TestBed.createComponent(BusyPage);
+    el = fixture.nativeElement;
+    await fixture.whenStable();
+  }
+
+  // Answer every open /api/busy request (the page's and the watcher's)
+  async function answerAll(inside: number, open = true): Promise<void> {
+    backend
+      .match(BUSY_URL)
+      .forEach((r) => r.flush(answer({ inside, open, updatedAt: new Date().toISOString() })));
+    await fixture.whenStable();
+  }
+
+  const section = () => el.querySelector('.watch') as HTMLElement;
+  const text = () => section().textContent?.replace(/\s+/g, ' ').trim() ?? '';
+  const button = (label: string) =>
+    [...section().querySelectorAll('button')].find(
+      (b) => b.textContent?.trim() === label,
+    ) as HTMLButtonElement;
+  async function click(label: string): Promise<void> {
+    button(label).click();
+    await fixture.whenStable();
+    await Promise.resolve(); // the permission question is async
+    await fixture.whenStable();
+  }
+
+  it('offers 1, 2 or 4 hours and the button, without asking anything on page load', async () => {
+    await render();
+    expect(section().querySelector('legend')?.textContent).toContain('Watch for the next');
+    const radios = [...section().querySelectorAll('input[type="radio"]')] as HTMLInputElement[];
+    expect(radios.map((r) => r.parentElement?.textContent?.trim())).toEqual([
+      '1 hour',
+      '2 hours',
+      '4 hours',
+    ]);
+    expect(radios[1].checked).toBe(true); // 2 hours at first
+    expect(button("Tell me when it's quiet")).toBeTruthy();
+    expect(requestPermission).not.toHaveBeenCalled();
+  });
+
+  it('shows "Watching until …" and a Stop button while watching', async () => {
+    await render();
+    const oneHour = section().querySelector('input[value="1"]') as HTMLInputElement;
+    oneHour.checked = true;
+    oneHour.dispatchEvent(new Event('change'));
+    await click("Tell me when it's quiet");
+    expect(requestPermission).toHaveBeenCalledTimes(1); // asked only now, after the click
+    expect(section().querySelector('[role="status"]')?.textContent).toContain(
+      'Watching until 19:15.',
+    );
+    expect(button('Stop watching')).toBeTruthy();
+
+    await click('Stop watching');
+    expect(button("Tell me when it's quiet")).toBeTruthy(); // back to the choices
+  });
+
+  it('shows the banner (and sends the notification) when it is quiet', async () => {
+    await render();
+    await click("Tell me when it's quiet");
+    await answerAll(6);
+    expect(sent).toEqual(['Empire Gym is quiet now: 6 people inside 💪']);
+    const banner = section().querySelector('[role="alert"]');
+    expect(banner?.textContent).toContain('Empire Gym is quiet now: 6 people inside 💪');
+    await click('Got it');
+    expect(section().querySelector('[role="alert"]')).toBeNull();
+  });
+
+  it('explains how to allow blocked notifications, and still watches', async () => {
+    // The member clicks "Block" when the browser asks
+    requestPermission.mockImplementationOnce(async () => {
+      (Notification as unknown as { permission: string }).permission = 'denied';
+      return 'denied';
+    });
+    await render();
+    await click("Tell me when it's quiet");
+    expect(text()).toContain('Notifications are blocked for this site.');
+    expect(text()).toContain('Watching until 20:15.');
+  });
+
+  it('says when no quiet moment came in time', async () => {
+    localStorage.setItem(
+      'empire-desk.quiet-watch',
+      JSON.stringify({ until: Date.now() - 1000, hours: 2 }),
+    );
+    await render();
+    expect(text()).toContain('No quiet moment in the last 2 hours.');
+    expect(button("Tell me when it's quiet")).toBeTruthy(); // can start again
+  });
+
+  it('works in Albanian and Macedonian', async () => {
+    TestBed.inject(TranslateService).use('sq');
+    await render();
+    expect(button('Më njofto kur të jetë e qetë')).toBeTruthy();
+    TestBed.inject(TranslateService).use('mk');
+    await fixture.whenStable();
+    expect(button('Кажи ми кога е мирно')).toBeTruthy();
+    expect(text()).toContain('4 часа');
+  });
+});
