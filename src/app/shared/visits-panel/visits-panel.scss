@@ -1,0 +1,146 @@
+@use 'variables' as *;
+
+:host {
+  display: block;
+}
+
+.visits {
+  max-width: 36rem;
+  padding: $space-6;
+  border: 1px solid $color-border;
+  border-radius: $radius-lg;
+  background: $color-surface;
+
+  h2 {
+    font-size: $font-size-lg;
+  }
+
+  p {
+    margin: 0;
+  }
+}
+
+.muted {
+  color: $color-text-muted;
+}
+
+// ---- The streak ----
+
+.summary {
+  margin-bottom: $space-6;
+}
+
+// "🔥 4 weeks": big serif number, like the cards on /stats
+.streak {
+  font-family: $font-serif;
+  font-size: $font-size-xl;
+  line-height: 1.1;
+  color: $color-gold;
+}
+
+.start {
+  font-size: 1.25rem;
+}
+
+.facts {
+  display: grid;
+  gap: $space-1;
+  margin: $space-3 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+// ---- The calendar ----
+
+.calendar-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $space-2;
+  margin-bottom: $space-2;
+}
+
+.month {
+  margin: 0;
+  font-size: $font-size-lg;
+  text-align: center;
+}
+
+// ‹ ›: round outlined buttons, big enough to tap
+.month-button {
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: $color-gold;
+  font-size: $font-size-lg;
+  line-height: 1;
+}
+
+.calendar {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 3px;
+  table-layout: fixed; // 7 equal columns, also on a narrow phone
+
+  th {
+    color: $color-text-muted;
+    font-size: $font-size-xs;
+    font-weight: $weight-semibold;
+  }
+
+  td {
+    height: 2.75rem;
+    border-radius: $radius-sm;
+    text-align: center;
+    vertical-align: middle;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.day-number {
+  display: block;
+  line-height: 1.2;
+}
+
+// A visited day: gold background AND a ✓ (not color alone)
+.visited {
+  background: rgba($color-gold, 0.25);
+  color: $color-text;
+}
+
+.mark {
+  display: block;
+  color: $color-gold;
+  font-size: $font-size-xs;
+  line-height: 1;
+}
+
+// Today: a gold ring
+.today {
+  outline: 2px solid $color-gold;
+  outline-offset: -2px;
+  font-weight: $weight-semibold;
+}
+
+// ---- The compact version (member page) ----
+
+.small {
+  .streak {
+    font-size: $font-size-lg;
+  }
+
+  .summary {
+    margin-bottom: $space-4;
+  }
+
+  .month {
+    font-size: $font-size-md;
+  }
+
+  .calendar td {
+    height: 2.25rem;
+    font-size: $font-size-sm;
+  }
+}

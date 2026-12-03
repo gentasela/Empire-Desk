@@ -43,6 +43,8 @@ describe('MemberDetailPage', () => {
   });
 
   afterEach(() => {
+    // The visits panel's own request is tested in visits-panel.spec.ts
+    backend.match((request) => request.url.endsWith('/visit-days'));
     backend.verify();
     localStorage.clear();
   });

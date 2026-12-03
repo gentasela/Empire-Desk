@@ -461,5 +461,30 @@
     "email": "Email",
     "noPhone": "Pa telefon",
     "saveError": "Kujtesa nuk u ruajt. Hape përsëri për ta provuar."
+  },
+  "visits": {
+    "title": "Vizitat e tua",
+    "memberTitle": "Vizitat",
+    "loading": "Duke ngarkuar vizitat…",
+    "error": "Vizitat nuk u ngarkuan.",
+    "streakLabel": "Seria javore",
+    "weeks": {
+      "one": "javë",
+      "many": "javë"
+    },
+    "startStreak": "{{goal}} vizita këtë javë nisin një seri 💪",
+    "thisWeek": "{{count}} nga {{goal}} vizita këtë javë",
+    "count": {
+      "one": "1 vizitë këtë muaj",
+      "many": "{{count}} vizita këtë muaj"
+    },
+    "longest": "Seria më e gjatë: {{count}} {{weeks}}",
+    "day": {
+      "none": "{{date}}, asnjë vizitë",
+      "one": "{{date}}, 1 vizitë",
+      "many": "{{date}}, {{count}} vizita"
+    },
+    "previous": "Muaji i kaluar",
+    "next": "Muaji tjetër"
   }
 }

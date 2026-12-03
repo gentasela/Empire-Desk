@@ -8,6 +8,7 @@ import { dateInGym, formatMonthYear } from '../../logic/membership';
 import { formatPhone, initials, parseMemberId, whatsappLink } from '../../logic/members';
 import { LanguageService } from '../../shared/language.service';
 import { MembershipBadge } from '../../shared/membership-badge/membership-badge';
+import { VisitsPanel } from '../../shared/visits-panel/visits-panel';
 import { Member, MembersService } from '../../shared/members.service';
 import { MembershipSection } from './membership-section/membership-section';
 
@@ -17,7 +18,7 @@ type DetailState = LoadState<Member> | { status: 'notFound' };
 // One member: photo (or initials), name, email, phone as a WhatsApp link
 @Component({
   selector: 'app-member-detail-page',
-  imports: [RouterLink, TranslatePipe, MembershipSection, MembershipBadge], // used in the template
+  imports: [RouterLink, TranslatePipe, MembershipSection, MembershipBadge, VisitsPanel], // used in the template
   templateUrl: './member-detail.html',
   styleUrl: './member-detail.scss',
   host: { class: 'page' }, // normal page width (see styles.scss)

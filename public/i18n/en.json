@@ -461,5 +461,30 @@
     "email": "Email",
     "noPhone": "No phone",
     "saveError": "Couldn't save the reminder. Open it again to try once more."
+  },
+  "visits": {
+    "title": "Your visits",
+    "memberTitle": "Visits",
+    "loading": "Loading visits…",
+    "error": "Couldn't load the visits.",
+    "streakLabel": "Weekly streak",
+    "weeks": {
+      "one": "week",
+      "many": "weeks"
+    },
+    "startStreak": "{{goal}} visits this week start a streak 💪",
+    "thisWeek": "{{count}} of {{goal}} visits this week",
+    "count": {
+      "one": "1 visit this month",
+      "many": "{{count}} visits this month"
+    },
+    "longest": "Longest streak: {{count}} {{weeks}}",
+    "day": {
+      "none": "{{date}}, no visits",
+      "one": "{{date}}, 1 visit",
+      "many": "{{date}}, {{count}} visits"
+    },
+    "previous": "Previous month",
+    "next": "Next month"
   }
 }

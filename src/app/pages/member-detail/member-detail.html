@@ -111,6 +111,9 @@
 
       <!-- Status, end date and (for the OWNER) the history -->
       <app-membership-section [member]="member" (changed)="refresh()" />
+
+      <!-- The member's weekly streak and visit calendar (compact) -->
+      <app-visits-panel class="visits-panel" [memberId]="member.id" size="small" />
     </div>
   }
 }

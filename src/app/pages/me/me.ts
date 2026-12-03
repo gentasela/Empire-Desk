@@ -7,6 +7,7 @@ import { hasQrCode, qrBlockedKey } from '../../logic/qr';
 import { AuthService, MyMembership } from '../../shared/auth.service';
 import { LanguageService } from '../../shared/language.service';
 import { MembershipBadge } from '../../shared/membership-badge/membership-badge';
+import { VisitsPanel } from '../../shared/visits-panel/visits-panel';
 import { QrCard } from './qr-card/qr-card';
 
 // The member's own page.
@@ -15,7 +16,7 @@ import { QrCard } from './qr-card/qr-card';
 //   then the live QR card (ACTIVE / EXPIRING) or why there is no code right now.
 @Component({
   selector: 'app-me-page',
-  imports: [TranslatePipe, MembershipBadge, QrCard], // used in the template
+  imports: [TranslatePipe, MembershipBadge, QrCard, VisitsPanel], // used in the template
   host: { class: 'page' }, // normal page width (see styles.scss)
   templateUrl: './me.html',
   styleUrl: './me.scss',

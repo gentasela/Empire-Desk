@@ -1,0 +1,114 @@
+<section class="visits" [class.small]="size() === 'small'" aria-labelledby="visits-title">
+  <h2 id="visits-title">
+    {{ (memberId() === null ? 'visits.title' : 'visits.memberTitle') | translate }}
+  </h2>
+
+  @switch (state().status) {
+    @case ('loading') {
+      <p class="muted" role="status">{{ 'visits.loading' | translate }}</p>
+    }
+
+    @case ('error') {
+      <div role="alert">
+        <p>{{ 'visits.error' | translate }}</p>
+        <button type="button" class="button-outline" (click)="load()">
+          {{ 'members.retry' | translate }}
+        </button>
+      </div>
+    }
+
+    @case ('ready') {
+      <!-- ---- The streak and this week / this month ---- -->
+      <div class="summary">
+        @if (streak() > 0) {
+          <p class="streak">
+            <span aria-hidden="true">🔥</span>
+            {{ streak() }} {{ weeksKey(streak()) | translate }}
+          </p>
+          <p class="label">{{ 'visits.streakLabel' | translate }}</p>
+        } @else {
+          <!-- No streak yet: a friendly push instead of a sad 0 -->
+          <p class="start">{{ 'visits.startStreak' | translate: { goal } }}</p>
+        }
+
+        <ul class="facts">
+          <li>{{ 'visits.thisWeek' | translate: { count: thisWeek(), goal } }}</li>
+          <li>{{ visitsKey(thisMonthCount()) | translate: { count: thisMonthCount() } }}</li>
+          @if (longest() > streak()) {
+            <li class="muted">
+              {{
+                'visits.longest'
+                  | translate: { count: longest(), weeks: (weeksKey(longest()) | translate) }
+              }}
+            </li>
+          }
+        </ul>
+      </div>
+
+      <!-- ---- The month calendar ---- -->
+      <div class="calendar-head">
+        <button
+          type="button"
+          class="month-button"
+          [disabled]="!canGoBack()"
+          [attr.aria-label]="'visits.previous' | translate"
+          (click)="previousMonth()"
+        >
+          <span aria-hidden="true">‹</span>
+        </button>
+        <!-- aria-live: screen readers hear the new month after ‹ or › -->
+        <h3 id="visits-month" class="month" aria-live="polite">{{ monthTitle() }}</h3>
+        <button
+          type="button"
+          class="month-button"
+          [disabled]="!canGoForward()"
+          [attr.aria-label]="'visits.next' | translate"
+          (click)="nextMonth()"
+        >
+          <span aria-hidden="true">›</span>
+        </button>
+      </div>
+
+      <!-- A real table: weekday headers, one row per week. Every day has a text label
+           ("3 December 2026, 1 visit"); a visited day also gets a ✓, not color only. -->
+      <table class="calendar" aria-labelledby="visits-month">
+        <thead>
+          <tr>
+            @for (day of weekdays; track day) {
+              <th scope="col">
+                <span aria-hidden="true">{{ 'busy.daysShort.' + day | translate }}</span>
+                <span class="visually-hidden">{{ 'busy.days.' + day | translate }}</span>
+              </th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (week of weeks(); track $index) {
+            <tr>
+              @for (cell of week; track $index) {
+                @if (cell) {
+                  <td
+                    [class.visited]="cell.visits > 0"
+                    [class.today]="cell.isToday"
+                    [attr.aria-current]="cell.isToday ? 'date' : null"
+                  >
+                    <span class="day-number" aria-hidden="true">{{ cell.dayNumber }}</span>
+                    @if (cell.visits > 0) {
+                      <span class="mark" aria-hidden="true">✓</span>
+                    }
+                    <span class="visually-hidden">
+                      {{ cell.labelKey | translate: { date: cell.labelDate, count: cell.visits } }}
+                    </span>
+                  </td>
+                } @else {
+                  <!-- Before the 1st / after the last day: empty -->
+                  <td class="empty"></td>
+                }
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  }
+</section>

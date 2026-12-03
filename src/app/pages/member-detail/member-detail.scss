@@ -126,3 +126,8 @@
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); // membership a bit wider (history)
   }
 }
+
+// Space above the visits panel
+.visits-panel {
+  margin-top: $space-8;
+}
