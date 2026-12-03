@@ -51,7 +51,6 @@ $radius-md: 4px; // small cards
 $radius-lg: 8px; // big cards (QR card)
 
 // ---- Screen sizes (for @media) ----
+$breakpoint-small: 360px; // below: very narrow phones (320px), the header shows only the logo
 $breakpoint-tablet: 768px; // front-desk tablet and bigger
 $breakpoint-desktop: 1024px; // owner on a laptop
-// Header links in one row only from here: the Macedonian menu needs about 1240px
-$breakpoint-nav: 1280px;

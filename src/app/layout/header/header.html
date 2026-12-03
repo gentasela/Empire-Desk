@@ -1,12 +1,12 @@
-<header class="header" [class.menu-open]="menuOpen()">
+<header #bar class="header" [class.compact]="compact()" [class.menu-open]="menuOpen()">
   <!-- Brand: logo + name, links back to the start page -->
-  <a class="brand" routerLink="/">
+  <a #brand class="brand" routerLink="/">
     <!-- alt="" because the text next to it already says the name (decoration only) -->
     <img class="brand-logo" src="empire-logo-mark.png" alt="" width="73" height="40" />
-    <span>Empire <span class="brand-gold">Gym</span></span>
+    <span class="brand-name">Empire <span class="brand-gold">Gym</span></span>
   </a>
 
-  <!-- Menu button: only visible on phones -->
+  <!-- Menu button: only when the links don't fit in one row (measured) -->
   <button
     type="button"
     class="menu-button"
@@ -17,28 +17,7 @@
     {{ 'header.menu' | translate }}
   </button>
 
-  <!-- Language switch. On phones it is inside the opened menu,
-       on bigger screens always visible. -->
-  <div class="lang" role="group" [attr.aria-label]="'header.language' | translate">
-    @for (lang of languages; track lang.code; let last = $last) {
-      <!-- aria-pressed tells screen readers which language is chosen -->
-      <button
-        type="button"
-        class="lang-button"
-        [attr.aria-pressed]="languageService.language() === lang.code"
-        (click)="languageService.use(lang.code)"
-      >
-        {{ lang.short }}
-        <!-- Full name for screen readers, in that language -->
-        <span class="visually-hidden" [attr.lang]="lang.code">{{ lang.name }}</span>
-      </button>
-      @if (!last) {
-        <span class="lang-dot" aria-hidden="true">·</span>
-      }
-    }
-  </div>
-
-  <!-- Main navigation; on phones it's shown only when the menu is open -->
+  <!-- Main navigation: in the row, or in the panel under the "Menu" button -->
   <nav id="main-nav" class="nav" [attr.aria-label]="'header.mainNav' | translate">
     <ul>
       @for (link of visibleLinks(); track link.path) {
@@ -54,20 +33,7 @@
           </a>
         </li>
       }
-
-      @if (auth.user(); as user) {
-        <!-- Logged in: who you are + Log out -->
-        <li class="account">
-          <span class="account-email">
-            <span class="visually-hidden">{{ 'header.loggedInAs' | translate }}</span>
-            {{ user.email }}
-          </span>
-          <button type="button" class="logout" (click)="logout()">
-            {{ 'nav.logout' | translate }}
-          </button>
-        </li>
-      } @else {
-        <!-- Logged out: Log in link -->
+      @if (!auth.user()) {
         <li>
           <a
             routerLink="/login"
@@ -81,4 +47,107 @@
       }
     </ul>
   </nav>
+
+  @if (auth.user(); as user) {
+    <!-- Logged in: the account circle. Its menu has the email, the languages and Log out. -->
+    <div #account class="account">
+      <button
+        #accountButton
+        type="button"
+        class="account-button"
+        aria-haspopup="menu"
+        aria-controls="account-menu"
+        [attr.aria-expanded]="accountOpen()"
+        (click)="toggleAccount()"
+        (keydown)="onAccountButtonKey($event)"
+      >
+        <!-- The letters are for the eyes; screen readers hear "Account: email" -->
+        <span aria-hidden="true">{{ initials() }}</span>
+        <span class="visually-hidden">{{ 'header.account' | translate }}: {{ user.email }}</span>
+      </button>
+
+      @if (accountOpen()) {
+        <!-- A real menu: arrow keys move, Esc closes. The email is its name (aria-labelledby). -->
+        <div
+          #accountMenu
+          id="account-menu"
+          class="account-menu"
+          role="menu"
+          aria-labelledby="account-email"
+          (keydown)="onAccountMenuKey($event)"
+        >
+          <p id="account-email" class="account-email" role="none">{{ user.email }}</p>
+
+          <div
+            class="menu-languages"
+            role="group"
+            [attr.aria-label]="'header.language' | translate"
+          >
+            @for (lang of languages; track lang.code) {
+              <!-- menuitemradio + aria-checked: one of three is chosen -->
+              <button
+                type="button"
+                class="menu-language"
+                role="menuitemradio"
+                tabindex="-1"
+                [attr.aria-checked]="languageService.language() === lang.code"
+                (click)="chooseLanguage(lang.code)"
+              >
+                <span aria-hidden="true">{{ lang.short }}</span>
+                <span class="visually-hidden" [attr.lang]="lang.code">{{ lang.name }}</span>
+              </button>
+            }
+          </div>
+
+          <div class="menu-separator" role="separator"></div>
+
+          <button
+            type="button"
+            class="menu-item logout"
+            role="menuitem"
+            tabindex="-1"
+            (click)="logout()"
+          >
+            {{ 'nav.logout' | translate }}
+          </button>
+        </div>
+      }
+    </div>
+  } @else {
+    <!-- Logged out: the language switch stays in the bar (in the panel when collapsed) -->
+    <div class="lang" role="group" [attr.aria-label]="'header.language' | translate">
+      @for (lang of languages; track lang.code; let last = $last) {
+        <!-- aria-pressed tells screen readers which language is chosen -->
+        <button
+          type="button"
+          class="lang-button"
+          [attr.aria-pressed]="languageService.language() === lang.code"
+          (click)="languageService.use(lang.code)"
+        >
+          {{ lang.short }}
+          <!-- Full name for screen readers, in that language -->
+          <span class="visually-hidden" [attr.lang]="lang.code">{{ lang.name }}</span>
+        </button>
+        @if (!last) {
+          <span class="lang-dot" aria-hidden="true">·</span>
+        }
+      }
+    </div>
+  }
+
+  <!-- An invisible copy of the links (and the languages when logged out), always in the
+       one-row size: header.ts measures it to know if the row fits in the current language.
+       aria-hidden and not links: nobody can see, hear or reach it. -->
+  <!-- (The zero-size box around it stops it from making the page scroll sideways on phones.) -->
+  <div class="measure-box" aria-hidden="true">
+    <div #measure class="measure">
+      @for (link of visibleLinks(); track link.path) {
+        <span class="measure-link">{{ link.labelKey | translate }}</span>
+      }
+      @if (!auth.user()) {
+        <span class="measure-link">{{ 'nav.login' | translate }}</span>
+        <span class="measure-lang">AL · MK · EN</span>
+      }
+    </div>
+  </div>
 </header>

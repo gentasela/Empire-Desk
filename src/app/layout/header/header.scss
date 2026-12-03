@@ -1,8 +1,10 @@
 @use 'variables' as *;
 
-// Bar layout. Phones: brand + menu button, the open menu shows languages and links below.
-// Bigger screens: brand, links, languages in one row.
+// Bar layout. When everything fits: brand, links, languages / account circle in one row.
+// When it doesn't (measured in header.ts, class "compact"): brand + Menu button + account
+// circle, and the opened panel shows the languages and links below.
 .header {
+  position: relative; // the invisible measuring copy is placed inside it
   display: flex;
   flex-wrap: wrap; // on phones the open nav drops to its own row
   align-items: center;
@@ -41,17 +43,13 @@
   width: auto;
 }
 
-// EN · MK · AL: small text buttons, no box.
-// Phones: hidden until the menu is opened, then on its own row
+// ---- Language switch (logged out). Logged in, it's in the account menu. ----
+
+// AL · MK · EN: small text buttons, no box
 .lang {
-  display: none;
+  display: flex;
   align-items: center;
   gap: $space-1;
-  width: 100%;
-}
-
-.menu-open .lang {
-  display: flex;
 }
 
 .lang-button {
@@ -80,38 +78,26 @@
   color: $color-text-muted;
 }
 
-// Menu button: outlined, not filled, so it looks lighter than real actions
-.menu-button {
-  padding: $space-2 $space-4;
-  background: transparent;
-  color: $color-gold;
-}
-
-// Phones: nav is hidden until the menu is opened, then full width
-.nav {
-  display: none;
-  width: 100%;
-}
-
-.menu-open .nav {
-  display: block;
-}
+// ---- Navigation links ----
 
 .nav {
   ul {
+    display: flex;
+    gap: $space-2;
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
   a {
-    display: block; // big tap target on phones
+    display: block;
     padding: $space-3 $space-2;
     color: $color-text;
     font-size: $font-size-xs;
     letter-spacing: 0.2em;
     text-transform: uppercase;
     text-decoration: none;
+    white-space: nowrap; // in the row a link never breaks onto two lines
 
     &:hover {
       color: $color-gold-hover;
@@ -125,38 +111,235 @@
   }
 }
 
-// Logged in: email (muted) + "Log out" in one row
+// Menu button: outlined, not filled, so it looks lighter than real actions.
+// Hidden while everything fits in one row.
+.menu-button {
+  display: none;
+  padding: $space-2 $space-4;
+  background: transparent;
+  color: $color-gold;
+}
+
+// ---- Collapsed ("compact"): the links don't fit in one row ----
+// Row 1: brand · Menu button · account circle. Open panel: languages, then the links.
+
+.compact {
+  .menu-button {
+    display: inline-block;
+  }
+
+  .account {
+    order: 1; // stays in the first row, after the Menu button
+  }
+
+  .lang,
+  .nav {
+    display: none; // hidden until the panel is opened
+    width: 100%;
+  }
+
+  .lang {
+    order: 2;
+  }
+
+  .nav {
+    order: 3;
+
+    ul {
+      display: block; // one link under the other
+    }
+
+    a {
+      white-space: normal;
+    }
+  }
+
+  &.menu-open .lang {
+    display: flex;
+  }
+
+  &.menu-open .nav {
+    display: block;
+  }
+}
+
+// ---- Account circle and its menu (logged in) ----
+
 .account {
+  position: relative; // the menu is placed under the circle
+}
+
+// The initials in a gold ring (like the members' circles)
+.account-button {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: $space-2;
-  padding: $space-2;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  border: 1px solid $color-gold;
+  border-radius: 50%;
+  background: transparent;
+  color: $color-gold;
+  font-family: $font-serif;
+  font-size: $font-size-md;
+  letter-spacing: 0.05em;
+
+  &:hover,
+  &[aria-expanded='true'] {
+    background: $color-gold;
+    color: $color-on-gold;
+  }
+}
+
+.account-menu {
+  position: absolute;
+  top: calc(100% + #{$space-2});
+  right: 0;
+  z-index: 20; // above the page
+  min-width: 15rem;
+  padding: $space-3 0;
+  border: 1px solid $color-border;
+  border-radius: $radius-md;
+  background: $color-surface;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
 }
 
 .account-email {
+  margin: 0;
+  padding: 0 $space-4 $space-3;
   color: $color-text-muted;
   font-size: $font-size-sm;
-  overflow-wrap: anywhere; // a long email may break instead of widening the page
+  overflow-wrap: anywhere; // a long email may break instead of widening the menu
 }
 
-// A real <button> (it does something), styled like the links next to it
-.logout {
-  padding: $space-1 $space-2;
+// AL · MK · EN as three menu items in one row
+.menu-languages {
+  display: flex;
+  gap: $space-2;
+  padding: 0 $space-3;
+}
+
+.menu-language {
+  padding: $space-2 $space-2;
   border: none;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: $color-text-muted;
+  font-size: $font-size-xs;
+  letter-spacing: 0.2em;
+
+  &:hover,
+  &:focus-visible {
+    background: transparent;
+    color: $color-text;
+  }
+
+  // Chosen language: gold and underlined (not color alone)
+  &[aria-checked='true'] {
+    color: $color-gold;
+    border-bottom-color: $color-gold;
+  }
+}
+
+.menu-separator {
+  margin: $space-3 0;
+  border-top: 1px solid $color-border;
+}
+
+// "Log out": a full-width row, styled like the links
+.menu-item {
+  display: block;
+  width: 100%;
+  padding: $space-2 $space-4;
+  border: none;
+  border-radius: 0;
   background: transparent;
   color: $color-gold;
   font-size: $font-size-xs;
   font-weight: $weight-regular;
   letter-spacing: 0.2em;
+  text-align: left;
 
-  &:hover {
-    background: transparent;
+  &:hover,
+  &:focus-visible {
+    background: $color-bg;
     color: $color-gold-hover;
   }
 }
 
-// Tablet and bigger: full-size brand (the links still use the menu button)
+// ---- The invisible measuring copy (see header.ts) ----
+
+// A box of size 0 that hides what sticks out: the copy inside can be wider than a phone
+// screen, and without this the whole page could scroll sideways. It is still measurable.
+.measure-box {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+// The SAME font, spacing and padding as the links in the row, so its width is theirs
+.measure {
+  display: flex;
+  gap: $space-2; // like .nav ul
+  width: max-content; // as wide as its content, never squeezed
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.measure-link,
+.measure-lang {
+  padding: $space-3 $space-2; // like .nav a
+  font-size: $font-size-xs;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.measure-lang {
+  margin-left: $space-4; // the bar's gap between the links and the languages
+}
+
+// ---- Phones: a tighter first row, so brand · Menu · account circle fit next to each other ----
+
+@media (max-width: $breakpoint-tablet - 1px) {
+  .header {
+    column-gap: $space-2;
+  }
+
+  .brand {
+    font-size: $font-size-md;
+    letter-spacing: 0.1em;
+  }
+
+  .menu-button {
+    padding: $space-2 $space-3;
+  }
+
+  .account-button {
+    width: 2.25rem;
+    height: 2.25rem;
+  }
+}
+
+// Very narrow phones (320px): only the logo. The name stays for screen readers
+// (the same trick as .visually-hidden), so the link still says "Empire Gym".
+@media (max-width: $breakpoint-small - 1px) {
+  .brand-name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+// Tablet and bigger: full-size brand
 @media (min-width: $breakpoint-tablet) {
   .brand {
     gap: $space-3;
@@ -166,35 +349,5 @@
 
   .brand-logo {
     height: 40px;
-  }
-}
-
-// Wide screens: no menu button, links and languages always visible in one row.
-// Not earlier, because the longest translation (Macedonian) needs about 1240px.
-// "order" puts the language switch at the far right; in the HTML it comes
-// before the nav so the menu reads: menu button → languages → links.
-@media (min-width: $breakpoint-nav) {
-  .menu-button {
-    display: none;
-  }
-
-  .nav {
-    display: block;
-    width: auto;
-
-    ul {
-      display: flex;
-      gap: $space-2;
-    }
-
-    a {
-      white-space: nowrap; // a link never breaks onto two lines
-    }
-  }
-
-  .lang {
-    display: flex;
-    width: auto;
-    order: 1;
   }
 }
