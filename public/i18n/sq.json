@@ -374,7 +374,8 @@
       "closed": "Mbyllur",
       "legend": "Çfarë tregojnë ngjyrat",
       "quietest": "Koha më e qetë sot: {{time}}",
-      "notEnough": "Ende nuk ka të dhëna të mjaftueshme, parashikimi shfaqet pas javës së parë."
+      "notEnough": "Ende nuk ka të dhëna të mjaftueshme, parashikimi shfaqet pas javës së parë.",
+      "now": "tani"
     },
     "card": {
       "loading": "Duke kontrolluar…"
@@ -417,6 +418,21 @@
       "blocked": "Njoftimet janë të bllokuara për këtë faqe. Për t'i lejuar, kliko ikonën e drynit pranë adresës dhe lejo Njoftimet. Deri atëherë do ta tregojmë këtu dhe në titullin e skedës.",
       "unsupported": "Ky shfletues nuk mund të shfaqë njoftime, prandaj do ta tregojmë këtu dhe në titullin e skedës.",
       "titlePrefix": "(E qetë!)"
+    },
+    "compare": {
+      "LESS": "Më pak e ngarkuar se zakonisht",
+      "USUAL": "Si zakonisht",
+      "MORE": "Më e ngarkuar se zakonisht",
+      "usually": "{{days}} në {{time}} zakonisht ka {{count}} {{people}}.",
+      "days": {
+        "MONDAY": "Të hënave",
+        "TUESDAY": "Të martave",
+        "WEDNESDAY": "Të mërkurave",
+        "THURSDAY": "Të enjteve",
+        "FRIDAY": "Të premteve",
+        "SATURDAY": "Të shtunave",
+        "SUNDAY": "Të dielave"
+      }
     }
   },
   "stats": {

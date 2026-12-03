@@ -185,6 +185,65 @@ describe('BusyPage', () => {
     expect(backend.match(BUSY_URL).length).toBe(0);
   });
 
+  // ---- Compared with a usual day ----
+  // The test forecast: Wednesday 13:00 usually 20 people, 14:00 usually 2.6
+
+  it('says "Busier than usual" and what is usual now', async () => {
+    await flush(answer({ inside: 12 })); // Wednesday 14:05: 12 inside, 2.6 usual
+    expect(text('.usual .compare')).toBe('Busier than usual');
+    expect(el.querySelector('.usual .compare')?.classList).toContain('compare-MORE');
+    expect(text('.usual .muted')).toBe('Wednesdays at 14:00 usually have 3 people inside.');
+  });
+
+  it('says "About as usual" for small differences', async () => {
+    await flush(answer({ inside: 4 })); // 4 vs 2.6: within the margin of 2
+    expect(text('.usual .compare')).toBe('About as usual');
+  });
+
+  it('says "Less busy than usual"', async () => {
+    await flush(answer({ inside: 12, updatedAt: '2026-12-02T12:05:00Z' })); // Wednesday 13:05: 20 usual
+    expect(text('.usual .compare')).toBe('Less busy than usual');
+    expect(text('.usual .muted')).toBe('Wednesdays at 13:00 usually have 20 people inside.');
+  });
+
+  it('compares only when the gym is open and the forecast has data', async () => {
+    await flush(answer({ open: false, inside: 0, updatedAt: '2026-12-02T21:30:00Z' }));
+    expect(el.querySelector('.usual')).toBeNull(); // closed
+  });
+
+  it('does not compare in the first week (no forecast yet)', async () => {
+    await flush(answer({}, 0));
+    expect(el.querySelector('.usual')).toBeNull();
+  });
+
+  it('does not compare in an hour without a forecast value', async () => {
+    // Open (the backend says so), but at 09:30 the forecast has no value
+    await flush(answer({ updatedAt: '2026-12-02T08:30:00Z' }));
+    expect(el.querySelector('.usual')).toBeNull();
+  });
+
+  it("marks the current hour in today's column", async () => {
+    await flush(answer()); // Wednesday 14:05
+    const now = el.querySelectorAll('td.now');
+    expect(now.length).toBe(1);
+    const row = now[0].closest('tr');
+    expect(row?.querySelector('th')?.textContent?.trim()).toBe('14:00');
+    expect(now[0].classList).toContain('today');
+    expect(now[0].querySelector('.visually-hidden')?.textContent).toBe('(now)');
+  });
+
+  it('compares in Albanian and Macedonian too', async () => {
+    const translate = TestBed.inject(TranslateService);
+    translate.use('sq');
+    await flush(answer({ inside: 12 }));
+    expect(text('.usual .compare')).toBe('Më e ngarkuar se zakonisht');
+    expect(text('.usual .muted')).toBe('Të mërkurave në 14:00 zakonisht ka 3 persona brenda.');
+    translate.use('mk');
+    await fixture.whenStable();
+    expect(text('.usual .compare')).toBe('Пополно од вообичаено');
+    expect(text('.usual .muted')).toBe('Во среда во 14:00 обично има 3 луѓе внатре.');
+  });
+
   // ---- The forecast table ----
 
   it('is a real table with a caption, weekday and hour headers', async () => {

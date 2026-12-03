@@ -140,3 +140,30 @@ export function nextOpening(
 export function peopleKey(count: number): string {
   return count === 1 ? 'busy.people.one' : 'busy.people.many';
 }
+
+// ---- Compared with a usual day ----
+
+// The forecast's usual number of people for this weekday and hour (the average of the last
+// weeks), or null when the gym is usually closed then or there is no value
+export function usualInside(
+  forecast: Record<Weekday, (number | null)[]>,
+  weekday: Weekday,
+  hour: number,
+): number | null {
+  return forecast[weekday]?.[hour] ?? null;
+}
+
+export type UsualComparison = 'LESS' | 'USUAL' | 'MORE';
+
+// Small differences are "about as usual": at least 2 people, or 20% of the usual number
+// (28 usual → 22.4 … 33.6 is about as usual; 3 usual → 1 … 5)
+export const USUAL_MARGIN_PEOPLE = 2;
+export const USUAL_MARGIN_SHARE = 0.2;
+
+// Right now compared with the usual number for this weekday and hour
+export function compareWithUsual(inside: number, usual: number): UsualComparison {
+  const margin = Math.max(USUAL_MARGIN_PEOPLE, usual * USUAL_MARGIN_SHARE);
+  if (inside > usual + margin) return 'MORE';
+  if (inside < usual - margin) return 'LESS';
+  return 'USUAL';
+}

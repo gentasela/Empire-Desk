@@ -29,6 +29,26 @@
         </p>
         <!-- The level as a word AND a color (never color alone) -->
         <p [class]="'level level-' + level()">{{ 'busy.level.' + level() | translate }}</p>
+        <!-- Compared with a usual day (the forecast for this weekday and hour) -->
+        @if (usual(); as usual) {
+          <p class="usual">
+            <span [class]="'compare compare-' + usual.comparison">{{
+              'busy.compare.' + usual.comparison | translate
+            }}</span>
+            <span class="muted">
+              {{
+                'busy.compare.usually'
+                  | translate
+                    : {
+                        days: ('busy.compare.days.' + usual.weekday | translate),
+                        time: usual.time,
+                        count: usual.count,
+                        people: (usual.peopleKey | translate),
+                      }
+              }}
+            </span>
+          </p>
+        }
       } @else {
         <p class="inside">{{ 'busy.closed' | translate }}</p>
         @if (next(); as next) {
@@ -102,11 +122,20 @@
                   <th scope="row">{{ hourText(row.hour) }}</th>
                   @for (cell of row.cells; track $index) {
                     @if (cell) {
+                      @let isNow =
+                        weekdays[$index] === clock().weekday && row.hour === currentHour();
                       <td
                         [class]="'heat-' + cell.step"
                         [class.today]="weekdays[$index] === clock().weekday"
+                        [class.now]="isNow"
                       >
                         {{ cell.people }}
+                        @if (isNow) {
+                          <!-- The current hour: a ring on screen, the word for screen readers -->
+                          <span class="visually-hidden"
+                            >({{ 'busy.forecast.now' | translate }})</span
+                          >
+                        }
                       </td>
                     } @else {
                       <td class="closed" [class.today]="weekdays[$index] === clock().weekday">

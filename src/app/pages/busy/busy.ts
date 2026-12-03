@@ -3,6 +3,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import {
   BusyAnswer,
   busyLevel,
+  compareWithUsual,
   gymClock,
   heatStep,
   hourText,
@@ -10,6 +11,7 @@ import {
   openHours,
   peopleKey,
   quietestHour,
+  usualInside,
   WEEKDAYS,
 } from '../../logic/busy';
 import { timeInGym } from '../../logic/checkin';
@@ -68,6 +70,27 @@ export class BusyPage {
 
   // Today and the current hour at the gym (Skopje)
   protected readonly clock = computed(() => gymClock(this.moment()));
+
+  // The hour it is now at the gym (for the "now" cell in today's column)
+  protected readonly currentHour = computed(() => Math.floor(this.clock().minutes / 60));
+
+  // "Busier than usual" + "Mondays at 18:00 usually have 28 people inside".
+  // Only when the gym is open and the forecast has data for this weekday and hour.
+  protected readonly usual = computed(() => {
+    const data = this.data();
+    if (!data || !data.now.open || data.weeksUsed === 0) return null;
+    const { weekday } = this.clock();
+    const usual = usualInside(data.forecast, weekday, this.currentHour());
+    if (usual === null) return null;
+    const rounded = Math.round(usual);
+    return {
+      comparison: compareWithUsual(data.now.inside, usual), // the rule in logic/busy.ts
+      weekday,
+      time: hourText(this.currentHour()),
+      count: rounded,
+      peopleKey: peopleKey(rounded),
+    };
+  });
 
   // Quiet / Normal / Busy / Very busy
   protected readonly level = computed(() => {

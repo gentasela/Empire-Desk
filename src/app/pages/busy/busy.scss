@@ -114,6 +114,13 @@
     outline: 2px solid $color-gold;
     outline-offset: -2px;
   }
+
+  // The current hour in today's column: a thicker light ring (the word "now" is there for screen readers)
+  td.now {
+    outline: 3px solid $color-text;
+    outline-offset: -3px;
+    font-weight: $weight-semibold;
+  }
 }
 
 .closed {
@@ -235,4 +242,29 @@
     height: 1.25rem;
     accent-color: $color-gold;
   }
+}
+
+// ---- Compared with a usual day ----
+
+.usual {
+  display: grid;
+  gap: $space-1;
+  margin-top: $space-3;
+}
+
+// The comparison as a word in a color (the word says it, the color only repeats it)
+.compare {
+  font-weight: $weight-semibold;
+}
+
+.compare-LESS {
+  color: $color-success;
+}
+
+.compare-USUAL {
+  color: $color-text;
+}
+
+.compare-MORE {
+  color: $color-warning;
 }

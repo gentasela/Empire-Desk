@@ -374,7 +374,8 @@
       "closed": "Closed",
       "legend": "What the colors mean",
       "quietest": "Quietest time today: {{time}}",
-      "notEnough": "Not enough data yet, the forecast appears after the first week."
+      "notEnough": "Not enough data yet, the forecast appears after the first week.",
+      "now": "now"
     },
     "card": {
       "loading": "Checking…"
@@ -417,6 +418,21 @@
       "blocked": "Notifications are blocked for this site. To allow them, click the lock icon next to the address and allow Notifications. Until then we'll show it here and in the tab title.",
       "unsupported": "This browser can't show notifications, so we'll show it here and in the tab title.",
       "titlePrefix": "(Quiet!)"
+    },
+    "compare": {
+      "LESS": "Less busy than usual",
+      "USUAL": "About as usual",
+      "MORE": "Busier than usual",
+      "usually": "{{days}} at {{time}} usually have {{count}} {{people}}.",
+      "days": {
+        "MONDAY": "Mondays",
+        "TUESDAY": "Tuesdays",
+        "WEDNESDAY": "Wednesdays",
+        "THURSDAY": "Thursdays",
+        "FRIDAY": "Fridays",
+        "SATURDAY": "Saturdays",
+        "SUNDAY": "Sundays"
+      }
     }
   },
   "stats": {

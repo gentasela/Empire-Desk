@@ -1,5 +1,6 @@
 import {
   busyLevel,
+  compareWithUsual,
   gymClock,
   heatStep,
   hourText,
@@ -9,6 +10,7 @@ import {
   openHours,
   peopleKey,
   quietestHour,
+  usualInside,
   Weekday,
   WEEKDAYS,
 } from './busy';
@@ -185,5 +187,41 @@ describe('peopleKey', () => {
     expect(peopleKey(1)).toBe('busy.people.one');
     expect(peopleKey(0)).toBe('busy.people.many');
     expect(peopleKey(12)).toBe('busy.people.many');
+  });
+});
+
+describe('usualInside', () => {
+  const forecast = forecastWith({ MONDAY: { 18: 27.6, 10: 0 } });
+
+  it("reads the forecast's value for this weekday and hour", () => {
+    expect(usualInside(forecast, 'MONDAY', 18)).toBe(27.6);
+    expect(usualInside(forecast, 'MONDAY', 10)).toBe(0); // open, but usually empty: still a value
+  });
+
+  it('is null when the gym is usually closed then', () => {
+    expect(usualInside(forecast, 'MONDAY', 23)).toBeNull();
+    expect(usualInside(forecast, 'SUNDAY', 18)).toBeNull();
+  });
+});
+
+describe('compareWithUsual', () => {
+  it('counts small differences as about as usual (20% of the usual number)', () => {
+    expect(compareWithUsual(28, 28)).toBe('USUAL');
+    expect(compareWithUsual(33, 28)).toBe('USUAL'); // +5 is within 5.6
+    expect(compareWithUsual(23, 28)).toBe('USUAL'); // −5 is within 5.6
+  });
+
+  it('says busier or less busy beyond the margin', () => {
+    expect(compareWithUsual(34, 28)).toBe('MORE'); // +6
+    expect(compareWithUsual(22, 28)).toBe('LESS'); // −6
+  });
+
+  it('uses at least 2 people as the margin when few are usual', () => {
+    expect(compareWithUsual(5, 3)).toBe('USUAL'); // +2
+    expect(compareWithUsual(6, 3)).toBe('MORE'); // +3
+    expect(compareWithUsual(1, 3)).toBe('USUAL'); // −2
+    expect(compareWithUsual(0, 3)).toBe('LESS'); // −3
+    expect(compareWithUsual(2, 0)).toBe('USUAL'); // usually empty, 2 people: still usual
+    expect(compareWithUsual(3, 0)).toBe('MORE');
   });
 });
