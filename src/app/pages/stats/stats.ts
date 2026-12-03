@@ -15,6 +15,7 @@ import {
   monthLabels,
   percentages,
   percentChange,
+  shareText,
   StatsAnswer,
 } from '../../logic/stats';
 import { LanguageService } from '../../shared/language.service';
@@ -154,7 +155,7 @@ export class StatsPage {
         short: name,
         full: name,
         value: shares[index],
-        valueText: `${shares[index]}% (${groupThousands(counts[index], language)})`,
+        valueText: `${shareText(shares[index], counts[index])} (${groupThousands(counts[index], language)})`,
       };
     });
   });

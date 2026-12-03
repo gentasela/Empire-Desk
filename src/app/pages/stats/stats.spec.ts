@@ -191,6 +191,14 @@ describe('StatsPage', () => {
     expect(tableRows(3)[0]).toBe('1 month 60% (3)');
   });
 
+  it('shows "<1%" for a plan with sales that rounds to 0%', async () => {
+    const few = answer();
+    few.planMix = { MONTH_1: 804, MONTHS_3: 108, MONTHS_12: 1 };
+    await flush(few);
+    const values = [...chart(3).querySelectorAll('text.value')].map((t) => t.textContent?.trim());
+    expect(values).toEqual(['88% (804)', '12% (108)', '<1% (1)']);
+  });
+
   it('switches the labels and numbers to Albanian and Macedonian', async () => {
     await flush(answer());
     TestBed.inject(LanguageService).use('sq');

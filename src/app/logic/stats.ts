@@ -125,3 +125,9 @@ export function formatNumber(value: number, language: Language): string {
   const wholeText = groupThousands(whole, language);
   return tenth === 0 ? wholeText : `${wholeText}${decimalMark}${tenth}`;
 }
+
+// A share for the plan mix: "62%", or "<1%" when something was sold but it rounds to 0%
+// (then "0%" would wrongly say nothing was sold)
+export function shareText(percent: number, count: number): string {
+  return count > 0 && percent === 0 ? '<1%' : `${percent}%`;
+}

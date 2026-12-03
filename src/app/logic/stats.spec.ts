@@ -8,6 +8,7 @@ import {
   niceMax,
   percentages,
   percentChange,
+  shareText,
   StatsAnswer,
 } from './stats';
 
@@ -164,5 +165,26 @@ describe('formatNumber', () => {
     expect(formatNumber(2.66, 'en')).toBe('2.7');
     expect(formatNumber(0.5, 'sq')).toBe('0,5');
     expect(formatNumber(0, 'en')).toBe('0');
+  });
+});
+
+describe('shareText', () => {
+  it('writes the percentage', () => {
+    expect(shareText(62, 31)).toBe('62%');
+    expect(shareText(1, 3)).toBe('1%');
+  });
+
+  it('says "<1%" when something was sold but it rounds to 0%', () => {
+    expect(shareText(0, 2)).toBe('<1%');
+  });
+
+  it('says "0%" when nothing was sold', () => {
+    expect(shareText(0, 0)).toBe('0%');
+  });
+
+  it('works with the real numbers of the demo (804 / 108 / 1 sold)', () => {
+    const counts = [804, 108, 1];
+    const shares = percentages(counts); // [88, 12, 0]: adds up to 100
+    expect(shares.map((share, i) => shareText(share, counts[i]))).toEqual(['88%', '12%', '<1%']);
   });
 });
