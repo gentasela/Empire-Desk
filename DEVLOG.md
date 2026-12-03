@@ -173,3 +173,47 @@
 - Test and commit the check-ins, then the desk scanner with the tablet camera.
 - Before the backend goes online: stop the 500 errors from showing internal details.
 - Put the backend online, add demo data, and publish before Dec 14.
+
+## 2026-12-02 → 12-03 (evening, until after midnight) — Desk scanner, how busy, statistics and reminders
+
+**What I worked on**
+- Check-ins (backend): the desk sends the scanned code, and the backend checks the signature, the account, the membership and double scans. A manual check-in by name works for a member whose phone is dead.
+- Desk scanner on /desk: the tablet camera reads the QR code and shows a big green "Welcome", an amber "Already checked in at …" or a red reason, with a "Last check-ins" list.
+- On the member's phone: after a check-in the card shows "✓ Checked in at 18:05 · Have a good workout! 💪", and then a calm "You're in" with a "Show my code" button instead of the QR.
+- How busy: "people inside now" and a weekly forecast heatmap on a public /busy page, plus a "Right now" card on the landing page.
+- Statistics for the owner on /stats: revenue this month, active / frozen / expiring / new members, and charts for revenue per month, check-ins per day, check-ins per weekday and plans sold.
+- Renewal reminders: a page with members whose membership ends within 7 days or ended recently, with a ready WhatsApp message (or email when there's no phone) in Albanian, Macedonian or English.
+- Header: the email and Log out moved into an account menu, and the menu switches to the "Menu" button when the links don't fit.
+
+**Decisions**
+- There is no check-out, so "people inside" is an estimate: everyone who checked in during the last 90 minutes.
+- The forecast is the average of the last 6 weeks, and a day with no visits counts as 0.
+- /api/busy is public because it only returns counts, no names.
+- One source of truth: the opening hours and the 2-hour double-scan gap come from the backend, so the frontend never repeats them.
+- The member's phone reacts to every real check-in. If someone else used their code, they would notice right away.
+- The QR reader library (barcode-detector) loads its .wasm file from our own site, not from a CDN.
+- The scanner ignores the same code for 5 seconds and never sends two requests at once, because the camera sees the code many times a second.
+- The charts are drawn by hand as SVG, with a hidden table for screen readers, so I can explain every part.
+- Reminders open WhatsApp with a ready message, and the owner presses send. Sending automatically would need the paid WhatsApp Business API.
+- The header measures whether the links fit in the current language instead of using a fixed width, because Albanian and Macedonian words are longer.
+- When it got late, I let Claude Code commit finished steps whose automated tests passed, and tested them by hand the next session. Fixes go in new commits.
+
+**Problems and how I fixed them**
+- Creating a DESK account in Swagger failed with 400, then 401, then 500. The 401 came from losing the token after reloading the page, and the 500 came from my Wi-Fi dropping, because the backend couldn't reach the online database. I tested the desk as the owner instead and will create the DESK account later.
+- The camera preview didn't show at first, until the browser got permission to use the camera.
+- The laptop camera can't see its own screen, so I took a photo of the QR with my phone and held it up to the camera. That also showed the anti-sharing works: the same photo is refused after about a minute.
+- Angular removed a space again, so the card showed "·Normal". The space now sits inside the dot's element.
+- The owner's menu broke into two rows in Albanian and Macedonian. It's fixed with the account menu and the measured switch.
+- A test helper failed on some days, because a date like 30 March can never be the end of a 1-month membership. The helper now finds a real start date.
+
+**Where AI helped**
+- Claude (chat) planned the features, wrote the prompts, and guided my manual tests one step at a time.
+- Claude Code built each step with tests, split shared files so each step got its own commit, and tested every commit on its own before pushing.
+
+**Tests:** 449 frontend, 271 backend.
+
+**Still to do**
+- Create a DESK account for the tablet.
+- Visit calendar + streak, and "tell me when it's quiet".
+- Before going online: stop 500 errors from showing internal details.
+- Backend on Render, demo data, publish before Dec 14.
