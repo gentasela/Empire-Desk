@@ -217,3 +217,49 @@
 - Visit calendar + streak, and "tell me when it's quiet".
 - Before going online: stop 500 errors from showing internal details.
 - Backend on Render, demo data, publish before Dec 14.
+
+## 2026-12-03 → 12-04 (evening, until after midnight) — Visit calendar, quiet alerts, ready for hosting, demo data
+
+**What I worked on**
+- Visit calendar + weekly streak: members see "🔥 4 weeks", "1 of 2 visits this week" and a month calendar with their visits on "My card". The owner and the desk see the same, smaller, on the member page.
+- "Tell me when it's quiet" on /busy: the visitor picks 1, 2 or 4 hours, and the page sends a browser notification when the gym is open and quiet.
+- On /busy, "right now" is compared with a usual day: "Less busy than usual. Mondays at 18:00 usually have 28 people inside." The current hour is marked in the heatmap.
+- Security: unexpected errors no longer show internal details (SQL, class names). The user gets a short error id, and the full error is only in the server log.
+- Ready for hosting on Render: a Dockerfile, the port and all secrets from environment variables, no SQL logging in production, and a public health check.
+- Demo data: 205 invented members with memberships, payments and check-ins, so /busy, /stats and the reminders look like a real gym. A "Demo: all people and numbers are invented" label shows on the site.
+
+**Decisions**
+- The streak counts weeks with at least 2 visits, not days in a row, because rest days are a normal part of training.
+- The streak and calendar maths is in the frontend (src/app/logic/) with tests; the backend only sends the days with visits.
+- The quiet alert only works while the page is open (also in a background tab). Alerts with the browser closed would need push notifications from a server, which is a much bigger step.
+- The page asks for notification permission only when the button is pressed, never on page load. If notifications are blocked, it still shows a message on the page and in the tab title.
+- "Right now" vs "usual" uses a margin (2 people or 20%), so small differences count as "about as usual".
+- Only /actuator/health is public; all other internal endpoints stay closed.
+- My local secrets folder (config/) is left out of the Docker image.
+- Demo mode is off by default and only runs with DEMO_MODE=true. The demo password comes from an environment variable, and all demo data can be removed with one owner-only request.
+- Every demo visit, new member and approval is a fixed result of (member, date, seed). When Render wakes up after sleeping, the demo catches up exactly, with nothing missing and nothing twice.
+- The site clearly says the demo people are invented, because of the professor's "no real people data" rule.
+- When it got late, finished steps whose automated tests passed were committed first, and I tested them by hand afterwards.
+
+**Problems and how I fixed them**
+- My Mac went to sleep while Claude Code was working. Nothing was lost, but a method had been added twice, so the code didn't compile until it was removed. Now I keep the Mac awake with `caffeinate -d`.
+- The tests found two demo bugs that only happened on some start days: an endless loop for end dates like 30 March, and a frozen member coming out as active. A test now checks all demo members on every day from January 2026 to February 2027.
+- With only 30 demo members, /busy always said "Quiet". A busy evening needs about 165 members who train, so the demo now has 175 extra generated members.
+- /stats showed "+1100% vs the same point last month", because the demo payments were clustered on the same days of every month. Now they're spread across the month (about +13%).
+- Almost no 12-month plans were sold in the demo, because of an earlier fix to "Member since". The member mix is now 66% monthly, 24% 3 months and 10% 12 months.
+- One sale out of about 950 showed as "0% (1)"; it now shows "<1%".
+- "New this month" stayed at 0, because the demo never got new members. Now about 4 new people arrive each week, some as online sign-ups waiting for approval.
+- My browser blocked notifications, so the quiet alert showed the message on the page instead. That's how the fallback is supposed to work.
+- The Docker image wasn't built on my Mac (not enough disk space for Docker). Render will build it.
+
+**Where AI helped**
+- Claude (chat) planned the features and the demo data, noticed that the demo numbers looked fake, wrote the prompts, and guided my tests.
+- Claude Code built each step with tests, found the causes of the demo bugs, split shared files so each step got its own commit, and checked every push for secrets, including my demo password.
+
+**Tests:** 539 frontend, 340 backend.
+
+**Still to do**
+- Put the backend on Render with new production secrets, and connect the frontend to it.
+- Publish on Netlify, make the site public, and write the README before Dec 14.
+- Check the "usual" comparison live while the gym is open.
+- Ask the owner about the real prices, capacity and Sunday hours.
