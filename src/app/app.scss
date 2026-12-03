@@ -48,3 +48,11 @@
     margin: 0;
   }
 }
+
+// "Demo: all people and numbers are invented." — discreet, but readable
+.demo-label {
+  margin-top: $space-2 !important;
+  color: $color-gold;
+  font-size: $font-size-xs;
+  letter-spacing: 0.1em;
+}

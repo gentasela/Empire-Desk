@@ -1,7 +1,8 @@
 {
   "app": {
     "skipToContent": "Скокни до содржината",
-    "footer": "Empire Gym · Дебар"
+    "footer": "Empire Gym · Дебар",
+    "demo": "Демо: сите луѓе и бројки се измислени."
   },
   "header": {
     "menu": "Мени",

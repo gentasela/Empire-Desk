@@ -13,4 +13,8 @@
 
 <footer class="footer">
   <p>{{ 'app.footer' | translate }}</p>
+  @if (info.demoMode()) {
+    <!-- Demo mode: say clearly that nobody in it is real -->
+    <p class="demo-label">{{ 'app.demo' | translate }}</p>
+  }
 </footer>

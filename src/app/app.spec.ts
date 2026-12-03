@@ -1,7 +1,8 @@
 import { provideHttpClient } from '@angular/common/http';
-import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { environment } from '../environments/environment';
 import { provideTestTranslations } from '../testing/translations';
 import { App } from './app';
 
@@ -39,5 +40,30 @@ describe('App shell', () => {
 
     expect(document.activeElement?.id).toBe('main');
     fixture.nativeElement.remove(); // clean up
+  });
+
+  it('shows the demo label in the footer only in demo mode', async () => {
+    const fixture = TestBed.createComponent(App);
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+    const backend = TestBed.inject(HttpTestingController);
+    const info = backend.expectOne(`${environment.apiUrl}/api/info`); // asked once at the start
+    expect(el.querySelector('footer .demo-label')).toBeNull(); // not before the answer
+
+    info.flush({ demoMode: true });
+    await fixture.whenStable();
+    expect(el.querySelector('footer .demo-label')?.textContent).toContain(
+      'Demo: all people and numbers are invented.',
+    );
+  });
+
+  it('shows no demo label in normal mode', async () => {
+    const fixture = TestBed.createComponent(App);
+    await fixture.whenStable();
+    TestBed.inject(HttpTestingController)
+      .expectOne(`${environment.apiUrl}/api/info`)
+      .flush({ demoMode: false });
+    await fixture.whenStable();
+    expect((fixture.nativeElement as HTMLElement).querySelector('.demo-label')).toBeNull();
   });
 });

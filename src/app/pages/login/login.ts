@@ -13,6 +13,7 @@ import { Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { loginErrorKey, startPageForRole } from '../../logic/auth';
 import { AuthService } from '../../shared/auth.service';
+import { InfoService } from '../../shared/info.service';
 import { PasswordToggle } from '../../shared/password-toggle/password-toggle';
 
 // Login page: email + password, sends them to the backend,
@@ -25,6 +26,7 @@ import { PasswordToggle } from '../../shared/password-toggle/password-toggle';
 })
 export class LoginPage {
   private readonly auth = inject(AuthService);
+  protected readonly info = inject(InfoService); // is this a demo? (the app asked when it started)
   private readonly router = inject(Router);
   private readonly injector = inject(Injector); // needed by afterNextRender outside the constructor
 

@@ -1,7 +1,8 @@
 {
   "app": {
     "skipToContent": "Skip to content",
-    "footer": "Empire Gym · Debar"
+    "footer": "Empire Gym · Debar",
+    "demo": "Demo: all people and numbers are invented."
   },
   "header": {
     "menu": "Menu",

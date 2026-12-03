@@ -13,6 +13,10 @@
   <p class="label">{{ 'landing.hero.label' | translate }}</p>
   <h1 id="login-title">{{ 'pages.login' | translate }}</h1>
   <p class="form-intro">{{ 'login.intro' | translate }}</p>
+  @if (info.demoMode()) {
+    <!-- Demo mode: the visitor should know before logging in that nothing here is real -->
+    <p class="demo-label" role="note">{{ 'app.demo' | translate }}</p>
+  }
 
   <!-- Server errors (wrong password, server down...).
        role="alert" is ALWAYS in the page; when text appears inside it,

@@ -2,8 +2,11 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
+import { TranslateService } from '@ngx-translate/core';
+import { environment } from '../../../environments/environment';
 import { inOneHour, LOGIN_URL } from '../../../testing/auth';
 import { provideTestTranslations } from '../../../testing/translations';
+import { InfoService } from '../../shared/info.service';
 import { LoginPage } from './login';
 
 describe('LoginPage', () => {
@@ -165,5 +168,35 @@ describe('LoginPage', () => {
     request.flush({ token: 'abc', expiresAt: inOneHour(), role: 'DESK', status: 'ACTIVE' });
 
     expect(navigate).toHaveBeenCalledWith('/desk');
+  });
+
+  it('says it is a demo when the app runs in demo mode', async () => {
+    const fixture = TestBed.createComponent(LoginPage);
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('.demo-label')).toBeNull(); // normal mode: nothing
+
+    TestBed.inject(InfoService).load(); // what the app does when it starts
+    backend.expectOne(`${environment.apiUrl}/api/info`).flush({ demoMode: true });
+    await fixture.whenStable();
+    const label = el.querySelector('.demo-label');
+    expect(label?.textContent).toContain('Demo: all people and numbers are invented.');
+    expect(label?.getAttribute('role')).toBe('note');
+  });
+
+  it('says it in Albanian and Macedonian too', async () => {
+    const fixture = TestBed.createComponent(LoginPage);
+    TestBed.inject(InfoService).load();
+    backend.expectOne(`${environment.apiUrl}/api/info`).flush({ demoMode: true });
+    TestBed.inject(TranslateService).use('sq');
+    await fixture.whenStable();
+    expect(fixture.nativeElement.querySelector('.demo-label')?.textContent).toContain(
+      'Demo: të gjithë personat dhe numrat janë të shpikur.',
+    );
+    TestBed.inject(TranslateService).use('mk');
+    await fixture.whenStable();
+    expect(fixture.nativeElement.querySelector('.demo-label')?.textContent).toContain(
+      'Демо: сите луѓе и бројки се измислени.',
+    );
   });
 });

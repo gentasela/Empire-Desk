@@ -1,7 +1,8 @@
 {
   "app": {
     "skipToContent": "Kalo te përmbajtja",
-    "footer": "Empire Gym · Dibër"
+    "footer": "Empire Gym · Dibër",
+    "demo": "Demo: të gjithë personat dhe numrat janë të shpikur."
   },
   "header": {
     "menu": "Menyja",

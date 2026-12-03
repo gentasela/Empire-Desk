@@ -32,3 +32,13 @@
     width: 260px;
   }
 }
+
+// The demo note above the form: gold, small, framed (not color alone: the words say it)
+.demo-label {
+  margin: 0 0 $space-6;
+  padding: $space-2 $space-3;
+  border: 1px solid $color-gold;
+  border-radius: $radius-sm;
+  color: $color-gold;
+  font-size: $font-size-sm;
+}

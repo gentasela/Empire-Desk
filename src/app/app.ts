@@ -1,7 +1,8 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Header } from './layout/header/header';
+import { InfoService } from './shared/info.service';
 
 // Root component: the frame (shell) around every page
 @Component({
@@ -11,6 +12,13 @@ import { Header } from './layout/header/header';
   templateUrl: './app.html',
 })
 export class App {
+  // Is this a demo? (asked once; the footer shows a label then)
+  protected readonly info = inject(InfoService);
+
+  constructor() {
+    this.info.load();
+  }
+
   // Skip link: move keyboard focus into <main>.
   // We don't let the browser follow href="#main", because with
   // <base href="/"> it would go to "/#main" and leave the current page.
