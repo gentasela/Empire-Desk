@@ -42,6 +42,10 @@
         <li class="card">
           <span class="label">{{ 'stats.cards.expiring' | translate }}</span>
           <span class="number">{{ members.expiringSoon }}</span>
+          <!-- To the list of people to remind (WhatsApp / email) -->
+          <a class="card-link" routerLink="/reminders"
+            >{{ 'stats.cards.toReminders' | translate }} →</a
+          >
         </li>
         <li class="card">
           <span class="label">{{ 'stats.cards.new' | translate }}</span>

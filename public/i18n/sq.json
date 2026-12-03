@@ -16,7 +16,8 @@
     "busy": "Sa plot është",
     "stats": "Statistikat",
     "login": "Hyr",
-    "logout": "Dil"
+    "logout": "Dil",
+    "reminders": "Kujtesat"
   },
   "titles": {
     "home": "Empire Gym",
@@ -28,7 +29,8 @@
     "busy": "Sa plot është",
     "stats": "Statistikat",
     "notFound": "Faqja nuk u gjet",
-    "signup": "Regjistrohu"
+    "signup": "Regjistrohu",
+    "reminders": "Kujtesat"
   },
   "pages": {
     "login": "Hyr",
@@ -36,7 +38,8 @@
     "members": "Anëtarët",
     "me": "Karta ime",
     "busy": "Sa plot është palestra",
-    "stats": "Statistikat"
+    "stats": "Statistikat",
+    "reminders": "Kujtesat për rinovim"
   },
   "notFound": {
     "title": "Faqja nuk u gjet",
@@ -404,7 +407,8 @@
       "active": "Anëtarë aktivë",
       "frozen": "Të ngrirë",
       "expiring": "Skadojnë brenda 7 ditëve",
-      "new": "Të rinj këtë muaj"
+      "new": "Të rinj këtë muaj",
+      "toReminders": "Dërgo kujtesa"
     },
     "change": {
       "up": "+{{percent}}% krahasuar me të njëjtën kohë muajin e kaluar",
@@ -432,5 +436,30 @@
       "noData": "Ende nuk ka të dhëna.",
       "hint": "Përdorni shigjetat për të lexuar çdo shtyllë."
     }
+  },
+  "reminders": {
+    "intro": "Anëtarët të cilëve u mbaron anëtarësimi në 7 ditët e ardhshme, ose u ka mbaruar në 14 ditët e fundit dhe nuk e kanë rinovuar.",
+    "messageLanguage": "Gjuha e mesazhit",
+    "loading": "Duke ngarkuar kujtesat…",
+    "error": "Kujtesat nuk u ngarkuan.",
+    "empty": "Askush për t'u kujtuar 🎉",
+    "ends": {
+      "many": "Mbaron pas {{count}} ditësh",
+      "one": "Mbaron nesër",
+      "today": "Mbaron sot"
+    },
+    "ended": {
+      "one": "Mbaroi dje",
+      "many": "Mbaroi para {{count}} ditësh"
+    },
+    "reminded": {
+      "today": "Kujtuar sot",
+      "one": "Kujtuar dje",
+      "many": "Kujtuar para {{count}} ditësh"
+    },
+    "whatsapp": "Dërgo WhatsApp",
+    "email": "Email",
+    "noPhone": "Pa telefon",
+    "saveError": "Kujtesa nuk u ruajt. Hape përsëri për ta provuar."
   }
 }

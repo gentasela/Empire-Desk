@@ -56,7 +56,7 @@ describe('Header', () => {
     loginAs('OWNER', 'owner@empire-desk.test');
     const el = await render();
 
-    expect(linkTexts(el)).toEqual(['Front desk', 'Members', 'How busy', 'Stats']); // no "My card", no "Log in"
+    expect(linkTexts(el)).toEqual(['Front desk', 'Members', 'How busy', 'Stats', 'Reminders']); // no "My card", no "Log in"
     expect(el.querySelector('.account-email')?.textContent).toContain('owner@empire-desk.test');
     expect(el.querySelector('.logout')?.textContent).toContain('Log out');
   });

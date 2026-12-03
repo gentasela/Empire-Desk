@@ -1,0 +1,90 @@
+<h1>{{ 'pages.reminders' | translate }}</h1>
+<p class="intro">{{ 'reminders.intro' | translate }}</p>
+
+<!-- The language of the WhatsApp / email message (not of this page) -->
+<fieldset class="message-language">
+  <legend>{{ 'reminders.messageLanguage' | translate }}</legend>
+  @for (option of messageLanguages; track option.code) {
+    <label>
+      <input
+        type="radio"
+        name="message-language"
+        [value]="option.code"
+        [checked]="messageLanguage() === option.code"
+        (change)="messageLanguage.set(option.code)"
+      />
+      <span [attr.lang]="option.code">{{ option.name }}</span>
+    </label>
+  }
+</fieldset>
+
+@let current = state();
+@switch (current.status) {
+  @case ('loading') {
+    <p class="muted" role="status">{{ 'reminders.loading' | translate }}</p>
+  }
+
+  @case ('error') {
+    <div class="state-box" role="alert">
+      <p>{{ 'reminders.error' | translate }}</p>
+      <button type="button" class="button-outline" (click)="load()">
+        {{ 'members.retry' | translate }}
+      </button>
+    </div>
+  }
+
+  @case ('ready') {
+    @if (rows().length === 0) {
+      <!-- EMPTY: nobody's membership is ending or has just ended -->
+      <p class="state-box">{{ 'reminders.empty' | translate }}</p>
+    } @else {
+      <ul class="list">
+        @for (row of rows(); track row.reminder.membershipId) {
+          <li class="row">
+            <div class="who">
+              <p class="name">{{ row.reminder.fullName }}</p>
+              <!-- Amber before the end, red after; the words say it too -->
+              <p [class]="row.ended ? 'when ended' : 'when ends'">
+                {{ row.end.key | translate: { count: row.end.count } }}
+              </p>
+              @if (row.reminded; as reminded) {
+                <p class="muted">{{ reminded.key | translate: { count: reminded.count } }}</p>
+              }
+              @if (row.saveFailed) {
+                <p class="error" role="alert">{{ 'reminders.saveError' | translate }}</p>
+              }
+            </div>
+
+            <div class="actions">
+              @if (row.whatsappUrl) {
+                <!-- Opens WhatsApp with the message typed in; the click also saves "reminded" -->
+                <a
+                  class="button"
+                  [href]="row.whatsappUrl"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  (click)="markReminded(row.reminder)"
+                >
+                  {{ 'reminders.whatsapp' | translate }}
+                  <span class="visually-hidden">
+                    – {{ row.reminder.fullName }} {{ 'landing.final.newTab' | translate }}
+                  </span>
+                </a>
+              } @else {
+                <span class="muted">{{ 'reminders.noPhone' | translate }}</span>
+                <a
+                  class="button button-outline"
+                  [href]="row.mailUrl"
+                  (click)="markReminded(row.reminder)"
+                >
+                  {{ 'reminders.email' | translate }}
+                  <span class="visually-hidden">– {{ row.reminder.fullName }}</span>
+                </a>
+              }
+            </div>
+          </li>
+        }
+      </ul>
+    }
+  }
+}

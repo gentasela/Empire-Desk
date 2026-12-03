@@ -75,7 +75,7 @@ describe('App routes', () => {
   }
 
   it('sends a logged-out user from a protected page to /login', async () => {
-    for (const url of ['/members', '/members/5', '/desk', '/stats', '/me']) {
+    for (const url of ['/members', '/members/5', '/desk', '/stats', '/reminders', '/me']) {
       expect(await landOn(url), url).toBe('/login');
     }
   });
@@ -87,12 +87,13 @@ describe('App routes', () => {
     expect(await landOn('/busy')).toBe('/busy');
   });
 
-  it('lets the OWNER open members, desk and stats, but not /me', async () => {
+  it('lets the OWNER open members, desk, stats and reminders, but not /me', async () => {
     loginAs('OWNER');
     expect(await landOn('/members')).toBe('/members');
     expect(await landOn('/members/5')).toBe('/members/5');
     expect(await landOn('/desk')).toBe('/desk');
     expect(await landOn('/stats')).toBe('/stats');
+    expect(await landOn('/reminders')).toBe('/reminders');
     expect(await landOn('/me')).toBe('/members'); // back to the owner's start page
   });
 
@@ -101,6 +102,7 @@ describe('App routes', () => {
     expect(await landOn('/members/5')).toBe('/members/5');
     expect(await landOn('/desk')).toBe('/desk');
     expect(await landOn('/stats')).toBe('/desk'); // back to the desk
+    expect(await landOn('/reminders')).toBe('/desk');
     expect(await landOn('/me')).toBe('/desk');
   });
 
@@ -110,6 +112,7 @@ describe('App routes', () => {
     expect(await landOn('/members')).toBe('/me');
     expect(await landOn('/desk')).toBe('/me');
     expect(await landOn('/stats')).toBe('/me');
+    expect(await landOn('/reminders')).toBe('/me');
   });
 
   it('treats a PENDING member like any member: only /me', async () => {

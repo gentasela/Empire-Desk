@@ -1,0 +1,107 @@
+@use 'variables' as *;
+
+.intro,
+.muted {
+  color: $color-text-muted;
+}
+
+.intro {
+  margin: 0 0 $space-6;
+}
+
+// The three message languages as one row of radio buttons
+.message-language {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-2 $space-6;
+  margin: 0 0 $space-6;
+  padding: $space-4;
+  border: 1px solid $color-border;
+  border-radius: $radius-md;
+
+  legend {
+    padding: 0 $space-2;
+    color: $color-text-muted;
+    font-size: $font-size-xs;
+    font-weight: $weight-semibold;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+
+  label {
+    display: flex;
+    align-items: center;
+    gap: $space-2;
+    min-height: 2.75rem; // easy to tap
+    cursor: pointer;
+  }
+
+  input {
+    width: 1.25rem;
+    height: 1.25rem;
+    accent-color: $color-gold;
+  }
+}
+
+// ---- The list: one card per member; name left, buttons right (below on phones) ----
+
+.list {
+  display: grid;
+  gap: $space-3;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: $space-3 $space-6;
+  padding: $space-4 $space-6;
+  border: 1px solid $color-border;
+  border-radius: $radius-lg;
+  background: $color-surface;
+
+  p {
+    margin: 0;
+  }
+}
+
+.who {
+  flex: 1 1 14rem;
+  min-width: 0;
+}
+
+.name {
+  font-family: $font-serif;
+  font-size: $font-size-lg;
+  overflow-wrap: anywhere; // long names don't push the buttons out
+}
+
+.ends {
+  color: $color-warning;
+}
+
+.ended {
+  color: $color-danger;
+}
+
+.error {
+  color: $color-danger;
+  font-size: $font-size-sm;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $space-3;
+
+  .button {
+    min-height: 2.75rem; // easy to tap
+    display: inline-flex;
+    align-items: center;
+  }
+}

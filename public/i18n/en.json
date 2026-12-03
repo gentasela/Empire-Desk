@@ -16,7 +16,8 @@
     "busy": "How busy",
     "stats": "Stats",
     "login": "Log in",
-    "logout": "Log out"
+    "logout": "Log out",
+    "reminders": "Reminders"
   },
   "titles": {
     "home": "Empire Gym",
@@ -28,7 +29,8 @@
     "busy": "How busy",
     "stats": "Statistics",
     "notFound": "Page not found",
-    "signup": "Sign up"
+    "signup": "Sign up",
+    "reminders": "Reminders"
   },
   "pages": {
     "login": "Log in",
@@ -36,7 +38,8 @@
     "members": "Members",
     "me": "My card",
     "busy": "How busy is the gym",
-    "stats": "Statistics"
+    "stats": "Statistics",
+    "reminders": "Renewal reminders"
   },
   "notFound": {
     "title": "Page not found",
@@ -404,7 +407,8 @@
       "active": "Active members",
       "frozen": "Frozen",
       "expiring": "Expiring in 7 days",
-      "new": "New this month"
+      "new": "New this month",
+      "toReminders": "Send reminders"
     },
     "change": {
       "up": "+{{percent}}% vs the same point last month",
@@ -432,5 +436,30 @@
       "noData": "No data yet.",
       "hint": "Use the arrow keys to read each bar."
     }
+  },
+  "reminders": {
+    "intro": "Members whose membership ends in the next 7 days, or ended in the last 14 days and wasn't renewed.",
+    "messageLanguage": "Message language",
+    "loading": "Loading reminders…",
+    "error": "Couldn't load the reminders.",
+    "empty": "Nobody to remind 🎉",
+    "ends": {
+      "many": "Ends in {{count}} days",
+      "one": "Ends tomorrow",
+      "today": "Ends today"
+    },
+    "ended": {
+      "one": "Ended yesterday",
+      "many": "Ended {{count}} days ago"
+    },
+    "reminded": {
+      "today": "Reminded today",
+      "one": "Reminded yesterday",
+      "many": "Reminded {{count}} days ago"
+    },
+    "whatsapp": "Send WhatsApp",
+    "email": "Email",
+    "noPhone": "No phone",
+    "saveError": "Couldn't save the reminder. Open it again to try once more."
   }
 }

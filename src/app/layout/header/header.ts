@@ -57,6 +57,7 @@ export class Header {
     { path: '/me', labelKey: 'nav.me', roles: PAGE_ROLES.me },
     { path: '/busy', labelKey: 'nav.busy' }, // public
     { path: '/stats', labelKey: 'nav.stats', roles: PAGE_ROLES.stats },
+    { path: '/reminders', labelKey: 'nav.reminders', roles: PAGE_ROLES.reminders },
   ];
 
   // Only the links the current user may use; updates by itself on login/logout

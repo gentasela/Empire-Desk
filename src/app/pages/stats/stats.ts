@@ -1,4 +1,5 @@
 import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Subscription } from 'rxjs';
@@ -27,7 +28,7 @@ const PLANS: MembershipPlan[] = ['MONTH_1', 'MONTHS_3', 'MONTHS_12'];
 // The numbers come from GET /api/stats; logic/stats.ts turns them into what is drawn.
 @Component({
   selector: 'app-stats-page',
-  imports: [TranslatePipe, BarChart], // used in the template
+  imports: [RouterLink, TranslatePipe, BarChart], // used in the template
   templateUrl: './stats.html',
   styleUrl: './stats.scss',
   host: { class: 'page' }, // normal page width (see styles.scss)

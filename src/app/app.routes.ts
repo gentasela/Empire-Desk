@@ -58,6 +58,12 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/busy/busy').then((m) => m.BusyPage),
   },
   {
+    path: 'reminders', // owner: who to remind about renewing (WhatsApp / email)
+    canActivate: [roleGuard(PAGE_ROLES.reminders)],
+    title: 'titles.reminders',
+    loadComponent: () => import('./pages/reminders/reminders').then((m) => m.RemindersPage),
+  },
+  {
     path: 'stats', // owner statistics
     canActivate: [roleGuard(PAGE_ROLES.stats)],
     title: 'titles.stats',

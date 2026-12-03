@@ -53,10 +53,14 @@ export function startPageForRole(role: Role): string {
 // Which roles may open which protected page. ONE list, used by the
 // route guards (app.routes.ts) and by the header (to hide links).
 // Pages not in this list (landing, /login, /busy) are public.
-export const PAGE_ROLES: Record<'members' | 'desk' | 'stats' | 'me', readonly Role[]> = {
+export const PAGE_ROLES: Record<
+  'members' | 'desk' | 'stats' | 'reminders' | 'me',
+  readonly Role[]
+> = {
   members: ['OWNER', 'DESK'], // also /members/:id
   desk: ['OWNER', 'DESK'],
   stats: ['OWNER'],
+  reminders: ['OWNER'], // WhatsApp / email renewal reminders
   me: ['MEMBER'],
 };
 

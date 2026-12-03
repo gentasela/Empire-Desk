@@ -1,6 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { environment } from '../../../environments/environment';
 import { provideTestTranslations } from '../../../testing/translations';
 import { StatsAnswer } from '../../logic/stats';
@@ -49,7 +50,12 @@ describe('StatsPage', () => {
   beforeEach(async () => {
     TestBed.configureTestingModule({
       imports: [StatsPage],
-      providers: [provideHttpClient(), provideHttpClientTesting(), provideTestTranslations()],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideRouter([]), // the "Send reminders" link
+        provideTestTranslations(),
+      ],
     });
     backend = TestBed.inject(HttpTestingController);
     TestBed.inject(LanguageService).use('en');
@@ -127,6 +133,13 @@ describe('StatsPage', () => {
       'New this month 7',
     ]);
     expect(el.querySelector('.change')?.classList).toContain('change-up'); // green, the word says "+"
+  });
+
+  it('links from "Expiring in 7 days" to the reminders', async () => {
+    await flush(answer());
+    const link = el.querySelectorAll('.card')[3].querySelector('a');
+    expect(link?.getAttribute('href')).toBe('/reminders');
+    expect(link?.textContent).toContain('Send reminders');
   });
 
   it('shows a fall in red with a minus', async () => {
