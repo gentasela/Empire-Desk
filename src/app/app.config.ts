@@ -12,6 +12,7 @@ import { routes } from './app.routes';
 import { authInterceptor } from './shared/auth.interceptor';
 import { LanguageService } from './shared/language.service';
 import { TranslatedTitleStrategy } from './shared/translated-title.strategy';
+import { wakeUpInterceptor } from './shared/wake-up.interceptor';
 
 // App-wide settings, used once in main.ts when the app starts
 export const appConfig: ApplicationConfig = {
@@ -23,7 +24,8 @@ export const appConfig: ApplicationConfig = {
     { provide: TitleStrategy, useClass: TranslatedTitleStrategy },
     // HttpClient: talks to the backend API and downloads the translation files.
     // authInterceptor adds the login token to API calls (see its file).
-    provideHttpClient(withFetch(), withInterceptors([authInterceptor])),
+    // wakeUpInterceptor notices slow answers from the sleeping server (see its file).
+    provideHttpClient(withFetch(), withInterceptors([authInterceptor, wakeUpInterceptor])),
     // Translations: loads public/i18n/<language>.json, e.g. /i18n/sq.json
     provideTranslateService({
       loader: provideTranslateHttpLoader({ prefix: '/i18n/', suffix: '.json' }),

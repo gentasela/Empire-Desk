@@ -11,6 +11,14 @@
   <router-outlet />
 </main>
 
+<!-- The free server sleeps: say so when an answer takes long (see WakeUpService).
+     role="status" is always there, so screen readers announce the note when it appears. -->
+<div class="wake-up" role="status">
+  @if (wakeUp.wakingUp()) {
+    <p class="wake-up__note">{{ 'app.wakingUp' | translate }}</p>
+  }
+</div>
+
 <footer class="footer">
   <p>{{ 'app.footer' | translate }}</p>
   @if (info.demoMode()) {

@@ -3,6 +3,7 @@ import { RouterOutlet } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Header } from './layout/header/header';
 import { InfoService } from './shared/info.service';
+import { WakeUpService } from './shared/wake-up.service';
 
 // Root component: the frame (shell) around every page
 @Component({
@@ -14,6 +15,8 @@ import { InfoService } from './shared/info.service';
 export class App {
   // Is this a demo? (asked once; the footer shows a label then)
   protected readonly info = inject(InfoService);
+  // Is the server slow to answer (waking up)? Then a note is shown
+  protected readonly wakeUp = inject(WakeUpService);
 
   constructor() {
     this.info.load();

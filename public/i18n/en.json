@@ -2,7 +2,8 @@
   "app": {
     "skipToContent": "Skip to content",
     "footer": "Empire Gym · Debar",
-    "demo": "Demo: all people and numbers are invented."
+    "demo": "Demo: all people and numbers are invented.",
+    "wakingUp": "The server is waking up, this can take up to a minute…"
   },
   "header": {
     "menu": "Menu",

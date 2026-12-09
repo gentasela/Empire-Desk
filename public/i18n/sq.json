@@ -2,7 +2,8 @@
   "app": {
     "skipToContent": "Kalo te përmbajtja",
     "footer": "Empire Gym · Dibër",
-    "demo": "Demo: të gjithë personat dhe numrat janë të shpikur."
+    "demo": "Demo: të gjithë personat dhe numrat janë të shpikur.",
+    "wakingUp": "Serveri po zgjohet, kjo mund të zgjasë deri në një minutë…"
   },
   "header": {
     "menu": "Menyja",

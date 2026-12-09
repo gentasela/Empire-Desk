@@ -56,3 +56,21 @@
   font-size: $font-size-xs;
   letter-spacing: 0.1em;
 }
+
+// "The server is waking up…": a small note at the bottom of the screen, above the page
+.wake-up__note {
+  position: fixed;
+  right: $space-4;
+  bottom: $space-4;
+  left: $space-4;
+  z-index: 10; // above the page content
+  max-width: 28rem;
+  margin: 0 auto; // centered
+  padding: $space-3 $space-4;
+  border: 1px solid $color-gold;
+  border-radius: $radius-md;
+  background: $color-surface;
+  color: $color-text;
+  font-size: $font-size-sm;
+  text-align: center;
+}
