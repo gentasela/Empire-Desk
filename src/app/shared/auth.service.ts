@@ -12,6 +12,7 @@ import {
   Session,
 } from '../logic/auth';
 import { isMembershipStatus, MembershipStatus } from '../logic/membership';
+import { saveWatch } from './quiet-watch-storage';
 
 // Where the session is saved in the browser
 const STORAGE_KEY = 'empire-desk.session';
@@ -175,11 +176,12 @@ export class AuthService {
       .pipe(switchMap(() => this.login(data.email, data.password))); // after success: log in
   }
 
-  // Forget the session and go to the login page
+  // Forget the session (and the person's "Tell me when it's quiet") and go to the login page
   logout(): void {
     clearTimeout(this.expiryTimer);
     this.session.set(null);
     storeSession(null);
+    saveWatch(null); // the next person on this browser must not get the watch
     this.router.navigateByUrl('/login');
   }
 

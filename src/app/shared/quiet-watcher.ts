@@ -7,6 +7,7 @@ import { environment } from '../../environments/environment';
 import { BusyAnswer, peopleKey } from '../logic/busy';
 import {
   hasExpired,
+  isOwnWatch,
   notifyMode,
   NotifyMode,
   QuietWatch,
@@ -14,10 +15,10 @@ import {
   shouldNotify,
   watchEnd,
   WatchHours,
+  watchOwner,
 } from '../logic/quiet-watch';
-
-// Saved here, so a watch survives a page reload
-const STORAGE_KEY = 'empire-desk.quiet-watch';
+import { AuthService } from './auth.service';
+import { loadWatch, saveWatch } from './quiet-watch-storage';
 
 // How often to check while watching (also when the tab is in the background:
 // that's when a notification is most useful; browsers allow one check a minute there)
@@ -31,6 +32,7 @@ export class QuietWatcher {
   private readonly http = inject(HttpClient);
   private readonly translate = inject(TranslateService);
   private readonly title = inject(Title);
+  private readonly auth = inject(AuthService);
 
   // The running watch, or null
   private readonly current = signal<QuietWatch | null>(null);
@@ -57,15 +59,18 @@ export class QuietWatcher {
   private titleObserver?: MutationObserver;
 
   constructor() {
-    // A watch saved before a reload: go on with it (or say it ran out meanwhile)
-    const saved = readWatch(this.load());
-    if (saved) {
-      if (hasExpired(saved, Date.now())) {
-        this.expiredState.set(saved.hours);
-        this.save(null);
-      } else {
-        this.begin(saved);
-      }
+    // A watch saved before a reload: go on with it (or say it ran out meanwhile).
+    // Login and logout always happen away from /busy, so this check runs every time
+    // the person changes: someone else's watch (or one from an older version) is forgotten.
+    const saved = readWatch(loadWatch());
+    const email = this.auth.user()?.email ?? null; // null = logged out (guest)
+    if (!saved || !isOwnWatch(saved, email)) {
+      saveWatch(null); // nothing to keep
+    } else if (hasExpired(saved, Date.now())) {
+      this.expiredState.set(saved.hours);
+      saveWatch(null);
+    } else {
+      this.begin(saved);
     }
 
     // The page is left: stop, and give the tab its title back
@@ -89,8 +94,9 @@ export class QuietWatcher {
     this.foundState.set(null);
     this.expiredState.set(null);
     this.restoreTitle();
-    const watch: QuietWatch = { until: watchEnd(Date.now(), hours), hours };
-    this.save(watch);
+    const owner = watchOwner(this.auth.user()?.email ?? null); // who pressed the button
+    const watch: QuietWatch = { until: watchEnd(Date.now(), hours), hours, owner };
+    saveWatch(watch);
     this.begin(watch);
   }
 
@@ -98,7 +104,7 @@ export class QuietWatcher {
   stop(): void {
     this.stopTimer();
     this.current.set(null);
-    this.save(null);
+    saveWatch(null);
   }
 
   // "Got it" on the banner: hide it and give the tab its title back
@@ -200,23 +206,5 @@ export class QuietWatcher {
   private currentMode(): NotifyMode {
     const supported = typeof Notification !== 'undefined';
     return notifyMode(supported, supported ? Notification.permission : undefined);
-  }
-
-  // localStorage can throw (private mode, blocked storage): then the watch just isn't kept
-  private load(): string | null {
-    try {
-      return localStorage.getItem(STORAGE_KEY);
-    } catch {
-      return null;
-    }
-  }
-
-  private save(watch: QuietWatch | null): void {
-    try {
-      if (watch) localStorage.setItem(STORAGE_KEY, JSON.stringify(watch));
-      else localStorage.removeItem(STORAGE_KEY);
-    } catch {
-      // not saved: the watch still runs while the page is open
-    }
   }
 }

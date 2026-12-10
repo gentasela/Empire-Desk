@@ -470,7 +470,7 @@ describe('BusyPage: "Tell me when it\'s quiet"', () => {
   it('says when no quiet moment came in time', async () => {
     localStorage.setItem(
       'empire-desk.quiet-watch',
-      JSON.stringify({ until: Date.now() - 1000, hours: 2 }),
+      JSON.stringify({ until: Date.now() - 1000, hours: 2, owner: 'guest' }),
     );
     await render();
     expect(text()).toContain('No quiet moment in the last 2 hours.');

@@ -89,6 +89,14 @@ describe('AuthService', () => {
     expect(navigate).toHaveBeenCalledWith('/login');
   });
 
+  it('logout ends the person\'s "Tell me when it\'s quiet"', () => {
+    loginAs('MEMBER');
+    localStorage.setItem('empire-desk.quiet-watch', '{"until":1,"hours":1,"owner":"x"}');
+    vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true); // no real page change
+    TestBed.inject(AuthService).logout();
+    expect(localStorage.getItem('empire-desk.quiet-watch')).toBeNull();
+  });
+
   it('refuses a role it does not know', () => {
     const auth = TestBed.inject(AuthService);
     let failed = false;

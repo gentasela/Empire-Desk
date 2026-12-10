@@ -4,11 +4,23 @@ import { TestBed } from '@angular/core/testing';
 import { Title } from '@angular/platform-browser';
 import { environment } from '../../environments/environment';
 import { provideTestTranslations } from '../../testing/translations';
+import { AuthService } from './auth.service';
 import { QuietWatcher, WATCH_CHECK_MS } from './quiet-watcher';
 
 const BUSY_URL = `${environment.apiUrl}/api/busy`;
 const STORAGE_KEY = 'empire-desk.quiet-watch';
 const NOW = Date.parse('2026-12-03T17:15:00Z'); // 18:15 in Skopje
+const ELIRA = 'elira.shala@empire-desk.test';
+const DRITON = 'driton.hoxha@empire-desk.test';
+
+// Who is logged in for the fake AuthService (null = logged out)
+let loggedInEmail: string | null = null;
+const fakeAuth = { user: () => (loggedInEmail ? { email: loggedInEmail } : null) };
+
+// Put a watch in localStorage, as if it was saved before a page reload
+function saveWatch(watch: object): void {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(watch));
+}
 
 // A fake browser Notification: remembers what was sent and what the "Allow?" answer is
 class FakeNotification {
@@ -30,6 +42,7 @@ describe('QuietWatcher', () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval', 'Date'], now: NOW });
     localStorage.clear();
+    loggedInEmail = null;
     FakeNotification.permission = 'default';
     FakeNotification.answer = 'granted';
     FakeNotification.requestPermission.mockClear();
@@ -40,6 +53,7 @@ describe('QuietWatcher', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         provideTestTranslations(),
+        { provide: AuthService, useValue: fakeAuth },
         QuietWatcher,
       ],
     });
@@ -85,7 +99,7 @@ describe('QuietWatcher', () => {
     await watcher.start(2);
     expect(FakeNotification.requestPermission).toHaveBeenCalledTimes(1);
     expect(watcher.notify()).toBe('on');
-    expect(watcher.watch()).toEqual({ until: NOW + 2 * 60 * 60 * 1000, hours: 2 });
+    expect(watcher.watch()).toEqual({ until: NOW + 2 * 60 * 60 * 1000, hours: 2, owner: 'guest' });
     expect(JSON.parse(localStorage.getItem(STORAGE_KEY)!)).toEqual(watcher.watch());
     backend.expectOne(BUSY_URL); // checked right away
   });
@@ -204,18 +218,59 @@ describe('QuietWatcher', () => {
   });
 
   it('goes on with a saved watch after a page reload', () => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({ until: NOW + 30 * 60 * 1000, hours: 1 }));
+    saveWatch({ until: NOW + 30 * 60 * 1000, hours: 1, owner: 'guest' });
     const watcher = TestBed.inject(QuietWatcher);
-    expect(watcher.watch()).toEqual({ until: NOW + 30 * 60 * 1000, hours: 1 });
+    expect(watcher.watch()).toEqual({ until: NOW + 30 * 60 * 1000, hours: 1, owner: 'guest' });
     expect(FakeNotification.requestPermission).not.toHaveBeenCalled(); // no question on page load
     backend.expectOne(BUSY_URL); // checks at once
   });
 
   it('says the time ran out when the saved watch ended while the page was closed', () => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({ until: NOW - 1000, hours: 2 }));
+    saveWatch({ until: NOW - 1000, hours: 2, owner: 'guest' });
     const watcher = TestBed.inject(QuietWatcher);
     expect(watcher.watch()).toBeNull();
     expect(watcher.expired()).toBe(2);
+    expect(localStorage.getItem(STORAGE_KEY)).toBeNull();
+    backend.expectNone(BUSY_URL);
+  });
+
+  it('saves who started the watch', async () => {
+    loggedInEmail = ELIRA;
+    const watcher = TestBed.inject(QuietWatcher);
+    await watcher.start(1);
+    expect(JSON.parse(localStorage.getItem(STORAGE_KEY)!).owner).toBe(ELIRA);
+  });
+
+  it('goes on with your own watch when you come back', () => {
+    loggedInEmail = ELIRA;
+    saveWatch({ until: NOW + 30 * 60 * 1000, hours: 1, owner: ELIRA });
+    expect(TestBed.inject(QuietWatcher).watch()).not.toBeNull();
+    backend.expectOne(BUSY_URL);
+  });
+
+  // A saved watch of `owner`, and now `now` opens /busy (null = logged out)
+  it.each([
+    { case: 'another account', owner: ELIRA, now: DRITON },
+    { case: "a guest's watch after someone logs in", owner: 'guest', now: ELIRA },
+    { case: "a member's watch after logout", owner: ELIRA, now: null },
+  ])("forgets someone else's watch: $case", ({ owner, now }) => {
+    loggedInEmail = now;
+    saveWatch({ until: NOW + 30 * 60 * 1000, hours: 1, owner });
+    const watcher = TestBed.inject(QuietWatcher);
+    expect(watcher.watch()).toBeNull(); // no "Watching until …"
+    expect(localStorage.getItem(STORAGE_KEY)).toBeNull(); // and it's gone
+    backend.expectNone(BUSY_URL); // no checks for them
+  });
+
+  it('does not say "ran out" for someone else\'s old watch', () => {
+    loggedInEmail = DRITON;
+    saveWatch({ until: NOW - 1000, hours: 2, owner: ELIRA });
+    expect(TestBed.inject(QuietWatcher).expired()).toBeNull();
+  });
+
+  it('ignores a watch saved by an older app version (no owner)', () => {
+    saveWatch({ until: NOW + 30 * 60 * 1000, hours: 1 });
+    expect(TestBed.inject(QuietWatcher).watch()).toBeNull();
     expect(localStorage.getItem(STORAGE_KEY)).toBeNull();
     backend.expectNone(BUSY_URL);
   });
