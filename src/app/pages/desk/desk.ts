@@ -16,8 +16,10 @@ import {
   successResult,
   timeInGym,
 } from '../../logic/checkin';
+import { DayPassAnswer, dayPassResult } from '../../logic/day-pass';
 import { CheckInsService } from '../../shared/checkins.service';
 import { Member } from '../../shared/members.service';
+import { DayPass } from './day-pass/day-pass';
 import { MembershipBadge } from '../../shared/membership-badge/membership-badge';
 import { NewMember } from '../../shared/new-member/new-member';
 import { ManualCheckIn } from './manual-checkin/manual-checkin';
@@ -28,7 +30,7 @@ import { Scanner } from './scanner/scanner';
 // when to send one, sends it, and shows the big result for a few seconds.
 @Component({
   selector: 'app-desk-page',
-  imports: [TranslatePipe, Scanner, ManualCheckIn, MembershipBadge, NewMember], // used in the template
+  imports: [TranslatePipe, Scanner, ManualCheckIn, MembershipBadge, NewMember, DayPass], // used in the template
   templateUrl: './desk.html',
   styleUrl: './desk.scss',
   host: { class: 'page' }, // normal page width (see styles.scss)
@@ -46,6 +48,7 @@ export class DeskPage {
 
   protected readonly adding = signal(false); // is the "New member" form open?
   protected readonly added = signal<Member | null>(null); // just added: "Check in now"
+  protected readonly sellingDayPass = signal(false); // is the "Day pass" form open?
 
   private request?: Subscription;
   private resultTimer?: ReturnType<typeof setTimeout>;
@@ -89,6 +92,28 @@ export class DeskPage {
   // "Cancel" or Escape: close the form and give the focus back to the button
   protected closeForm(button: HTMLButtonElement): void {
     this.adding.set(false);
+    button.focus();
+  }
+
+  // A day pass was sold (the visit is saved): close the form, show the green result like a
+  // check-in (busy, so the camera waits until it goes away), focus back on the button
+  protected onDayPassSold(answer: DayPassAnswer, button: HTMLButtonElement): void {
+    this.sellingDayPass.set(false);
+    this.memory.update((memory) => ({ ...memory, busy: true }));
+    this.show(dayPassResult(answer));
+    button.focus();
+  }
+
+  // The "guest" is a member with a running membership: close the form and check them in
+  // (the same check-in as by name, with the same result)
+  protected dayPassCheckIn(member: Member): void {
+    this.sellingDayPass.set(false);
+    this.onManual(member);
+  }
+
+  // "Cancel" or Escape in the day pass form
+  protected closeDayPass(button: HTMLButtonElement): void {
+    this.sellingDayPass.set(false);
     button.focus();
   }
 

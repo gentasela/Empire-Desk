@@ -39,9 +39,11 @@
 
             <p class="headline">{{ r.messageKey | translate: r.params }}</p>
 
-            <!-- Green already says the name ("Welcome, …"); amber and red say it here -->
-            @if (r.tone !== 'success' && r.fullName) {
+            <!-- Green "Welcome, …" already says the name; amber, red and a day pass say it here -->
+            @if ((r.tone !== 'success' || r.dayPass) && r.fullName) {
               <p class="who">{{ r.fullName }}</p>
+            } @else if (r.dayPass) {
+              <p class="who">{{ 'dayPass.guest' | translate }}</p>
             }
 
             @if (r.status || r.daysLeft) {
@@ -65,8 +67,32 @@
 
     <app-manual-checkin [busy]="busy()" (checkIn)="onManual($event)" />
 
+    <!-- Day pass: one paid visit for a guest or a member without a running membership -->
+    <div class="form-area">
+      <button
+        #dayPassButton
+        type="button"
+        class="button-outline"
+        aria-controls="desk-day-pass"
+        [attr.aria-expanded]="sellingDayPass()"
+        (click)="sellingDayPass.set(!sellingDayPass())"
+      >
+        {{ 'dayPass.open' | translate }}
+      </button>
+
+      <div id="desk-day-pass" class="form-slot">
+        @if (sellingDayPass()) {
+          <app-day-pass
+            (sold)="onDayPassSold($event, dayPassButton)"
+            (cancelled)="closeDayPass(dayPassButton)"
+            (checkInInstead)="dayPassCheckIn($event)"
+          />
+        }
+      </div>
+    </div>
+
     <!-- A walk-in who isn't a member yet: add them, then check them in -->
-    <div class="new-member-area">
+    <div class="form-area">
       <!-- Live region: always in the page, so "… was added" is read out -->
       <div role="status">
         @if (added(); as member) {
@@ -119,7 +145,8 @@
           <li [class]="'tone-' + entry.result.tone">
             <span class="time">{{ entry.time }}</span>
             <span class="name">{{
-              entry.result.fullName ?? ('desk.recent.noName' | translate)
+              entry.result.fullName ??
+                ((entry.result.dayPass ? 'dayPass.guest' : 'desk.recent.noName') | translate)
             }}</span>
             <span class="outcome">{{ entry.result.listKey | translate: entry.result.params }}</span>
           </li>

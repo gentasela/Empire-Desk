@@ -1,0 +1,114 @@
+@use 'variables' as *;
+
+:host {
+  display: block;
+}
+
+// A card around the form, like "New member"
+.day-pass {
+  padding: $space-6;
+  border: 1px solid $color-border;
+  border-radius: $radius-lg;
+  background: $color-surface;
+
+  h2 {
+    margin: 0 0 $space-4;
+    font-size: $font-size-lg;
+  }
+}
+
+// "Who is it for?": the two choices next to each other (they wrap on a narrow phone)
+.who {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-2 $space-6;
+  margin: 0;
+  padding: 0;
+  border: 0;
+
+  legend {
+    width: 100%;
+    margin-bottom: $space-2;
+    padding: 0;
+  }
+}
+
+// A radio button with its text; a big enough target to tap
+.choice {
+  display: flex;
+  gap: $space-3;
+  align-items: center;
+  min-height: 44px;
+  cursor: pointer;
+
+  input {
+    width: 1.25rem;
+    height: 1.25rem;
+    accent-color: $color-gold;
+  }
+}
+
+.muted {
+  margin: 0;
+  color: $color-text-muted;
+}
+
+// Search results and the chosen member: name, badge and a button in a row
+.results {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $space-3;
+    padding: $space-3 0;
+    border-bottom: 1px solid $color-border;
+  }
+}
+
+.chosen {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $space-3;
+}
+
+.name {
+  flex: 1 1 10rem;
+  font-size: 1.125rem;
+  overflow-wrap: anywhere; // long names don't push the button out
+}
+
+// "Albana Jashari is a member (Active) – check in instead?": amber (a question, not an error)
+.name-warning {
+  border-left-color: $color-warning;
+
+  ul {
+    margin: 0 0 $space-4;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    margin-bottom: $space-3;
+  }
+
+  p {
+    margin: 0 0 $space-2;
+  }
+}
+
+// Phones: full-width buttons, easy to tap. Tablet and up: side by side.
+.buttons {
+  display: grid;
+  gap: $space-3;
+}
+
+@media (min-width: $breakpoint-tablet) {
+  .buttons {
+    display: flex;
+  }
+}

@@ -82,6 +82,7 @@ export interface DeskResult {
   initials: string | null;
   status: MembershipStatus | null; // only for green
   daysLeft: { key: string; count: number } | null; // only for green
+  dayPass: boolean; // a day pass was sold: the name goes under the headline, "Guest" if none
 }
 
 // The reasons the backend can give for refusing a check-in (its "code")
@@ -106,6 +107,7 @@ export function successResult(answer: CheckInAnswer): DeskResult {
     initials: answer.initials,
     status: isMembershipStatus(answer.membershipStatus) ? answer.membershipStatus : null,
     daysLeft: daysLeftText(answer.daysLeft),
+    dayPass: false,
   };
 }
 
@@ -122,18 +124,18 @@ export function refusalResult(status: number, body: unknown): DeskResult {
     initials: name ? initials(name) : null,
     status: null,
     daysLeft: null,
+    dayPass: false,
   };
 
   // 409: the member is already inside → amber, with the time of the first check-in
   if (status === 409 && code === 'ALREADY_CHECKED_IN') {
-    const time = details.checkedInAt ? timeInGym(details.checkedInAt) : '';
-    const key = time ? 'desk.result.ALREADY_CHECKED_IN' : 'desk.result.alreadyNoTime';
+    const already = alreadyCheckedInText(body);
     return {
       ...base,
       tone: 'warning',
-      messageKey: key,
-      listKey: key,
-      params: { ...base.params, time },
+      messageKey: already.key,
+      listKey: already.key,
+      params: { ...base.params, ...already.params },
     };
   }
 
@@ -153,6 +155,17 @@ export function refusalResult(status: number, body: unknown): DeskResult {
   return { ...base, messageKey: key, listKey: key };
 }
 
+// The text for a 409 ALREADY_CHECKED_IN: "Already checked in at 11:39", with "(day pass)" when
+// that visit was a day pass (then the person has no membership: "No membership" would confuse).
+// Also used by the day pass form.
+export function alreadyCheckedInText(body: unknown): { key: string; params: { time: string } } {
+  const details = readDetails(body);
+  const time = details.checkedInAt ? timeInGym(details.checkedInAt) : '';
+  if (!time) return { key: 'desk.result.alreadyNoTime', params: { time } };
+  const key = details.dayPass ? 'desk.result.alreadyDayPass' : 'desk.result.ALREADY_CHECKED_IN';
+  return { key, params: { time } };
+}
+
 // The "code" from an error body, or null
 function readCode(body: unknown): string | null {
   if (typeof body !== 'object' || body === null) return null;
@@ -160,16 +173,23 @@ function readCode(body: unknown): string | null {
   return typeof code === 'string' ? code : null;
 }
 
-// The "details" of a refusal: who it was and (for 409) when they checked in.
-// Every field is checked, missing ones become null.
-function readDetails(body: unknown): { fullName: string | null; checkedInAt: string | null } {
+// The "details" of a refusal: who it was and (for 409) when they checked in, and whether
+// that was a day pass. Every field is checked, missing ones become null (or false).
+function readDetails(body: unknown): {
+  fullName: string | null;
+  checkedInAt: string | null;
+  dayPass: boolean;
+} {
   const details =
     typeof body === 'object' && body !== null ? (body as { details?: unknown }).details : null;
-  if (typeof details !== 'object' || details === null) return { fullName: null, checkedInAt: null };
-  const { fullName, checkedInAt } = details as { fullName?: unknown; checkedInAt?: unknown };
+  if (typeof details !== 'object' || details === null) {
+    return { fullName: null, checkedInAt: null, dayPass: false };
+  }
+  const { fullName, checkedInAt, dayPass } = details as Record<string, unknown>;
   return {
     fullName: typeof fullName === 'string' && fullName.trim() ? fullName : null,
     checkedInAt: typeof checkedInAt === 'string' ? checkedInAt : null,
+    dayPass: dayPass === true,
   };
 }
 

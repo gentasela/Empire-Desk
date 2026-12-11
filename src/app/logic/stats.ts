@@ -7,6 +7,7 @@ import { formatMonthYear, groupThousands, MembershipPlan, shortMonthName } from 
 // GET /api/stats (only counts and sums, all in Skopje time)
 export interface StatsAnswer {
   revenue: {
+    // Memberships AND day passes
     months: { month: string; total: number }[]; // 12 months, oldest first, e.g. "2026-12"
     thisMonthSoFar: number; // whole denars
     sameTimeLastMonth: number;
@@ -16,7 +17,8 @@ export interface StatsAnswer {
     perDay: { day: string; count: number }[]; // 30 days, oldest first, today last
     averagePerWeekday: Record<Weekday, number>;
   };
-  planMix: Record<MembershipPlan, number>;
+  planMix: Record<MembershipPlan, number>; // memberships only
+  dayPasses: { count: number; total: number }; // day passes this month so far (total in denars)
   updatedAt: string;
 }
 
@@ -49,6 +51,7 @@ export function isEmptyStats(stats: StatsAnswer): boolean {
     stats.revenue.months.every((m) => m.total === 0) &&
     stats.checkIns.perDay.every((d) => d.count === 0) &&
     Object.values(stats.planMix).every((count) => count === 0) &&
+    stats.dayPasses.count === 0 &&
     members.active + members.frozen + members.expiringSoon + members.newThisMonth === 0
   );
 }

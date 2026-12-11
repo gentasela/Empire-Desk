@@ -76,6 +76,11 @@ export class StatsPage {
     formatMkd(this.data()?.revenue.thisMonthSoFar ?? 0, this.language()),
   );
 
+  // Day passes this month: how many, and the money ("3,000 MKD")
+  protected readonly dayPassTotal = computed(() =>
+    formatMkd(this.data()?.dayPasses.total ?? 0, this.language()),
+  );
+
   // "+12% vs the same point last month" (key + value), from the rule in logic/stats.ts
   protected readonly change = computed(() => {
     const revenue = this.data()?.revenue;

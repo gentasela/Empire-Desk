@@ -118,10 +118,11 @@ export class MembersService {
     return this.http.get<Member>(`${this.api}/${id}`);
   }
 
-  // A few members whose name contains the text (for the desk's manual check-in).
+  // A few members whose name contains the text (for the desk's manual check-in), or more of
+  // them (size) for the day pass's "is this guest a member?" check.
   // Doesn't touch the list above, so the members page keeps its own search.
-  searchByName(query: string): Observable<Member[]> {
-    const params = { fullName: query, page: 0, size: 5, sort: 'fullName,asc' };
+  searchByName(query: string, size = 5): Observable<Member[]> {
+    const params = { fullName: query, page: 0, size, sort: 'fullName,asc' };
     return this.http
       .get<SpringPage<Member>>(`${this.api}/search`, { params })
       .pipe(map((answer) => answer.content)); // only the members, not the page info

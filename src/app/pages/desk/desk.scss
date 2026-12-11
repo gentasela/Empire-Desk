@@ -170,8 +170,8 @@
   color: $color-text-muted;
 }
 
-// "New member" under the search by name
-.new-member-area {
+// "Day pass" and "New member" under the search by name: a button, the form opens below
+.form-area {
   display: grid;
   gap: $space-4;
   justify-items: start; // the button keeps its own width

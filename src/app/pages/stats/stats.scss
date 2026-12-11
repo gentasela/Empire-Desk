@@ -19,7 +19,7 @@
   }
 
   @media (min-width: $breakpoint-desktop) {
-    grid-template-columns: 2fr repeat(4, 1fr); // revenue a bit wider
+    grid-template-columns: 2fr repeat(5, 1fr); // revenue a bit wider
   }
 }
 
@@ -57,8 +57,14 @@
 }
 
 // The change vs last month: the word says up or down, the color only repeats it
-.change {
+.change,
+.sub {
   font-size: $font-size-sm;
+}
+
+// The money of the day passes, under their number
+.sub {
+  color: $color-text-muted;
 }
 
 .change-up {

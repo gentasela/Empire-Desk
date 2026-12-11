@@ -332,7 +332,10 @@
       "MEMBERSHIP_EXPIRED": "Membership has expired",
       "MEMBERSHIP_UPCOMING": "Membership hasn't started yet",
       "NO_MEMBERSHIP": "No membership",
-      "notFound": "This member doesn't exist anymore."
+      "notFound": "This member doesn't exist anymore.",
+      "dayPass": "Day pass · checked in",
+      "MEMBERSHIP_RUNNING": "Has a running membership – check them in instead",
+      "alreadyDayPass": "Already checked in at {{time}} (day pass)"
     },
     "manual": {
       "title": "Check in by name",
@@ -345,7 +348,8 @@
       "title": "Last check-ins",
       "empty": "No check-ins yet.",
       "checkedIn": "Checked in",
-      "noName": "Unknown code"
+      "noName": "Unknown code",
+      "dayPass": "Day pass · checked in"
     }
   },
   "busy": {
@@ -451,7 +455,8 @@
       "frozen": "Frozen",
       "expiring": "Expiring in 7 days",
       "new": "New this month",
-      "toReminders": "Send reminders"
+      "toReminders": "Send reminders",
+      "dayPasses": "Day passes this month"
     },
     "change": {
       "up": "+{{percent}}% vs the same point last month",
@@ -573,6 +578,36 @@
       "MEMBER_PHONE_EXISTS": "Another member has this phone number. If they share the phone (e.g. family), you can save anyway.",
       "MEMBER_EMAIL_EXISTS": "Another member has this email.",
       "addAnyway": "Save anyway"
+    }
+  },
+  "dayPass": {
+    "open": "Day pass",
+    "title": "Day pass",
+    "who": "Who is it for?",
+    "guest": "Guest",
+    "member": "Member",
+    "guestName": "Guest's name (optional)",
+    "search": "Member's name",
+    "choose": "Choose",
+    "chooseFor": "Choose {{name}}",
+    "change": "Change",
+    "hasMembership": "Has a membership – check in instead",
+    "submit": "Sell and check in",
+    "selling": "Selling…",
+    "errors": {
+      "chooseMember": "Search for the member and choose them.",
+      "nameLong": "The name can have at most 100 characters.",
+      "forbidden": "Your account can't sell day passes.",
+      "invalid": "Check the fields and try again.",
+      "general": "Couldn't sell the day pass. Try again."
+    },
+    "checkingName": "Checking the name…",
+    "nameWarning": {
+      "checkIn": "{{name}} is a member ({{status}}) – check in instead?",
+      "checkInButton": "Check in instead",
+      "sellToMember": "{{name}} is a member ({{status}}) – sell the day pass to the member?",
+      "sellToMemberButton": "Sell to the member",
+      "guestAnyway": "Sell to a guest anyway"
     }
   }
 }

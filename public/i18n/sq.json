@@ -332,7 +332,10 @@
       "MEMBERSHIP_EXPIRED": "Anëtarësimi ka skaduar",
       "MEMBERSHIP_UPCOMING": "Anëtarësimi ende nuk ka filluar",
       "NO_MEMBERSHIP": "Pa anëtarësim",
-      "notFound": "Ky anëtar nuk ekziston më."
+      "notFound": "Ky anëtar nuk ekziston më.",
+      "dayPass": "Hyrje ditore · hyri",
+      "MEMBERSHIP_RUNNING": "Ka anëtarësim aktiv – regjistroja hyrjen",
+      "alreadyDayPass": "Ka hyrë tashmë në {{time}} (hyrje ditore)"
     },
     "manual": {
       "title": "Hyrje me emër",
@@ -345,7 +348,8 @@
       "title": "Hyrjet e fundit",
       "empty": "Ende asnjë hyrje.",
       "checkedIn": "Hyri",
-      "noName": "Kod i panjohur"
+      "noName": "Kod i panjohur",
+      "dayPass": "Hyrje ditore · hyri"
     }
   },
   "busy": {
@@ -451,7 +455,8 @@
       "frozen": "Të ngrirë",
       "expiring": "Skadojnë brenda 7 ditëve",
       "new": "Të rinj këtë muaj",
-      "toReminders": "Dërgo kujtesa"
+      "toReminders": "Dërgo kujtesa",
+      "dayPasses": "Hyrje ditore këtë muaj"
     },
     "change": {
       "up": "+{{percent}}% krahasuar me të njëjtën kohë muajin e kaluar",
@@ -573,6 +578,36 @@
       "MEMBER_PHONE_EXISTS": "Një anëtar tjetër ka këtë numër telefoni. Nëse e ndajnë telefonin (p.sh. familja), mund ta ruash gjithsesi.",
       "MEMBER_EMAIL_EXISTS": "Një anëtar tjetër ka këtë email.",
       "addAnyway": "Ruaj gjithsesi"
+    }
+  },
+  "dayPass": {
+    "open": "Hyrje ditore",
+    "title": "Hyrje ditore",
+    "who": "Për kë është?",
+    "guest": "Mysafir",
+    "member": "Anëtar",
+    "guestName": "Emri i mysafirit (opsional)",
+    "search": "Emri i anëtarit",
+    "choose": "Zgjidh",
+    "chooseFor": "Zgjidh: {{name}}",
+    "change": "Ndrysho",
+    "hasMembership": "Ka anëtarësim – regjistro hyrjen",
+    "submit": "Shit dhe regjistro hyrjen",
+    "selling": "Duke shitur…",
+    "errors": {
+      "chooseMember": "Kërko anëtarin dhe zgjidhe.",
+      "nameLong": "Emri mund të ketë më së shumti 100 shenja.",
+      "forbidden": "Llogaria jote nuk mund të shesë hyrje ditore.",
+      "invalid": "Kontrollo fushat dhe provo përsëri.",
+      "general": "Hyrja ditore nuk u shit. Provo përsëri."
+    },
+    "checkingName": "Duke kontrolluar emrin…",
+    "nameWarning": {
+      "checkIn": "{{name}} është anëtar ({{status}}) – të regjistrohet hyrja?",
+      "checkInButton": "Regjistro hyrjen",
+      "sellToMember": "{{name}} është anëtar ({{status}}) – t'ia shesësh hyrjen ditore anëtarit?",
+      "sellToMemberButton": "Shitja anëtarit",
+      "guestAnyway": "Shit gjithsesi si mysafir"
     }
   }
 }

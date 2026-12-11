@@ -1,15 +1,22 @@
 import { readPrices, suggestedAmount } from './prices';
 
 describe('readPrices', () => {
-  it('reads the price of each plan', () => {
-    expect(readPrices({ MONTH_1: 1500, MONTHS_3: 4000, MONTHS_6: 7500, MONTHS_12: 14000 })).toEqual(
-      {
+  it('reads the price of each plan and the day pass', () => {
+    expect(
+      readPrices({
         MONTH_1: 1500,
         MONTHS_3: 4000,
         MONTHS_6: 7500,
         MONTHS_12: 14000,
-      },
-    );
+        DAY_PASS: 250,
+      }),
+    ).toEqual({
+      MONTH_1: 1500,
+      MONTHS_3: 4000,
+      MONTHS_6: 7500,
+      MONTHS_12: 14000,
+      DAY_PASS: 250,
+    });
   });
 
   it('skips unknown plans and values that are not whole, non-negative numbers', () => {
@@ -30,5 +37,6 @@ describe('suggestedAmount', () => {
     expect(suggestedAmount({ MONTHS_6: 7500 }, 'MONTHS_6')).toBe(7500);
     expect(suggestedAmount({ MONTHS_6: 7500 }, 'MONTH_1')).toBeNull();
     expect(suggestedAmount({}, 'MONTH_1')).toBeNull();
+    expect(suggestedAmount({ DAY_PASS: 250 }, 'DAY_PASS')).toBe(250);
   });
 });

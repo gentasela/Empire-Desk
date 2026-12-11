@@ -130,6 +130,7 @@ describe('isEmptyStats', () => {
         },
       },
       planMix: { MONTH_1: 0, MONTHS_3: 0, MONTHS_6: 0, MONTHS_12: 0 },
+      dayPasses: { count: 0, total: 0 },
       updatedAt: '2026-12-02T13:00:00Z',
     };
   }
@@ -150,6 +151,10 @@ describe('isEmptyStats', () => {
     const withMoney = empty();
     withMoney.revenue.months[0].total = 1500;
     expect(isEmptyStats(withMoney)).toBe(false);
+
+    const withFreeDayPass = empty(); // a free day pass: no money, but a visitor
+    withFreeDayPass.dayPasses.count = 1;
+    expect(isEmptyStats(withFreeDayPass)).toBe(false);
   });
 });
 

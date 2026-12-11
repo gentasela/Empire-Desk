@@ -38,6 +38,7 @@ function answer(): StatsAnswer {
       },
     },
     planMix: { MONTH_1: 3, MONTHS_3: 1, MONTHS_6: 0, MONTHS_12: 1 },
+    dayPasses: { count: 12, total: 3000 },
     updatedAt: '2026-12-02T17:05:00Z',
   };
 }
@@ -91,7 +92,7 @@ describe('StatsPage', () => {
   it('shows "Loading…", then the cards and four charts', async () => {
     expect(text('[role="status"]')).toBe('Loading statistics…');
     await flush(answer());
-    expect(el.querySelectorAll('.card').length).toBe(5);
+    expect(el.querySelectorAll('.card').length).toBe(6);
     expect(el.querySelectorAll('app-bar-chart').length).toBe(4);
     expect(text('.updated')).toBe('Calculated at 18:05');
   });
@@ -103,7 +104,7 @@ describe('StatsPage', () => {
 
     (el.querySelector('[role="alert"] button') as HTMLButtonElement).click();
     await flush(answer());
-    expect(el.querySelectorAll('.card').length).toBe(5);
+    expect(el.querySelectorAll('.card').length).toBe(6);
   });
 
   it('explains the empty page of a new gym', async () => {
@@ -114,6 +115,7 @@ describe('StatsPage', () => {
     empty.members = { active: 0, frozen: 0, expiringSoon: 0, newThisMonth: 0 };
     empty.checkIns.perDay.forEach((d) => (d.count = 0));
     empty.planMix = { MONTH_1: 0, MONTHS_3: 0, MONTHS_6: 0, MONTHS_12: 0 };
+    empty.dayPasses = { count: 0, total: 0 };
     await flush(empty);
     expect(el.textContent).toContain(
       'No data yet. The statistics appear after the first memberships and check-ins.',
@@ -131,6 +133,7 @@ describe('StatsPage', () => {
       'Frozen 3',
       'Expiring in 7 days 5',
       'New this month 7',
+      'Day passes this month 12 3,000 MKD',
     ]);
     expect(el.querySelector('.change')?.classList).toContain('change-up'); // green, the word says "+"
   });

@@ -51,6 +51,12 @@
           <span class="label">{{ 'stats.cards.new' | translate }}</span>
           <span class="number">{{ members.newThisMonth }}</span>
         </li>
+        <!-- Day passes: how many (big) and the money they brought (also in the revenue) -->
+        <li class="card">
+          <span class="label">{{ 'stats.cards.dayPasses' | translate }}</span>
+          <span class="number">{{ current.data.dayPasses.count }}</span>
+          <span class="sub">{{ dayPassTotal() }}</span>
+        </li>
       </ul>
 
       <!-- ---- Charts ---- -->

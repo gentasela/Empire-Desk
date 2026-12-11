@@ -304,4 +304,125 @@ describe('DeskPage', () => {
     expect(headline()).toBe('Welcome, David Turner');
     expect(el.querySelector('.added')).toBeNull(); // the "added" message went away
   });
+  // ---- Day pass ----
+
+  it('sells a day pass to a guest: green result, "Guest" in the list, focus back on the button', async () => {
+    const dayPassButton = [...el.querySelectorAll('button')].find(
+      (b) => b.textContent?.trim() === 'Day pass',
+    )!;
+    expect(dayPassButton.getAttribute('aria-expanded')).toBe('false');
+    dayPassButton.click();
+    await settle();
+    expect(dayPassButton.getAttribute('aria-expanded')).toBe('true');
+    // The app didn't load the price list in this test: the desk types the amount
+    const amount = el.querySelector<HTMLInputElement>('#dp-amount')!;
+    amount.value = '250';
+    amount.dispatchEvent(new Event('input'));
+    el.querySelector<HTMLButtonElement>('app-day-pass button[type="submit"]')!.click();
+    await settle();
+    backend.expectOne(`${environment.apiUrl}/api/day-passes`).flush(
+      {
+        checkInId: 9,
+        memberId: null,
+        fullName: null,
+        amountPaid: 250,
+        checkedInAt: '2026-12-02T17:10:00Z',
+      },
+      { status: 201, statusText: 'Created' },
+    );
+    await settle();
+
+    expect(el.querySelector('app-day-pass')).toBeNull(); // the form closed
+    expect(result()?.classList).toContain('result-success');
+    expect(headline()).toBe('Day pass · checked in');
+    expect(el.querySelector('.who')?.textContent?.trim()).toBe('Guest');
+    expect(recentItems()[0]).toContain('Guest');
+    expect(recentItems()[0]).toContain('Day pass · checked in');
+    expect(document.activeElement).toBe(dayPassButton);
+
+    // Like a check-in: the camera waits until the result goes away
+    await scan();
+    await settle(RESULT_MS);
+    // (the code seen while busy is sent once the desk is free and the camera sees it again)
+    await scan();
+    backend.expectOne(CHECKIN_URL).flush(WELCOME);
+    await settle();
+  });
+
+  it('shows the name of a member who bought a day pass', async () => {
+    [...el.querySelectorAll('button')].find((b) => b.textContent?.trim() === 'Day pass')!.click();
+    await settle();
+    // Choose "Member", find Besnik, choose him
+    el.querySelector<HTMLInputElement>('input[name="who"][value="member"]')!.click();
+    await settle();
+    const search = el.querySelector<HTMLInputElement>('#dp-search')!;
+    search.value = 'Besnik';
+    search.dispatchEvent(new Event('input'));
+    await settle(300);
+    backend
+      .expectOne((r) => r.url === SEARCH_URL)
+      .flush({
+        content: [
+          { ...DAVID, id: 21, fullName: 'Besnik Krasniqi', currentMembershipStatus: 'EXPIRED' },
+        ],
+      });
+    await settle();
+    el.querySelector<HTMLButtonElement>('app-day-pass .results button')!.click();
+    await settle();
+    const amount = el.querySelector<HTMLInputElement>('#dp-amount')!;
+    amount.value = '250';
+    amount.dispatchEvent(new Event('input'));
+    el.querySelector<HTMLButtonElement>('app-day-pass button[type="submit"]')!.click();
+    await settle();
+    backend.expectOne(`${environment.apiUrl}/api/day-passes`).flush({
+      checkInId: 10,
+      memberId: 21,
+      fullName: 'Besnik Krasniqi',
+      amountPaid: 250,
+      checkedInAt: '2026-12-02T17:10:00Z',
+    });
+    await settle();
+
+    expect(headline()).toBe('Day pass · checked in');
+    expect(el.querySelector('.who')?.textContent?.trim()).toBe('Besnik Krasniqi');
+    expect(el.querySelector('.initials')?.textContent).toBe('BK');
+    expect(recentItems()[0]).toContain('Besnik Krasniqi');
+  });
+  it('says "(day pass)" when someone with a day pass is checked in again', async () => {
+    await scan();
+    await refuse(409, {
+      code: 'ALREADY_CHECKED_IN',
+      details: { fullName: 'Albana Jashari', checkedInAt: '2026-12-02T17:05:00Z', dayPass: true },
+    });
+    expect(result()?.classList).toContain('result-warning');
+    expect(headline()).toBe('Already checked in at 18:05 (day pass)');
+    expect(recentItems()[0]).toContain('(day pass)');
+  });
+
+  it('"Check in instead" checks in the member whose name was typed as a guest', async () => {
+    [...el.querySelectorAll('button')].find((b) => b.textContent?.trim() === 'Day pass')!.click();
+    await settle();
+    const guest = el.querySelector<HTMLInputElement>('#dp-guest')!;
+    guest.value = 'Albana Jashari';
+    guest.dispatchEvent(new Event('input'));
+    const amount = el.querySelector<HTMLInputElement>('#dp-amount')!;
+    amount.value = '250';
+    amount.dispatchEvent(new Event('input'));
+    el.querySelector<HTMLButtonElement>('app-day-pass button[type="submit"]')!.click();
+    await settle();
+    const albana = { ...DAVID, id: 31, fullName: 'Albana Jashari' }; // ACTIVE
+    backend.match((r) => r.url === SEARCH_URL).forEach((r) => r.flush({ content: [albana] }));
+    await settle();
+
+    [...el.querySelectorAll<HTMLButtonElement>('.name-warning button')]
+      .find((b) => b.textContent?.trim() === 'Check in instead')!
+      .click();
+    await settle();
+    expect(el.querySelector('app-day-pass')).toBeNull(); // the form closed, nothing sold
+    backend
+      .expectOne(`${environment.apiUrl}/api/members/31/checkins`)
+      .flush({ ...WELCOME, memberId: 31, fullName: 'Albana Jashari', initials: 'AJ' });
+    await settle();
+    expect(headline()).toBe('Welcome, Albana Jashari');
+  });
 });

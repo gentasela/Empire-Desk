@@ -108,6 +108,7 @@ describe('successResult', () => {
       initials: 'AB',
       status: 'EXPIRING',
       daysLeft: { key: 'membership.daysLeft.many', count: 3 },
+      dayPass: false,
     });
   });
 
@@ -164,6 +165,19 @@ describe('refusalResult', () => {
       params: {},
     });
     expect(refusalResult(400, { code: 'QR_INVALID' }).messageKey).toBe('desk.result.QR_INVALID');
+  });
+
+  it('says "(day pass)" when the earlier visit was a day pass (not "No membership")', () => {
+    const result = refusalResult(409, {
+      code: 'ALREADY_CHECKED_IN',
+      details: { fullName: 'Albana Jashari', checkedInAt: '2026-12-11T10:39:00Z', dayPass: true },
+    });
+    expect(result).toMatchObject({
+      tone: 'warning',
+      messageKey: 'desk.result.alreadyDayPass',
+      listKey: 'desk.result.alreadyDayPass',
+      params: { name: 'Albana Jashari', time: '11:39' },
+    });
   });
 
   it('uses general texts for unknown answers', () => {

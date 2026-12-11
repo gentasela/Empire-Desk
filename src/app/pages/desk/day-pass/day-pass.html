@@ -1,0 +1,198 @@
+<!-- Escape anywhere in the form closes it (like a dialog), without selling -->
+<section class="day-pass" aria-labelledby="dp-title" (keydown.escape)="cancelled.emit()">
+  <h2 id="dp-title">{{ 'dayPass.title' | translate }}</h2>
+
+  <!-- Live region: always in the page, so a new message in it is read out -->
+  <div role="alert">
+    @if (failure(); as f) {
+      <p class="form-alert">{{ f.key | translate: f.params }}</p>
+    }
+
+    <!-- The guest's name fits a member: check them in, sell to the member, or to the guest anyway -->
+    @if (nameMatches(); as matches) {
+      <div class="form-alert name-warning">
+        <ul>
+          @for (member of matches; track member.id) {
+            @let status = 'membership.status.' + member.currentMembershipStatus | translate;
+            <li>
+              @if (canBuyDayPass(member.currentMembershipStatus)) {
+                <p>
+                  {{
+                    'dayPass.nameWarning.sellToMember'
+                      | translate: { name: member.fullName, status }
+                  }}
+                </p>
+                <button type="button" class="button-outline" (click)="sellToMember(member)">
+                  {{ 'dayPass.nameWarning.sellToMemberButton' | translate }}
+                </button>
+              } @else {
+                <p>
+                  {{ 'dayPass.nameWarning.checkIn' | translate: { name: member.fullName, status } }}
+                </p>
+                <button type="button" (click)="checkInInstead.emit(member)">
+                  {{ 'dayPass.nameWarning.checkInButton' | translate }}
+                </button>
+              }
+            </li>
+          }
+        </ul>
+        <!-- Two people can have the same name -->
+        <button type="button" class="button-outline" (click)="sell(true)">
+          {{ 'dayPass.nameWarning.guestAnyway' | translate }}
+        </button>
+      </div>
+    }
+  </div>
+
+  <!-- Field styles come from styles/_forms.scss -->
+  <form class="form" [formGroup]="form" (ngSubmit)="sell()" novalidate>
+    <!-- Who is it for? Two radio buttons: the arrow keys move between them -->
+    <fieldset class="who">
+      <legend>{{ 'dayPass.who' | translate }}</legend>
+      <label class="choice">
+        <input type="radio" name="who" value="guest" formControlName="who" />
+        {{ 'dayPass.guest' | translate }}
+      </label>
+      <label class="choice">
+        <input type="radio" name="who" value="member" formControlName="who" />
+        {{ 'dayPass.member' | translate }}
+      </label>
+    </fieldset>
+
+    @if (form.controls.who.value === 'guest') {
+      <div class="field">
+        <label for="dp-guest">{{ 'dayPass.guestName' | translate }}</label>
+        <input
+          id="dp-guest"
+          type="text"
+          autocomplete="off"
+          formControlName="guestName"
+          [attr.aria-invalid]="fieldError('guestName') ? true : null"
+          [attr.aria-describedby]="fieldError('guestName') ? 'dp-guest-error' : null"
+        />
+        @if (fieldError('guestName'); as key) {
+          <p id="dp-guest-error" class="field-error">{{ key | translate }}</p>
+        }
+      </div>
+    } @else {
+      @if (chosen(); as member) {
+        <!-- The chosen member, with "Change" to search again -->
+        <div class="chosen">
+          <span class="name">{{ member.fullName }}</span>
+          <app-membership-badge [status]="member.currentMembershipStatus" />
+          <button id="dp-change" type="button" class="button-outline" (click)="change()">
+            {{ 'dayPass.change' | translate }}
+          </button>
+        </div>
+      } @else {
+        <div class="field" role="search">
+          <label for="dp-search">{{ 'dayPass.search' | translate }}</label>
+          <input
+            #searchBox
+            id="dp-search"
+            type="search"
+            autocomplete="off"
+            [value]="query()"
+            (input)="onInput(searchBox.value)"
+            (keydown.enter)="$event.preventDefault()"
+            [attr.aria-invalid]="fieldError('member') ? true : null"
+            [attr.aria-describedby]="fieldError('member') ? 'dp-member-error' : null"
+          />
+          @if (fieldError('member'); as key) {
+            <p id="dp-member-error" class="field-error">{{ key | translate }}</p>
+          }
+        </div>
+
+        @let current = results();
+        <!-- Nothing typed yet → nothing below the box -->
+        @if (current) {
+          @switch (current.status) {
+            @case ('loading') {
+              <p class="muted" role="status">{{ 'desk.manual.searching' | translate }}</p>
+            }
+            @case ('error') {
+              <div class="state-box" role="alert">
+                <p>{{ 'members.error' | translate }}</p>
+                <button type="button" class="button-outline" (click)="search()">
+                  {{ 'members.retry' | translate }}
+                </button>
+              </div>
+            }
+            @case ('ready') {
+              @if (current.data.length === 0) {
+                <p class="muted" role="status">
+                  {{ 'members.noMatch' | translate: { query: query().trim() } }}
+                </p>
+              } @else {
+                <ul class="results">
+                  @for (member of current.data; track member.id) {
+                    <li>
+                      <span class="name">{{ member.fullName }}</span>
+                      <app-membership-badge [status]="member.currentMembershipStatus" />
+                      @if (canBuyDayPass(member.currentMembershipStatus)) {
+                        <!-- aria-label: a screen reader hears WHO is chosen, not just "Choose" -->
+                        <button
+                          type="button"
+                          class="button-outline"
+                          [attr.aria-label]="
+                            'dayPass.chooseFor' | translate: { name: member.fullName }
+                          "
+                          (click)="choose(member)"
+                        >
+                          {{ 'dayPass.choose' | translate }}
+                        </button>
+                      } @else {
+                        <!-- A running membership: no day pass, they can just check in -->
+                        <span class="muted">{{ 'dayPass.hasMembership' | translate }}</span>
+                      }
+                    </li>
+                  }
+                </ul>
+              }
+            }
+          }
+        }
+      }
+    }
+
+    <div class="field">
+      <label for="dp-amount">{{ 'membership.add.amount' | translate }}</label>
+      <!-- type="text" + inputmode="numeric": no arrows, number keys on phones (see parseAmount) -->
+      <input
+        id="dp-amount"
+        type="text"
+        inputmode="numeric"
+        autocomplete="off"
+        formControlName="amountPaid"
+        [attr.aria-invalid]="fieldError('amountPaid') ? true : null"
+        [attr.aria-describedby]="
+          fieldError('amountPaid') ? 'dp-amount-hint dp-amount-error' : 'dp-amount-hint'
+        "
+      />
+      <p id="dp-amount-hint" class="field-hint">
+        {{
+          (hasPrice() ? 'membership.add.amountFromPrice' : 'membership.add.amountHint') | translate
+        }}
+      </p>
+      @if (fieldError('amountPaid'); as key) {
+        <p id="dp-amount-error" class="field-error">{{ key | translate }}</p>
+      }
+    </div>
+
+    <div class="buttons">
+      <button type="submit" [disabled]="saving() || checkingName()">
+        {{
+          (checkingName()
+            ? 'dayPass.checkingName'
+            : saving()
+              ? 'dayPass.selling'
+              : 'dayPass.submit'
+          ) | translate
+        }}
+      </button>
+      <button type="button" class="button-outline" (click)="cancelled.emit()">
+        {{ 'newMember.cancel' | translate }}
+      </button>
+    </div>
+  </form>
+</section>
