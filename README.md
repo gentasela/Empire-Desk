@@ -22,12 +22,14 @@ Spring Boot repository (access on request).
 - **Manual check-in** when a member has no phone with them
 - **New member** for walk-ins (optionally with the first membership) and **Edit details**
   (name, phone, email) on the member's page
+- **Day pass**: one paid visit for a guest (name optional) or a member without a running
+  membership; it checks them in at once and warns when a guest's name belongs to a member
 
 ### Owner (desktop)
 - **Members** list and details, and **approving** new sign-ups
 - **Memberships** with **freeze** (pause) and payments
-- **Statistics:** revenue per month, active / frozen / expiring and new members,
-  check-ins per day and per weekday, plans sold
+- **Statistics:** revenue per month (memberships and day passes), active / frozen / expiring
+  and new members, day passes this month, check-ins per day and per weekday, plans sold
 - **Reminders** to renew, sent by WhatsApp or email
 
 ### Everyone
