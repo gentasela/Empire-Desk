@@ -219,6 +219,7 @@
       "saved": "Anëtarësimi u ngrit.",
       "errors": {
         "startDateRequired": "Zgjidh ditën e parë të ngrirë.",
+        "startOutside": "Dita e parë e ngrirë duhet të jetë nga {{from}} deri më {{to}}, sa zgjat anëtarësimi.",
         "daysRequired": "Shkruaj numrin e ditëve.",
         "daysWhole": "Shkruaj ditë të plota.",
         "daysRange": "Një ngrirje zgjat nga 1 deri në 60 ditë.",

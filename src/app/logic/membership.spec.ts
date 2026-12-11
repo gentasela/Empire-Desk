@@ -12,6 +12,7 @@ import {
   formatMonthYear,
   freezeActionKey,
   freezeDaysErrorKey,
+  freezeStartErrorKey,
   freezeErrorKey,
   isMembershipStatus,
   Membership,
@@ -261,6 +262,28 @@ describe('wasDate', () => {
 
   it('keeps the year when a freeze crossed New Year', () => {
     expect(wasDate('2026-12-28', '2027-01-07', 'en')).toBe('28 December 2026');
+  });
+});
+
+describe('freezeStartErrorKey', () => {
+  // Runs 20 November – 19 December 2026 (both days included)
+  const membership = { startDate: '2026-11-20', endDate: '2026-12-19' };
+  const outside = 'membership.freeze.errors.startOutside';
+
+  it('allows every day the membership runs, the first and the last one included', () => {
+    expect(freezeStartErrorKey('2026-11-20', membership)).toBeNull(); // first day
+    expect(freezeStartErrorKey('2026-12-01', membership)).toBeNull();
+    expect(freezeStartErrorKey('2026-12-19', membership)).toBeNull(); // last day
+  });
+
+  it('refuses a day before the start or after the end', () => {
+    expect(freezeStartErrorKey('2026-11-19', membership)).toBe(outside); // one day before
+    expect(freezeStartErrorKey('2026-12-20', membership)).toBe(outside); // one day after
+    expect(freezeStartErrorKey('2027-06-10', membership)).toBe(outside); // the reported bug
+  });
+
+  it('needs a date', () => {
+    expect(freezeStartErrorKey('', membership)).toBe('membership.freeze.errors.startDateRequired');
   });
 });
 

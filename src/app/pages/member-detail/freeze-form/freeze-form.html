@@ -13,15 +13,19 @@
   <form class="freeze-form form-row" [formGroup]="form" (ngSubmit)="save()" novalidate>
     <div class="field">
       <label for="freezeStart">{{ 'membership.freeze.startDate' | translate }}</label>
+      <!-- min/max: the picker only offers days the membership runs (the rule checks it too) -->
       <input
         id="freezeStart"
         type="date"
         formControlName="startDate"
+        [min]="membership().startDate"
+        [max]="membership().endDate"
         [attr.aria-invalid]="fieldError('startDate') ? true : null"
         [attr.aria-describedby]="fieldError('startDate') ? 'freezeStart-error' : null"
       />
       @if (fieldError('startDate'); as key) {
-        <p id="freezeStart-error" class="field-error">{{ key | translate }}</p>
+        <!-- range(): the dates for "must be between … and …" (other keys ignore them) -->
+        <p id="freezeStart-error" class="field-error">{{ key | translate: range() }}</p>
       }
     </div>
 

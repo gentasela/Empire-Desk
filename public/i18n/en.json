@@ -219,6 +219,7 @@
       "saved": "Membership frozen.",
       "errors": {
         "startDateRequired": "Choose the first frozen day.",
+        "startOutside": "The first frozen day must be between {{from}} and {{to}}, while the membership runs.",
         "daysRequired": "Enter the number of days.",
         "daysWhole": "Enter whole days.",
         "daysRange": "A freeze is 1 to 60 days.",

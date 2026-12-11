@@ -4,7 +4,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { environment } from '../../../../environments/environment';
 import { TranslateService } from '@ngx-translate/core';
 import { provideTestTranslations } from '../../../../testing/translations';
-import { todayInGym } from '../../../logic/membership';
+import { LanguageService } from '../../../shared/language.service';
 import { FreezeForm } from './freeze-form';
 
 const FREEZE_URL = `${environment.apiUrl}/api/memberships/2/freezes`;
@@ -16,14 +16,23 @@ describe('FreezeForm', () => {
   let saved: number; // how often (saved) was emitted
   let cancelled: number;
 
+  // "Today" is Thursday 3 December 2026 in Skopje. Only Date is fake: Angular's
+  // timers stay real, so whenStable() works.
+  // The membership runs 20 November – 19 December 2026 (both included).
   beforeEach(async () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: Date.parse('2026-12-03T10:00:00Z') });
     TestBed.configureTestingModule({
       imports: [FreezeForm],
       providers: [provideHttpClient(), provideHttpClientTesting(), provideTestTranslations()],
     });
     backend = TestBed.inject(HttpTestingController);
     fixture = TestBed.createComponent(FreezeForm);
-    fixture.componentRef.setInput('membershipId', 2);
+    TestBed.inject(LanguageService).use('en');
+    fixture.componentRef.setInput('membership', {
+      id: 2,
+      startDate: '2026-11-20',
+      endDate: '2026-12-19',
+    });
     saved = 0;
     cancelled = 0;
     fixture.componentInstance.saved.subscribe(() => saved++);
@@ -34,6 +43,7 @@ describe('FreezeForm', () => {
   });
 
   afterEach(() => {
+    vi.useRealTimers();
     el.remove();
     backend.verify();
   });
@@ -51,7 +61,7 @@ describe('FreezeForm', () => {
   const errorOf = (id: string) => el.querySelector(`#${id}-error`)?.textContent?.trim();
 
   it('starts today, with labelled fields and the focus in the first one', () => {
-    expect(field('freezeStart').value).toBe(todayInGym(new Date()));
+    expect(field('freezeStart').value).toBe('2026-12-03');
     expect(el.querySelector('label[for="freezeStart"]')).toBeTruthy();
     expect(el.querySelector('label[for="freezeDays"]')).toBeTruthy();
     expect(document.activeElement?.id).toBe('freezeStart');
@@ -79,6 +89,30 @@ describe('FreezeForm', () => {
     type('freezeDays', '10');
     await save();
     expect(errorOf('freezeStart')).toBe('Choose the first frozen day.');
+  });
+
+  it('only offers days the membership runs (min/max on the date field)', () => {
+    expect(field('freezeStart').min).toBe('2026-11-20');
+    expect(field('freezeStart').max).toBe('2026-12-19');
+  });
+
+  it('refuses a first frozen day outside the membership, with a clear message', async () => {
+    type('freezeDays', '10');
+    for (const typed of ['2026-11-19', '2026-12-20', '2027-06-10']) {
+      type('freezeStart', typed);
+      await save();
+      expect(errorOf('freezeStart'), typed).toBe(
+        'The first frozen day must be between 20 November 2026 and 19 December 2026, while the membership runs.',
+      );
+      expect(field('freezeStart').getAttribute('aria-invalid'), typed).toBe('true');
+    }
+    // The first and the last day are fine
+    for (const typed of ['2026-11-20', '2026-12-19']) {
+      type('freezeStart', typed);
+      await fixture.whenStable();
+      expect(errorOf('freezeStart'), typed).toBeUndefined();
+    }
+    // backend.verify(): nothing was sent for the wrong days
   });
 
   it('saves: "Saving…" while waiting, then (saved)', async () => {

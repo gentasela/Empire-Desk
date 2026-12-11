@@ -49,7 +49,7 @@
   <!-- OWNER: freeze the running membership -->
   @if (canFreezeNow() && currentItem(); as item) {
     @if (freezeOpen()) {
-      <app-freeze-form [membershipId]="item.id" (saved)="onFrozen()" (cancelled)="closeFreeze()" />
+      <app-freeze-form [membership]="item" (saved)="onFrozen()" (cancelled)="closeFreeze()" />
     } @else {
       <button
         type="button"

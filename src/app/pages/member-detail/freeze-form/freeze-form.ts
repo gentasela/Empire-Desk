@@ -2,10 +2,12 @@ import { HttpErrorResponse } from '@angular/common/http';
 import {
   afterNextRender,
   Component,
+  computed,
   ElementRef,
   inject,
   Injector,
   input,
+  OnInit,
   output,
   signal,
 } from '@angular/core';
@@ -14,16 +16,19 @@ import {
   NonNullableFormBuilder,
   ReactiveFormsModule,
   ValidationErrors,
-  Validators,
 } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
 import {
   errorCode,
+  formatDate,
   freezeDaysErrorKey,
   freezeErrorKey,
+  freezeStartErrorKey,
+  Membership,
   parseAmount,
   todayInGym,
 } from '../../../logic/membership';
+import { LanguageService } from '../../../shared/language.service';
 import { MembershipsService } from '../../../shared/memberships.service';
 
 // Angular validator around the pure rule: { days: 'membership.freeze.errors...' } or null
@@ -40,8 +45,9 @@ function daysValidator(control: AbstractControl<string>): ValidationErrors | nul
   templateUrl: './freeze-form.html',
   styleUrl: './freeze-form.scss',
 })
-export class FreezeForm {
-  readonly membershipId = input.required<number>(); // which membership to freeze
+export class FreezeForm implements OnInit {
+  // Which membership to freeze, and the days it runs (the first frozen day must be one of them)
+  readonly membership = input.required<Pick<Membership, 'id' | 'startDate' | 'endDate'>>();
   readonly saved = output<void>();
   readonly cancelled = output<void>();
 
@@ -49,9 +55,10 @@ export class FreezeForm {
   private readonly injector = inject(Injector);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly fb = inject(NonNullableFormBuilder);
+  protected readonly language = inject(LanguageService).language; // for the dates in words
 
   protected readonly form = this.fb.group({
-    startDate: this.fb.control(todayInGym(new Date()), Validators.required), // default: today
+    startDate: this.fb.control(todayInGym(new Date())), // default: today (its rule: see ngOnInit)
     days: this.fb.control('', daysValidator), // a text field: no up/down arrows (see parseAmount)
   });
 
@@ -59,9 +66,25 @@ export class FreezeForm {
   protected readonly saving = signal(false); // waiting for the backend?
   protected readonly errorKey = signal<string | null>(null); // why saving failed
 
+  // The running period in words, for "must be between 20 November 2026 and 19 December 2026"
+  protected readonly range = computed(() => ({
+    from: formatDate(this.membership().startDate, this.language()),
+    to: formatDate(this.membership().endDate, this.language()),
+  }));
+
   constructor() {
     // The form just opened: put the keyboard focus in its first field
     afterNextRender(() => this.host.nativeElement.querySelector<HTMLElement>('input')?.focus());
+  }
+
+  // Inputs are ready here (not yet when the form is built), so the date rule is added now
+  ngOnInit(): void {
+    const startDate = this.form.controls.startDate;
+    startDate.setValidators((control: AbstractControl<string>): ValidationErrors | null => {
+      const key = freezeStartErrorKey(control.value, this.membership()); // pure rule
+      return key ? { startDate: key } : null;
+    });
+    startDate.updateValueAndValidity(); // check the default (today) right away
   }
 
   // Error text (translation key) for a field, shown only after the first try
@@ -69,7 +92,7 @@ export class FreezeForm {
     if (!this.submitted()) return null;
     const errors = this.form.controls[field].errors;
     if (!errors) return null;
-    return field === 'startDate' ? 'membership.freeze.errors.startDateRequired' : errors['days'];
+    return errors[field]; // { startDate: key } or { days: key }, from the rules
   }
 
   protected save(): void {
@@ -90,7 +113,7 @@ export class FreezeForm {
 
     // parseAmount(days)! : the validator already checked it is a whole number
     this.memberships
-      .addFreeze(this.membershipId(), { startDate, days: parseAmount(days)! })
+      .addFreeze(this.membership().id, { startDate, days: parseAmount(days)! })
       .subscribe({
         next: () => this.saved.emit(), // the section closes the form and the page reloads
         error: (error: unknown) => {

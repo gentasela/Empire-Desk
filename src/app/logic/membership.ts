@@ -272,6 +272,21 @@ export function freezeDaysErrorKey(text: string): string | null {
   return null;
 }
 
+// The first frozen day must be a day the membership runs: from its start to its end
+// (the end that counts, with earlier frozen days added), both included. The backend
+// checks the same (FREEZE_NOT_ACTIVE); this gives a clear message before sending.
+// "YYYY-MM-DD" texts compare like dates, so < and > are enough.
+export function freezeStartErrorKey(
+  startDate: string,
+  membership: { startDate: string; endDate: string },
+): string | null {
+  if (!startDate) return 'membership.freeze.errors.startDateRequired';
+  if (startDate < membership.startDate || startDate > membership.endDate) {
+    return 'membership.freeze.errors.startOutside'; // e.g. June 2027 for a December end
+  }
+  return null;
+}
+
 // The reasons the backend can give for refusing a freeze (the "code" in its 400 answer)
 const FREEZE_ERROR_CODES = ['FREEZE_OVERLAP', 'FREEZE_LATER_MEMBERSHIP', 'FREEZE_NOT_ACTIVE'];
 
