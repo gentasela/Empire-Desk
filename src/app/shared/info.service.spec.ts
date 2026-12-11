@@ -39,6 +39,21 @@ describe('InfoService', () => {
     expect(service.demoMode()).toBe(false);
   });
 
+  it('keeps the price list (checked) for the membership forms', () => {
+    expect(service.prices()).toEqual({}); // nothing until the answer comes
+    service.load();
+    backend
+      .expectOne(INFO_URL)
+      .flush({ demoMode: false, prices: { MONTH_1: 1500, MONTHS_6: 7500, X: 1 } });
+    expect(service.prices()).toEqual({ MONTH_1: 1500, MONTHS_6: 7500 });
+  });
+
+  it('has no prices when the backend cannot be reached', () => {
+    service.load();
+    backend.expectOne(INFO_URL).error(new ProgressEvent('error'));
+    expect(service.prices()).toEqual({});
+  });
+
   it('asks only once', () => {
     service.load();
     service.load();

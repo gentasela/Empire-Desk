@@ -19,6 +19,7 @@ import {
 import { CheckInsService } from '../../shared/checkins.service';
 import { Member } from '../../shared/members.service';
 import { MembershipBadge } from '../../shared/membership-badge/membership-badge';
+import { NewMember } from '../../shared/new-member/new-member';
 import { ManualCheckIn } from './manual-checkin/manual-checkin';
 import { Scanner } from './scanner/scanner';
 
@@ -27,7 +28,7 @@ import { Scanner } from './scanner/scanner';
 // when to send one, sends it, and shows the big result for a few seconds.
 @Component({
   selector: 'app-desk-page',
-  imports: [TranslatePipe, Scanner, ManualCheckIn, MembershipBadge], // used in the template
+  imports: [TranslatePipe, Scanner, ManualCheckIn, MembershipBadge, NewMember], // used in the template
   templateUrl: './desk.html',
   styleUrl: './desk.scss',
   host: { class: 'page' }, // normal page width (see styles.scss)
@@ -42,6 +43,9 @@ export class DeskPage {
   protected readonly sending = signal(false); // a request is on its way: "Checking…"
   protected readonly result = signal<DeskResult | null>(null); // the big result, or none
   protected readonly recent = signal<RecentEntry[]>([]); // this session only, newest first
+
+  protected readonly adding = signal(false); // is the "New member" form open?
+  protected readonly added = signal<Member | null>(null); // just added: "Check in now"
 
   private request?: Subscription;
   private resultTimer?: ReturnType<typeof setTimeout>;
@@ -67,6 +71,25 @@ export class DeskPage {
     const decision = decideManual(this.memory());
     this.memory.set(decision.memory);
     if (decision.send) this.send(this.checkIns.byHand(member.id));
+  }
+
+  // A walk-in was saved: close the form and offer "Check in now"
+  protected onCreated(member: Member): void {
+    this.adding.set(false);
+    this.added.set(member);
+  }
+
+  // "Check in now" for the member just added: the same check-in as by name
+  // (the backend still checks the membership, e.g. "no membership" if none was added)
+  protected checkInAdded(member: Member): void {
+    this.added.set(null);
+    this.onManual(member);
+  }
+
+  // "Cancel" or Escape: close the form and give the focus back to the button
+  protected closeForm(button: HTMLButtonElement): void {
+    this.adding.set(false);
+    button.focus();
   }
 
   // "Scan next" button, or the result's time is up: hide it and scan again

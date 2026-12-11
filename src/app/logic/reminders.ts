@@ -10,7 +10,7 @@ export interface Reminder {
   membershipId: number; // the membership that is ending or ended (POST .../reminders)
   fullName: string;
   phoneNumber: string | null; // null → the page offers email instead
-  email: string;
+  email: string | null; // null too (a walk-in without either) → "tell them at the desk"
   endDate: string; // "2026-12-31"
   daysLeft: number; // 3 = ends in 3 days, 0 = today, -2 = ended 2 days ago
   lastRemindedAt: string | null; // the newest "reminded" mark, or null

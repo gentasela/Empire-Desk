@@ -6,7 +6,7 @@ import { Subscription } from 'rxjs';
 import { WEEKDAYS } from '../../logic/busy';
 import { timeInGym } from '../../logic/checkin';
 import { LoadState } from '../../logic/load-state';
-import { formatDate, formatMkd, groupThousands, MembershipPlan } from '../../logic/membership';
+import { formatDate, formatMkd, groupThousands, MEMBERSHIP_PLANS } from '../../logic/membership';
 import {
   changeText,
   dayOfMonth,
@@ -21,9 +21,6 @@ import {
 import { LanguageService } from '../../shared/language.service';
 import { StatsService } from '../../shared/stats.service';
 import { BarChart, ChartBar } from './bar-chart/bar-chart';
-
-// The plans in the order the chart shows them
-const PLANS: MembershipPlan[] = ['MONTH_1', 'MONTHS_3', 'MONTHS_12'];
 
 // The owner's statistics: number cards and four hand-drawn bar charts.
 // The numbers come from GET /api/stats; logic/stats.ts turns them into what is drawn.
@@ -147,9 +144,10 @@ export class StatsPage {
     const language = this.language();
     const mix = this.data()?.planMix;
     if (!mix) return [];
-    const counts = PLANS.map((plan) => mix[plan] ?? 0);
+    // All plans, shortest first; "?? 0" in case the backend doesn't send a plan (e.g. an older version)
+    const counts = MEMBERSHIP_PLANS.map((plan) => mix[plan] ?? 0);
     const shares = percentages(counts); // they add up to exactly 100
-    return PLANS.map((plan, index) => {
+    return MEMBERSHIP_PLANS.map((plan, index) => {
       const name = this.translate.instant(`membership.plan.${plan}`);
       return {
         short: name,

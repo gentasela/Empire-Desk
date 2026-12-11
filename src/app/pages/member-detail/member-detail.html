@@ -66,11 +66,17 @@
               <dd>{{ formatPhone(member.phoneNumber) }}</dd>
             </div>
           }
-          <div>
-            <dt class="label">{{ 'members.email' | translate }}</dt>
-            <dd>{{ member.email }}</dd>
-          </div>
+          @if (member.email) {
+            <div>
+              <dt class="label">{{ 'members.email' | translate }}</dt>
+              <dd>{{ member.email }}</dd>
+            </div>
+          }
         </dl>
+        @if (!member.phoneNumber && !member.email) {
+          <!-- A walk-in without phone or email -->
+          <p class="muted">{{ 'memberDetail.contact.none' | translate }}</p>
+        }
 
         <!-- Contact buttons: icon AND a word. The links use the raw number. -->
         <div class="contact-buttons">
@@ -98,14 +104,16 @@
               {{ 'memberDetail.contact.call' | translate }}
             </a>
           }
-          <a class="button button-outline contact" [href]="'mailto:' + member.email">
-            <!-- Envelope -->
-            <svg aria-hidden="true" viewBox="0 0 24 24">
-              <rect x="3" y="5" width="18" height="14" rx="2" />
-              <path d="M3 7l9 6 9-6" />
-            </svg>
-            {{ 'memberDetail.contact.email' | translate }}
-          </a>
+          @if (member.email) {
+            <a class="button button-outline contact" [href]="'mailto:' + member.email">
+              <!-- Envelope -->
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <rect x="3" y="5" width="18" height="14" rx="2" />
+                <path d="M3 7l9 6 9-6" />
+              </svg>
+              {{ 'memberDetail.contact.email' | translate }}
+            </a>
+          }
         </div>
       </section>
 

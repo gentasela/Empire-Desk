@@ -1,14 +1,101 @@
 # Empire Desk
 
-Check-in and membership app for Empire gym in Debar (Angular 22).
+Empire Desk is a check-in and membership app for **Empire gym in Debar**.
+Members check in by showing a QR card on their phone, and the owner manages
+memberships, payments and reminders in one place.
 
-## Run it
+**Live:** https://empire-desk.netlify.app
+
+This repository is the frontend (Angular). The backend is a separate private
+Spring Boot repository (access on request).
+
+## Features
+
+### Members (phone)
+- **QR card** that changes every 30 seconds, so a screenshot can't be shared
+- **"You're in"** confirmation after the front desk scans the card
+- **Visits calendar** and a **weekly streak**
+- **"Tell me when it's quiet"**: watches the gym for 1, 2 or 4 hours and tells you when it's quiet
+
+### Front desk (tablet)
+- **Camera QR scanner** that checks members in
+- **Manual check-in** when a member has no phone with them
+
+### Owner (desktop)
+- **Members** list and details, and **approving** new sign-ups
+- **Memberships** with **freeze** (pause) and payments
+- **Statistics:** revenue per month, active / frozen / expiring and new members,
+  check-ins per day and per weekday, plans sold
+- **Reminders** to renew, sent by WhatsApp or email
+
+### Everyone
+- **/busy**: a public page showing how busy the gym is right now and at what times it's usually quiet
+
+## Demo
+
+The live site runs in demo mode (`DEMO_MODE` on the backend). **All people and numbers
+in it are invented.** Demo logins are given on request.
+
+## Tech stack
+
+- Angular 22 (standalone components), TypeScript (strict), SCSS
+- State: Angular signals in services
+- Translations: ngx-translate
+- Tests: Vitest
+
+## Project structure
+
+```text
+src/app/
+  pages/      one folder per screen (desk, me, members, busy, stats, ...)
+  logic/      business rules as small pure functions, each with unit tests
+              (QR code age, double scans, membership status, how busy, forecast, ...)
+  shared/     services, the role guard, and small parts used by several pages
+  layout/     header and footer
+public/i18n/  the texts in Albanian (sq), Macedonian (mk) and English (en)
+```
+
+The rules in `logic/` don't use Angular or the browser, so they're easy to test and to read.
+
+## Run it locally
+
+You need Node.js 24 and the backend running on `http://localhost:8080`.
 
 ```bash
 npm install     # install packages
 npm start       # dev server on http://localhost:4200
+npm test        # unit tests (Vitest)
 npm run build   # production build into dist/
-ng test         # unit tests (Vitest)
 ```
 
-Deployed on Netlify from the `main` branch (see `netlify.toml`).
+## Architecture
+
+```text
+Browser ──> Angular app on Netlify
+              │
+              └──> Spring Boot API on Render (Docker) ──> PostgreSQL on Neon
+```
+
+- The **frontend** is hosted on Netlify (settings in `netlify.toml`).
+- The **API** runs on Render's free plan in a Docker container. The free plan sleeps
+  when nobody uses it, so **the first request can take up to a minute**. The app shows a
+  "server is waking up" note when that happens.
+- The **database** is PostgreSQL on Neon.
+
+## Accessibility, languages, screen sizes
+
+- **Accessibility:** semantic HTML, labelled form fields, everything works with the keyboard,
+  and animations respect "reduce motion".
+- **Languages:** Albanian, Macedonian and English. You can switch at any time.
+- **Responsive:** phones for members, a tablet for the front desk, a desktop for the owner.
+
+## Use of AI
+
+- **Claude (chat)** helped me plan the features and write the prompts.
+- **Claude Code** wrote the code and tests in small steps.
+- **Gemini** created the logo; the black-and-white and icon versions were made from it with Claude's help.
+- I reviewed and tested every step by hand, and I wrote the DEVLOG myself.
+
+## Development process
+
+How the project was built, step by step, is in [DEVLOG.md](DEVLOG.md).

@@ -111,6 +111,15 @@ describe('MembershipSection', () => {
     expect(el.querySelector('app-add-membership')).toBeTruthy(); // OWNER can add one
   });
 
+  it('OWNER: shows a 6-month membership in the history', async () => {
+    loginAs('OWNER');
+    await render(ARTA);
+    await answerHistory([
+      { ...CURRENT, plan: 'MONTHS_6', endDate: '2027-05-31', originalEndDate: '2027-05-31' },
+    ]);
+    expect(el.querySelector('.history-item')?.textContent).toContain('6 months');
+  });
+
   it('OWNER: says so when there are no memberships yet', async () => {
     loginAs('OWNER');
     await render({ ...ARTA, currentMembershipStatus: 'NONE', membershipEndDate: null });

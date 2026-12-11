@@ -40,20 +40,25 @@
 
     <div class="field">
       <label for="amountPaid">{{ 'membership.add.amount' | translate }}</label>
-      <!-- inputmode="numeric": phones show the number keys; step="1": whole numbers -->
+      <!-- type="text": no up/down arrows, the same in every browser.
+               inputmode="numeric": phones still show the number keys.
+               Our own rule (parseAmount in logic/membership.ts) checks it is a whole number. -->
       <input
         id="amountPaid"
-        type="number"
+        type="text"
         inputmode="numeric"
-        min="0"
-        step="1"
+        autocomplete="off"
         formControlName="amountPaid"
         [attr.aria-invalid]="fieldError('amountPaid') ? true : null"
         [attr.aria-describedby]="
           fieldError('amountPaid') ? 'amount-hint amountPaid-error' : 'amount-hint'
         "
       />
-      <p id="amount-hint" class="field-hint">{{ 'membership.add.amountHint' | translate }}</p>
+      <p id="amount-hint" class="field-hint">
+        {{
+          (hasPrices() ? 'membership.add.amountFromPrice' : 'membership.add.amountHint') | translate
+        }}
+      </p>
       @if (fieldError('amountPaid'); as key) {
         <p id="amountPaid-error" class="field-error">{{ key | translate }}</p>
       }

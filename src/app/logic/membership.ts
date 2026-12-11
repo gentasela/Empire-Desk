@@ -5,8 +5,10 @@ import { Language } from './language';
 // A member's current membership status (from the backend)
 export type MembershipStatus = 'NONE' | 'UPCOMING' | 'ACTIVE' | 'EXPIRING' | 'FROZEN' | 'EXPIRED';
 
-// The three plans the gym sells
-export type MembershipPlan = 'MONTH_1' | 'MONTHS_3' | 'MONTHS_12';
+// The plans the gym sells, shortest first: the order of the plan select and the stats chart.
+// "as const" keeps the exact texts, so the type below is built from this one list.
+export const MEMBERSHIP_PLANS = ['MONTH_1', 'MONTHS_3', 'MONTHS_6', 'MONTHS_12'] as const;
+export type MembershipPlan = (typeof MEMBERSHIP_PLANS)[number]; // 'MONTH_1' | 'MONTHS_3' | ...
 
 // One freeze (pause) of a membership, as the backend sends it
 export interface MembershipFreeze {
@@ -204,12 +206,20 @@ export function dateInGym(moment: Date): string {
   return `${part('year')}-${part('month')}-${part('day')}`;
 }
 
-// What's wrong with the amount (a translation key), or null if it's fine.
-// A number field gives null when empty (or when the text isn't a number).
-export function amountErrorKey(amount: number | null): string | null {
-  if (amount === null) return 'membership.add.errors.amountRequired';
-  if (amount < 0) return 'membership.add.errors.amountNegative';
-  if (!Number.isInteger(amount)) return 'membership.add.errors.amountWhole'; // 1500.5
+// The amount field is a TEXT field (no up/down arrows, the same in every browser), so we
+// read the number ourselves. Spaces are allowed ("1 500" → 1500); otherwise only digits.
+// null = empty or not a whole number (amountErrorKey says which).
+export function parseAmount(text: string): number | null {
+  const digits = text.replace(/\s/g, ''); // "1 500" → "1500"
+  return /^\d+$/.test(digits) ? Number(digits) : null;
+}
+
+// What's wrong with the amount text (a translation key), or null if it's fine
+export function amountErrorKey(text: string): string | null {
+  const digits = text.replace(/\s/g, '');
+  if (!digits) return 'membership.add.errors.amountRequired';
+  if (/^-\d/.test(digits)) return 'membership.add.errors.amountNegative'; // -500
+  if (parseAmount(digits) === null) return 'membership.add.errors.amountWhole'; // 1500.5, 1.500, abc
   return null;
 }
 

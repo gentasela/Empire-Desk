@@ -129,7 +129,7 @@ describe('isEmptyStats', () => {
           SUNDAY: 0,
         },
       },
-      planMix: { MONTH_1: 0, MONTHS_3: 0, MONTHS_12: 0 },
+      planMix: { MONTH_1: 0, MONTHS_3: 0, MONTHS_6: 0, MONTHS_12: 0 },
       updatedAt: '2026-12-02T13:00:00Z',
     };
   }

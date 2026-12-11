@@ -5,7 +5,7 @@ import {
   TestRequest,
 } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import { environment } from '../../../environments/environment';
 import { loginAs } from '../../../testing/auth';
 import { provideTestTranslations } from '../../../testing/translations';
@@ -236,5 +236,52 @@ describe('MembersPage', () => {
     expect(el.querySelector('app-pending-approvals')).toBeNull();
     expect(el.textContent).not.toContain('Waiting for approval');
     // backend.verify(): no request to /api/users
+  });
+
+  // ---- New member ----
+
+  it('opens "New member" and goes to the new member\'s page after saving', async () => {
+    listRequest().flush(springPage([])); // the list of the page
+    await fixture.whenStable();
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+
+    const newButton = [...el.querySelectorAll('button')].find(
+      (b) => b.textContent?.trim() === 'New member',
+    )!;
+    newButton.click();
+    await fixture.whenStable();
+    const name = el.querySelector<HTMLInputElement>('#nm-name')!;
+    name.value = 'Sarah Mitchell';
+    name.dispatchEvent(new Event('input'));
+    el.querySelector<HTMLButtonElement>('app-new-member button[type="submit"]')!.click();
+    await fixture.whenStable();
+
+    backend
+      .expectOne((r) => r.method === 'POST' && r.url === LIST_URL)
+      .flush(SARAH, { status: 201, statusText: 'Created' });
+    await fixture.whenStable();
+    expect(navigate).toHaveBeenCalledWith(['/members', 1]);
+  });
+
+  it('closes the form with Cancel and gives the focus back to the button', async () => {
+    listRequest().flush(springPage([]));
+    await fixture.whenStable();
+    const newButton = [...el.querySelectorAll('button')].find(
+      (b) => b.textContent?.trim() === 'New member',
+    )!;
+    newButton.click();
+    await fixture.whenStable();
+    [...el.querySelectorAll('app-new-member button')]
+      .find((b) => b.textContent?.trim() === 'Cancel')!
+      .dispatchEvent(new MouseEvent('click'));
+    await fixture.whenStable();
+    expect(el.querySelector('app-new-member')).toBeNull();
+    expect(document.activeElement).toBe(newButton);
+  });
+
+  it('shows "No email" for a walk-in without one', async () => {
+    listRequest().flush(springPage([{ ...DAVID, email: null }]));
+    await fixture.whenStable();
+    expect(el.querySelector('tbody')?.textContent).toContain('No email');
   });
 });

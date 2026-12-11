@@ -70,7 +70,7 @@
                     – {{ row.reminder.fullName }} {{ 'landing.final.newTab' | translate }}
                   </span>
                 </a>
-              } @else {
+              } @else if (row.mailUrl) {
                 <span class="muted">{{ 'reminders.noPhone' | translate }}</span>
                 <a
                   class="button button-outline"
@@ -80,6 +80,9 @@
                   {{ 'reminders.email' | translate }}
                   <span class="visually-hidden">– {{ row.reminder.fullName }}</span>
                 </a>
+              } @else {
+                <!-- Neither phone nor email (a walk-in): the desk tells them in person -->
+                <span class="muted">{{ 'reminders.noContact' | translate }}</span>
               }
             </div>
           </li>

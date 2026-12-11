@@ -64,6 +64,48 @@
     </div>
 
     <app-manual-checkin [busy]="busy()" (checkIn)="onManual($event)" />
+
+    <!-- A walk-in who isn't a member yet: add them, then check them in -->
+    <div class="new-member-area">
+      <!-- Live region: always in the page, so "… was added" is read out -->
+      <div role="status">
+        @if (added(); as member) {
+          <div class="added">
+            <p>{{ 'newMember.added' | translate: { name: member.fullName } }}</p>
+            <div class="added-buttons">
+              <button type="button" [disabled]="busy()" (click)="checkInAdded(member)">
+                {{ 'newMember.checkInNow' | translate }}
+              </button>
+              <button
+                type="button"
+                class="button-outline"
+                (click)="added.set(null); newButton.focus()"
+              >
+                {{ 'newMember.close' | translate }}
+              </button>
+            </div>
+          </div>
+        }
+      </div>
+
+      <!-- aria-expanded: screen readers hear whether the form below is open -->
+      <button
+        #newButton
+        type="button"
+        class="button-outline"
+        aria-controls="desk-new-member"
+        [attr.aria-expanded]="adding()"
+        (click)="adding.set(!adding())"
+      >
+        {{ 'newMember.open' | translate }}
+      </button>
+
+      <div id="desk-new-member" class="form-slot">
+        @if (adding()) {
+          <app-new-member (created)="onCreated($event)" (cancelled)="closeForm(newButton)" />
+        }
+      </div>
+    </div>
   </div>
 
   <!-- Results of this session (nothing is loaded from the server, so no loading state) -->

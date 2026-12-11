@@ -37,7 +37,7 @@ function answer(): StatsAnswer {
         SUNDAY: 4,
       },
     },
-    planMix: { MONTH_1: 3, MONTHS_3: 1, MONTHS_12: 1 },
+    planMix: { MONTH_1: 3, MONTHS_3: 1, MONTHS_6: 0, MONTHS_12: 1 },
     updatedAt: '2026-12-02T17:05:00Z',
   };
 }
@@ -113,7 +113,7 @@ describe('StatsPage', () => {
     empty.revenue.sameTimeLastMonth = 0;
     empty.members = { active: 0, frozen: 0, expiringSoon: 0, newThisMonth: 0 };
     empty.checkIns.perDay.forEach((d) => (d.count = 0));
-    empty.planMix = { MONTH_1: 0, MONTHS_3: 0, MONTHS_12: 0 };
+    empty.planMix = { MONTH_1: 0, MONTHS_3: 0, MONTHS_6: 0, MONTHS_12: 0 };
     await flush(empty);
     expect(el.textContent).toContain(
       'No data yet. The statistics appear after the first memberships and check-ins.',
@@ -187,16 +187,35 @@ describe('StatsPage', () => {
   it('draws the plan mix as horizontal bars with percentages that add up to 100', async () => {
     await flush(answer());
     const values = [...chart(3).querySelectorAll('text.value')].map((t) => t.textContent?.trim());
-    expect(values).toEqual(['60% (3)', '20% (1)', '20% (1)']);
+    expect(values).toEqual(['60% (3)', '20% (1)', '0% (0)', '20% (1)']);
     expect(tableRows(3)[0]).toBe('1 month 60% (3)');
+  });
+
+  it('shows the 6-month plan between 3 and 12 months', async () => {
+    const withSix = answer();
+    withSix.planMix = { MONTH_1: 5, MONTHS_3: 2, MONTHS_6: 2, MONTHS_12: 1 };
+    await flush(withSix);
+    expect(tableRows(3)).toEqual([
+      '1 month 50% (5)',
+      '3 months 20% (2)',
+      '6 months 20% (2)',
+      '12 months 10% (1)',
+    ]);
+  });
+
+  it('counts 0 for the 6-month plan when the backend does not send it (older version)', async () => {
+    const older = answer();
+    older.planMix = { MONTH_1: 3, MONTHS_3: 1, MONTHS_12: 1 } as typeof older.planMix; // no MONTHS_6
+    await flush(older);
+    expect(tableRows(3)[2]).toBe('6 months 0% (0)');
   });
 
   it('shows "<1%" for a plan with sales that rounds to 0%', async () => {
     const few = answer();
-    few.planMix = { MONTH_1: 804, MONTHS_3: 108, MONTHS_12: 1 };
+    few.planMix = { MONTH_1: 804, MONTHS_3: 108, MONTHS_6: 0, MONTHS_12: 1 };
     await flush(few);
     const values = [...chart(3).querySelectorAll('text.value')].map((t) => t.textContent?.trim());
-    expect(values).toEqual(['88% (804)', '12% (108)', '<1% (1)']);
+    expect(values).toEqual(['88% (804)', '12% (108)', '0% (0)', '<1% (1)']);
   });
 
   it('switches the labels and numbers to Albanian and Macedonian', async () => {

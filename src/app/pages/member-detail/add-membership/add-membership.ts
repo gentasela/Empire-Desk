@@ -2,6 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import {
   afterNextRender,
   Component,
+  computed,
   ElementRef,
   inject,
   Injector,
@@ -11,7 +12,6 @@ import {
 } from '@angular/core';
 import {
   AbstractControl,
-  FormControl,
   NonNullableFormBuilder,
   ReactiveFormsModule,
   ValidationErrors,
@@ -21,16 +21,17 @@ import { TranslatePipe } from '@ngx-translate/core';
 import {
   addMembershipErrorKey,
   amountErrorKey,
+  MEMBERSHIP_PLANS,
   MembershipPlan,
+  parseAmount,
   todayInGym,
 } from '../../../logic/membership';
+import { InfoService } from '../../../shared/info.service';
 import { MembershipsService } from '../../../shared/memberships.service';
-
-// The plans in the select, shortest first
-const PLANS: readonly MembershipPlan[] = ['MONTH_1', 'MONTHS_3', 'MONTHS_12'];
+import { fillAmountFromPrices } from '../../../shared/price-fill';
 
 // Angular validator around the pure rule: { amount: 'membership.add.errors...' } or null
-function amountValidator(control: AbstractControl<number | null>): ValidationErrors | null {
+function amountValidator(control: AbstractControl<string>): ValidationErrors | null {
   const key = amountErrorKey(control.value);
   return key ? { amount: key } : null;
 }
@@ -51,20 +52,32 @@ export class AddMembership {
   private readonly injector = inject(Injector); // for afterNextRender outside the constructor
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly fb = inject(NonNullableFormBuilder);
+  private readonly info = inject(InfoService);
 
-  protected readonly plans = PLANS;
+  protected readonly plans = MEMBERSHIP_PLANS; // the options of the select, shortest first
 
   // plan and startDate always have a value; the amount starts empty (null)
   protected readonly form = this.fb.group({
     plan: this.fb.control<MembershipPlan>('MONTH_1'),
     startDate: this.fb.control(todayInGym(new Date()), Validators.required), // default: today
-    amountPaid: new FormControl<number | null>(null, amountValidator),
+    // A text field (no up/down arrows, the same in every browser); parseAmount reads it
+    amountPaid: this.fb.control('', amountValidator),
   });
 
   protected readonly submitted = signal(false); // tried to save at least once?
   protected readonly saving = signal(false); // waiting for the backend?
   protected readonly errorKey = signal<string | null>(null); // why saving failed
   protected readonly done = signal(false); // "Membership added." message
+
+  // Do we know the prices? Then the hint says the amount comes from the price list
+  protected readonly hasPrices = computed(() => Object.keys(this.info.prices()).length > 0);
+
+  // "Amount paid" = the chosen plan's price (the owner can still change it, e.g. a discount).
+  // Kept to fill the amount in again after the form is reset.
+  private readonly fillPrice = fillAmountFromPrices(
+    this.form.controls.plan,
+    this.form.controls.amountPaid,
+  );
 
   // Error text (translation key) for a field, shown only after the first try
   protected fieldError(field: 'startDate' | 'amountPaid'): string | null {
@@ -93,14 +106,15 @@ export class AddMembership {
     const { plan, startDate, amountPaid } = this.form.getRawValue();
 
     this.memberships
-      .create(this.memberId(), { plan, startDate, amountPaid: amountPaid! })
+      .create(this.memberId(), { plan, startDate, amountPaid: parseAmount(amountPaid)! }) // checked above
       .subscribe({
         next: () => {
           this.saving.set(false);
           this.done.set(true); // read out by screen readers (role="status")
           // Ready for the next one: same defaults, no error messages
           this.submitted.set(false);
-          this.form.reset({ plan: 'MONTH_1', startDate: todayInGym(new Date()), amountPaid: null });
+          this.form.reset({ plan: 'MONTH_1', startDate: todayInGym(new Date()), amountPaid: '' });
+          this.fillPrice(); // the 1-month price again
           this.saved.emit(); // the page reloads the status, end date and history
         },
         error: (error: unknown) => {

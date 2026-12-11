@@ -136,7 +136,8 @@
     "previous": "Previous",
     "next": "Next",
     "pageOf": "Page {{page}} of {{total}}",
-    "membership": "Membership"
+    "membership": "Membership",
+    "noEmail": "No email"
   },
   "memberDetail": {
     "back": "Back to members",
@@ -148,7 +149,8 @@
     "contact": {
       "whatsapp": "WhatsApp",
       "call": "Call",
-      "email": "Email"
+      "email": "Email",
+      "none": "No phone or email saved."
     }
   },
   "membership": {
@@ -164,6 +166,7 @@
     "plan": {
       "MONTH_1": "1 month",
       "MONTHS_3": "3 months",
+      "MONTHS_6": "6 months",
       "MONTHS_12": "12 months"
     },
     "ends": "Ends {{date}}",
@@ -192,10 +195,11 @@
         "startDateRequired": "Choose a start date.",
         "amountRequired": "Enter the amount paid.",
         "amountNegative": "The amount can't be negative.",
-        "amountWhole": "Enter whole denars, without decimals.",
+        "amountWhole": "Enter whole denars with digits only, e.g. 1500.",
         "invalid": "Check the fields and try again.",
         "notFound": "This member doesn't exist anymore."
-      }
+      },
+      "amountFromPrice": "From the price list – change it for a discount."
     },
     "was": "(was {{date}})",
     "frozenUntil": "Frozen until {{date}}",
@@ -499,7 +503,8 @@
     "whatsapp": "Send WhatsApp",
     "email": "Email",
     "noPhone": "No phone",
-    "saveError": "Couldn't save the reminder. Open it again to try once more."
+    "saveError": "Couldn't save the reminder. Open it again to try once more.",
+    "noContact": "No phone or email – tell them at the desk"
   },
   "visits": {
     "title": "Your visits",
@@ -525,5 +530,36 @@
     },
     "previous": "Previous month",
     "next": "Next month"
+  },
+  "newMember": {
+    "open": "New member",
+    "title": "New member",
+    "fullName": "Full name",
+    "phone": "Phone (optional)",
+    "phoneHint": "For WhatsApp reminders, e.g. 070 123 456 or +389 70 123 456.",
+    "email": "Email (optional)",
+    "withMembership": "Add the first membership now (paid)",
+    "membership": "First membership",
+    "submit": "Save member",
+    "saving": "Saving…",
+    "cancel": "Cancel",
+    "added": "{{name}} was added.",
+    "checkInNow": "Check in now",
+    "close": "Close",
+    "duplicate": {
+      "title": "This person may already be a member.",
+      "MEMBER_PHONE_EXISTS": "A member with this phone number is already saved. If they share the phone (e.g. family), you can add this person anyway.",
+      "MEMBER_EMAIL_EXISTS": "A member with this email is already saved.",
+      "open": "Open the existing member",
+      "addAnyway": "Add anyway"
+    },
+    "errors": {
+      "nameRequired": "Enter the full name.",
+      "nameLong": "The name can have at most 100 characters.",
+      "phoneInvalid": "Enter a Macedonian number, e.g. 070 123 456.",
+      "emailInvalid": "Enter a valid email, e.g. name@example.com.",
+      "invalid": "Check the fields and try again.",
+      "forbidden": "Your account can't add members."
+    }
   }
 }

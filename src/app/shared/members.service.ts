@@ -4,12 +4,13 @@ import { map, Observable, Subscription } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { LoadState } from '../logic/load-state';
 import { MembershipStatus } from '../logic/membership';
+import { NewMemberRequest } from '../logic/new-member';
 
 // One member, as GET /api/members sends it (only the fields we use)
 export interface Member {
   id: number;
   fullName: string;
-  email: string;
+  email: string | null; // null: a walk-in added at the desk without an email
   phoneNumber: string | null; // e.g. "+38970000012", or null
   photoUrl: string | null;
   createdAt: string | null; // when the member was added ("2026-12-01T10:00:00Z"); null for old members
@@ -123,6 +124,12 @@ export class MembersService {
     return this.http
       .get<SpringPage<Member>>(`${this.api}/search`, { params })
       .pipe(map((answer) => answer.content)); // only the members, not the page info
+  }
+
+  // OWNER or DESK: add a walk-in member (optionally with the first membership).
+  // The answer is the new member. Errors (e.g. 409 "may already be a member") go to the caller.
+  create(request: NewMemberRequest): Observable<Member> {
+    return this.http.post<Member>(this.api, request);
   }
 
   // Load the sign-ups waiting for approval

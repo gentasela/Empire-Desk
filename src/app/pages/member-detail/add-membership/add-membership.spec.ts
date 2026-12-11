@@ -4,9 +4,11 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { environment } from '../../../../environments/environment';
 import { provideTestTranslations } from '../../../../testing/translations';
 import { todayInGym } from '../../../logic/membership';
+import { InfoService } from '../../../shared/info.service';
 import { AddMembership } from './add-membership';
 
 const CREATE_URL = `${environment.apiUrl}/api/members/5/memberships`;
+const INFO_URL = `${environment.apiUrl}/api/info`;
 
 describe('AddMembership', () => {
   let fixture: ComponentFixture<AddMembership>;
@@ -49,13 +51,34 @@ describe('AddMembership', () => {
   const button = () => el.querySelector('button[type="submit"]') as HTMLButtonElement;
   const errorOf = (id: string) => el.querySelector(`#${id}-error`)?.textContent?.trim();
 
-  it('has labelled fields, the three plans and today as the start date', () => {
+  // The price list arrives from GET /api/info (the app asks for it when it starts)
+  async function pricesArrive(): Promise<void> {
+    TestBed.inject(InfoService).load();
+    backend.expectOne(INFO_URL).flush({
+      demoMode: false,
+      prices: { MONTH_1: 1500, MONTHS_3: 4000, MONTHS_6: 7500, MONTHS_12: 14000 },
+    });
+    await fixture.whenStable();
+  }
+
+  it('has labelled fields, the four plans and today as the start date', () => {
     for (const id of ['plan', 'startDate', 'amountPaid']) {
       expect(el.querySelector(`label[for="${id}"]`), id).toBeTruthy();
     }
     const options = Array.from(field('plan').querySelectorAll('option')).map((o) => o.textContent);
-    expect(options).toEqual(['1 month', '3 months', '12 months']);
+    expect(options).toEqual(['1 month', '3 months', '6 months', '12 months']);
     expect(field('startDate').value).toBe(todayInGym(new Date()));
+  });
+
+  it('has a text amount field (no arrows) that still opens the number keys on phones', () => {
+    expect(field('amountPaid').getAttribute('type')).toBe('text');
+    expect(field('amountPaid').getAttribute('inputmode')).toBe('numeric');
+  });
+
+  it('reads "1 500" as 1500', async () => {
+    type('amountPaid', '1 500');
+    await save();
+    expect(backend.expectOne(CREATE_URL).request.body.amountPaid).toBe(1500); // a number, not text
   });
 
   it('needs an amount and sends nothing without it', async () => {
@@ -75,7 +98,7 @@ describe('AddMembership', () => {
 
     type('amountPaid', '1500.5');
     await fixture.whenStable();
-    expect(errorOf('amountPaid')).toBe('Enter whole denars, without decimals.');
+    expect(errorOf('amountPaid')).toBe('Enter whole denars with digits only, e.g. 1500.');
   });
 
   it('needs a start date', async () => {
@@ -133,5 +156,31 @@ describe('AddMembership', () => {
     await fixture.whenStable();
 
     expect(el.querySelector('[role="alert"]')?.textContent).toContain("Can't reach the server");
+  });
+
+  // ---- The amount from the price list ----
+
+  it('fills in the price of the plan, and the new price when the plan changes', async () => {
+    await pricesArrive();
+    expect(field('amountPaid').value).toBe('1500'); // 1 month
+    expect(el.textContent).toContain('From the price list – change it for a discount.');
+
+    type('plan', 'MONTHS_6');
+    await fixture.whenStable();
+    expect(field('amountPaid').value).toBe('7500');
+
+    type('amountPaid', '6000'); // a discount: the owner can still change it
+    await save();
+    const request = backend.expectOne(CREATE_URL);
+    expect(request.request.body.amountPaid).toBe(6000);
+    request.flush({ id: 1 });
+    await fixture.whenStable();
+    expect(field('amountPaid').value).toBe('1500'); // ready for the next one: 1 month again
+  });
+
+  it('keeps an amount that was typed before the price list arrived', async () => {
+    type('amountPaid', '1200');
+    await pricesArrive();
+    expect(field('amountPaid').value).toBe('1200');
   });
 });

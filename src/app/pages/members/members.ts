@@ -1,9 +1,10 @@
 import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { AuthService } from '../../shared/auth.service';
 import { MembershipBadge } from '../../shared/membership-badge/membership-badge';
-import { MembersService } from '../../shared/members.service';
+import { Member, MembersService } from '../../shared/members.service';
+import { NewMember } from '../../shared/new-member/new-member';
 import { PendingApprovals } from './pending-approvals/pending-approvals';
 
 // How long to wait after the last key press before searching
@@ -12,7 +13,7 @@ const SEARCH_DELAY_MS = 300;
 // Member list for OWNER and DESK: search, pages, and a link to each member
 @Component({
   selector: 'app-members-page',
-  imports: [RouterLink, TranslatePipe, PendingApprovals, MembershipBadge], // used in the template
+  imports: [RouterLink, TranslatePipe, PendingApprovals, MembershipBadge, NewMember], // used in the template
   templateUrl: './members.html',
   styleUrl: './members.scss',
   host: { class: 'page' }, // normal page width (see styles.scss)
@@ -20,9 +21,13 @@ const SEARCH_DELAY_MS = 300;
 export class MembersPage {
   protected readonly members = inject(MembersService);
   private readonly auth = inject(AuthService);
+  private readonly router = inject(Router);
 
   // Only the OWNER approves sign-ups (the backend also refuses everyone else)
   protected readonly isOwner = computed(() => this.auth.user()?.role === 'OWNER');
+
+  // Is the "New member" form open?
+  protected readonly adding = signal(false);
 
   // What is in the search box (starts with the last search, if we come back)
   protected readonly searchText = signal(this.members.query());
@@ -51,6 +56,17 @@ export class MembersPage {
       const query = text.trim();
       if (query !== this.members.query()) this.members.loadList(query, 0); // new search: first page
     }, SEARCH_DELAY_MS);
+  }
+
+  // The new member was saved: open their page (there the owner sees everything about them)
+  protected onCreated(member: Member): void {
+    this.router.navigate(['/members', member.id]);
+  }
+
+  // "Cancel" or Escape: close the form and give the focus back to the button
+  protected closeForm(button: HTMLButtonElement): void {
+    this.adding.set(false);
+    button.focus();
   }
 
   // Previous / next page

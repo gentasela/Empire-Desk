@@ -263,3 +263,50 @@
 - Publish on Netlify, make the site public, and write the README before Dec 14.
 - Check the "usual" comparison live while the gym is open.
 - Ask the owner about the real prices, capacity and Sunday hours.
+
+## 2026-12-09 → 12-11 — Going online, public site, walk-in members and a 6-month plan
+
+**What I worked on**
+- Backend online: created a free Render web service (Docker, Frankfurt) from my private empire-desk-api repo, connected to the online database empire_prod on Neon. Health check: /actuator/health.
+- Frontend online: the production build now talks to the Render API, and the app shows "The server is waking up…" when a request takes more than 5 seconds.
+- Published the new version on Netlify and made the site public: https://empire-desk.netlify.app
+- Tested the live site as the owner, a member (Sarah, demo) and the front desk, and in a private window like a stranger would.
+- Fixed "Tell me when it's quiet": the watch now belongs to the person who started it.
+- Wrote the README (features, demo note, architecture, use of AI) and updated CLAUDE.md with the current hosting, data and secret rules.
+- New: a 6-month plan, adding a walk-in member at the desk (optional phone/email, optional first membership), and one price list that fills in the amount by itself.
+
+**Decisions**
+- Production got new secrets (JWT, QR, owner and demo passwords), different from my laptop's. I typed them directly into Render, never into a chat or a file in the project.
+- Render only has access to the backend repo, not my other repos.
+- Render's free plan sleeps after about 15 minutes without visitors. That's fine for a student project: the app shows a "waking up" note, and the demo data catches up by itself.
+- Netlify publishing costs credits, so I publish only when it matters and collect fixes before publishing.
+- The demo logins are given on request; no password is written in the README.
+- The desk can add a walk-in and take their first payment, but still can't see payment history or statistics.
+- A shared email blocks a new member, but a shared phone only warns ("Add anyway"), because families often share one phone.
+- Prices live in one place (backend settings), and both forms and the demo use them.
+
+**Problems and how I fixed them**
+- The first Render deploy failed: "Failed to configure a DataSource: 'url' attribute is not specified". A `#---` line in application.properties had a comment next to it, so Spring didn't treat it as a separator, and production lost its settings. It's fixed, with a test so it can't happen again.
+- The live site still showed the old version from Dec 1. Netlify's new design hides the publish button: I finally found "Publish deploy" under Activity → View details.
+- The Netlify preview addresses can't reach the backend, because the backend only accepts requests from empire-desk.netlify.app (CORS). So I tested on the real address.
+- I tried to log in as John online, but John only exists in my laptop's database. The online site has its own demo accounts.
+- In a private window the site said "This site is private", so I made it public.
+- After the owner started "Tell me when it's quiet" and logged out, Sarah saw "Stop watching" on the same browser. The watch was saved per browser, not per person. Now it's saved with the person and cleared on logout.
+- Saving a 6-month plan would have failed online: the database only allowed the old plan names, and Hibernate doesn't update that rule by itself. A small, safe startup step now fixes it on both databases.
+- The database required an email for every member, which doesn't work for walk-ins. A startup step makes it optional.
+- I typed "3" into "Amount paid", thinking of 3 months. That's why the amount is now filled in from the price list.
+- The price didn't fill in at first, because I hadn't restarted the backend (again!).
+- The up/down arrows on the amount field were useless for money, so they were removed.
+- I accidentally deleted my local owner password from the secrets file. The online site wasn't affected, because Render has its own.
+
+**Where AI helped**
+- Claude (chat) guided me through Render and Netlify one step at a time, checked the live API, and noticed the CORS and private-site problems.
+- Claude Code fixed the deploy bug, the quiet-watch bug and the database rules, and built the new features with tests.
+
+**Tests:** 605 frontend, 370 backend.
+
+**Still to do**
+- Test the 6-month plan, new members and the price list locally, then commit them in order.
+- One Netlify publish with all the fixes, and check that Render is live.
+- Prepare what I'll show at the checkpoint on Dec 14.
+- Ask the owner about the real prices, capacity and Sunday hours.

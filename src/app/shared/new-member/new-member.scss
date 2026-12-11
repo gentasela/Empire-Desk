@@ -1,0 +1,103 @@
+@use 'variables' as *;
+
+:host {
+  display: block;
+}
+
+// A card around the form, so it stands apart from the page under it
+.new-member {
+  padding: $space-6;
+  border: 1px solid $color-border;
+  border-radius: $radius-lg;
+  background: $color-surface;
+
+  h2 {
+    margin: 0 0 $space-4;
+    font-size: $font-size-lg;
+  }
+}
+
+// Same phone: amber line (a warning that can be overridden, not an error). Same email stays red.
+.duplicate {
+  border-left-color: $color-warning;
+
+  p {
+    margin: 0 0 $space-3;
+  }
+}
+
+// "Open the existing member" and "Add anyway" side by side (they wrap on a narrow phone)
+.duplicate-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-4;
+  align-items: center;
+}
+
+// Phone and email: next to each other on a tablet, one below the other on a phone
+.row,
+.membership {
+  display: grid;
+  gap: $space-6;
+}
+
+// The checkbox with its text; a big enough target to tap
+.check {
+  display: flex;
+  gap: $space-3;
+  align-items: center;
+  min-height: 44px;
+  cursor: pointer;
+
+  input {
+    width: 1.25rem;
+    height: 1.25rem;
+    accent-color: $color-gold;
+  }
+}
+
+.membership {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+// The <select> looks like the other inputs (those styles are in _forms.scss)
+select {
+  width: 100%;
+  padding: $space-3 $space-4;
+  border: 1px solid $color-border;
+  border-radius: $radius-sm;
+  background: $color-bg;
+  color: $color-text;
+  font: inherit;
+
+  &:focus {
+    border-color: $color-gold;
+  }
+}
+
+// Dark calendar icon would be invisible on the dark background
+input[type='date'] {
+  color-scheme: dark;
+}
+
+// Phones: full-width buttons, easy to tap. Tablet and up: side by side.
+.buttons {
+  display: grid;
+  gap: $space-3;
+}
+
+@media (min-width: $breakpoint-tablet) {
+  .row {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .membership {
+    grid-template-columns: 1fr 1fr 1fr;
+  }
+
+  .buttons {
+    display: flex;
+  }
+}

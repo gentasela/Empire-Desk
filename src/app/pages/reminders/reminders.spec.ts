@@ -147,6 +147,12 @@ describe('RemindersPage', () => {
     );
   });
 
+  it('says "tell them at the desk" when there is neither phone nor email', async () => {
+    await flush([{ ...ELENA, email: null }]);
+    expect(rowText(rows()[0])).toContain('No phone or email – tell them at the desk');
+    expect(rows()[0].querySelector('a')).toBeNull(); // nothing to open
+  });
+
   // ---- Message language ----
 
   it('starts with the app language and lets the owner pick another one', async () => {

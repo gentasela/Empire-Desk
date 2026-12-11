@@ -85,7 +85,9 @@ export class RemindersPage {
         whatsappUrl: reminder.phoneNumber
           ? whatsappMessageUrl(reminder.phoneNumber, message)
           : null,
-        mailUrl: mailtoUrl(reminder.email, reminderSubject(language), message),
+        mailUrl: reminder.email // no email (a walk-in): no email link
+          ? mailtoUrl(reminder.email, reminderSubject(language), message)
+          : null,
         saveFailed: failed.includes(reminder.membershipId),
       };
     });

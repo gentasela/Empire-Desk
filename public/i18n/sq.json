@@ -136,7 +136,8 @@
     "previous": "Para",
     "next": "Tjetra",
     "pageOf": "Faqja {{page}} nga {{total}}",
-    "membership": "Anëtarësimi"
+    "membership": "Anëtarësimi",
+    "noEmail": "Pa email"
   },
   "memberDetail": {
     "back": "Kthehu te anëtarët",
@@ -148,7 +149,8 @@
     "contact": {
       "whatsapp": "WhatsApp",
       "call": "Telefono",
-      "email": "Email"
+      "email": "Email",
+      "none": "Nuk ka telefon ose email të ruajtur."
     }
   },
   "membership": {
@@ -164,6 +166,7 @@
     "plan": {
       "MONTH_1": "1 muaj",
       "MONTHS_3": "3 muaj",
+      "MONTHS_6": "6 muaj",
       "MONTHS_12": "12 muaj"
     },
     "ends": "Skadon më {{date}}",
@@ -192,10 +195,11 @@
         "startDateRequired": "Zgjidh datën e fillimit.",
         "amountRequired": "Shkruaj shumën e paguar.",
         "amountNegative": "Shuma nuk mund të jetë negative.",
-        "amountWhole": "Shkruaj denarë të plotë, pa presje dhjetore.",
+        "amountWhole": "Shkruaj denarë të plotë vetëm me shifra, p.sh. 1500.",
         "invalid": "Kontrollo fushat dhe provo përsëri.",
         "notFound": "Ky anëtar nuk ekziston më."
-      }
+      },
+      "amountFromPrice": "Nga lista e çmimeve – ndryshoje për një zbritje."
     },
     "was": "(ishte {{date}})",
     "frozenUntil": "I ngrirë deri më {{date}}",
@@ -499,7 +503,8 @@
     "whatsapp": "Dërgo WhatsApp",
     "email": "Email",
     "noPhone": "Pa telefon",
-    "saveError": "Kujtesa nuk u ruajt. Hape përsëri për ta provuar."
+    "saveError": "Kujtesa nuk u ruajt. Hape përsëri për ta provuar.",
+    "noContact": "Pa telefon ose email – njoftoje në recepsion"
   },
   "visits": {
     "title": "Vizitat e tua",
@@ -525,5 +530,36 @@
     },
     "previous": "Muaji i kaluar",
     "next": "Muaji tjetër"
+  },
+  "newMember": {
+    "open": "Anëtar i ri",
+    "title": "Anëtar i ri",
+    "fullName": "Emri dhe mbiemri",
+    "phone": "Telefoni (opsional)",
+    "phoneHint": "Për kujtesat në WhatsApp, p.sh. 070 123 456 ose +389 70 123 456.",
+    "email": "Email-i (opsional)",
+    "withMembership": "Shto tani anëtarësimin e parë (të paguar)",
+    "membership": "Anëtarësimi i parë",
+    "submit": "Ruaj anëtarin",
+    "saving": "Duke ruajtur…",
+    "cancel": "Anulo",
+    "added": "{{name}} u shtua.",
+    "checkInNow": "Regjistro hyrjen tani",
+    "close": "Mbyll",
+    "duplicate": {
+      "title": "Ky person mund të jetë tashmë anëtar.",
+      "MEMBER_PHONE_EXISTS": "Një anëtar me këtë numër telefoni është ruajtur tashmë. Nëse e ndajnë telefonin (p.sh. familja), mund ta shtosh gjithsesi.",
+      "MEMBER_EMAIL_EXISTS": "Një anëtar me këtë email është ruajtur tashmë.",
+      "open": "Hap anëtarin ekzistues",
+      "addAnyway": "Shto gjithsesi"
+    },
+    "errors": {
+      "nameRequired": "Shkruaj emrin dhe mbiemrin.",
+      "nameLong": "Emri mund të ketë më së shumti 100 shenja.",
+      "phoneInvalid": "Shkruaj një numër maqedonas, p.sh. 070 123 456.",
+      "emailInvalid": "Shkruaj një email të vlefshëm, p.sh. emri@shembull.com.",
+      "invalid": "Kontrollo fushat dhe provo përsëri.",
+      "forbidden": "Llogaria jote nuk mund të shtojë anëtarë."
+    }
   }
 }

@@ -1,4 +1,26 @@
-<h1>{{ 'pages.members' | translate }}</h1>
+<div class="title-row">
+  <h1>{{ 'pages.members' | translate }}</h1>
+  <!-- aria-expanded: screen readers hear whether the form below is open -->
+  <button
+    #newButton
+    type="button"
+    aria-controls="new-member-form"
+    [attr.aria-expanded]="adding()"
+    (click)="adding.set(!adding())"
+  >
+    {{ 'newMember.open' | translate }}
+  </button>
+</div>
+
+<div id="new-member-form">
+  @if (adding()) {
+    <app-new-member
+      class="new-member"
+      (created)="onCreated($event)"
+      (cancelled)="closeForm(newButton)"
+    />
+  }
+</div>
 
 <!-- Sign-ups waiting for approval: OWNER only (DESK doesn't see this at all) -->
 @if (isOwner()) {
@@ -87,7 +109,7 @@
               <td>
                 <a [routerLink]="['/members', member.id]">{{ member.fullName }}</a>
               </td>
-              <td>{{ member.email }}</td>
+              <td>{{ member.email ?? ('members.noEmail' | translate) }}</td>
               <td>{{ member.phoneNumber ?? ('members.noPhone' | translate) }}</td>
               <td><app-membership-badge [status]="member.currentMembershipStatus" /></td>
             </tr>
@@ -100,7 +122,7 @@
         @for (member of list.data.members; track member.id) {
           <li class="card">
             <a [routerLink]="['/members', member.id]">{{ member.fullName }}</a>
-            <span>{{ member.email }}</span>
+            <span>{{ member.email ?? ('members.noEmail' | translate) }}</span>
             <span>{{ member.phoneNumber ?? ('members.noPhone' | translate) }}</span>
             <app-membership-badge class="card-badge" [status]="member.currentMembershipStatus" />
           </li>

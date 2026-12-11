@@ -169,3 +169,31 @@
   margin: 0;
   color: $color-text-muted;
 }
+
+// "New member" under the search by name
+.new-member-area {
+  display: grid;
+  gap: $space-4;
+  justify-items: start; // the button keeps its own width
+
+  .form-slot {
+    justify-self: stretch; // the form uses the full width
+  }
+}
+
+// "Arta Berisha was added." + Check in now / Close (a green line: done, not color alone)
+.added {
+  padding: $space-4;
+  border-left: 3px solid $color-success;
+  background: $color-surface;
+
+  p {
+    margin: 0 0 $space-3;
+  }
+}
+
+.added-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-3;
+}

@@ -1,0 +1,157 @@
+<!-- Escape anywhere in the form closes it (like a dialog), without saving -->
+<section class="new-member" aria-labelledby="nm-title" (keydown.escape)="cancelled.emit()">
+  <h2 id="nm-title">{{ 'newMember.title' | translate }}</h2>
+
+  <!-- Live region: always in the page, so a new message in it is read out -->
+  <div role="alert">
+    @if (duplicate(); as dup) {
+      <div class="form-alert" [class.duplicate]="canAddAnyway(dup)">
+        <p>
+          <strong>{{ 'newMember.duplicate.title' | translate }}</strong>
+          {{ 'newMember.duplicate.' + dup.code | translate }}
+        </p>
+        <div class="duplicate-actions">
+          @if (dup.memberId !== null) {
+            <a [routerLink]="['/members', dup.memberId]">{{
+              'newMember.duplicate.open' | translate
+            }}</a>
+          }
+          <!-- Only for a shared phone (families); a shared email is never allowed -->
+          @if (canAddAnyway(dup)) {
+            <button type="button" class="button-outline" [disabled]="saving()" (click)="save(true)">
+              {{ 'newMember.duplicate.addAnyway' | translate }}
+            </button>
+          }
+        </div>
+      </div>
+    }
+    @if (errorKey(); as key) {
+      <p class="form-alert">{{ key | translate }}</p>
+    }
+  </div>
+
+  <!-- Field styles come from styles/_forms.scss -->
+  <form class="form" [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <div class="field">
+      <label for="nm-name">{{ 'newMember.fullName' | translate }}</label>
+      <input
+        id="nm-name"
+        type="text"
+        autocomplete="off"
+        formControlName="fullName"
+        [attr.aria-invalid]="fieldError('fullName') ? true : null"
+        [attr.aria-describedby]="fieldError('fullName') ? 'nm-name-error' : null"
+      />
+      @if (fieldError('fullName'); as key) {
+        <p id="nm-name-error" class="field-error">{{ key | translate }}</p>
+      }
+    </div>
+
+    <div class="row">
+      <div class="field">
+        <label for="nm-phone">{{ 'newMember.phone' | translate }}</label>
+        <!-- type="tel": phones show the number keys -->
+        <input
+          id="nm-phone"
+          type="tel"
+          autocomplete="off"
+          formControlName="phone"
+          [attr.aria-invalid]="fieldError('phone') ? true : null"
+          [attr.aria-describedby]="
+            fieldError('phone') ? 'nm-phone-hint nm-phone-error' : 'nm-phone-hint'
+          "
+        />
+        <p id="nm-phone-hint" class="field-hint">{{ 'newMember.phoneHint' | translate }}</p>
+        @if (fieldError('phone'); as key) {
+          <p id="nm-phone-error" class="field-error">{{ key | translate }}</p>
+        }
+      </div>
+
+      <div class="field">
+        <label for="nm-email">{{ 'newMember.email' | translate }}</label>
+        <input
+          id="nm-email"
+          type="email"
+          autocomplete="off"
+          formControlName="email"
+          [attr.aria-invalid]="fieldError('email') ? true : null"
+          [attr.aria-describedby]="fieldError('email') ? 'nm-email-error' : null"
+        />
+        @if (fieldError('email'); as key) {
+          <p id="nm-email-error" class="field-error">{{ key | translate }}</p>
+        }
+      </div>
+    </div>
+
+    <!-- Optional: the first membership, paid right now -->
+    <label class="check">
+      <input id="nm-with" type="checkbox" formControlName="withMembership" />
+      {{ 'newMember.withMembership' | translate }}
+    </label>
+
+    @if (form.controls.withMembership.value) {
+      <fieldset class="membership">
+        <legend class="visually-hidden">{{ 'newMember.membership' | translate }}</legend>
+
+        <div class="field">
+          <label for="nm-plan">{{ 'membership.add.plan' | translate }}</label>
+          <select id="nm-plan" formControlName="plan">
+            @for (plan of plans; track plan) {
+              <option [value]="plan">{{ 'membership.plan.' + plan | translate }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="nm-start">{{ 'membership.add.startDate' | translate }}</label>
+          <input
+            id="nm-start"
+            type="date"
+            formControlName="startDate"
+            [attr.aria-invalid]="fieldError('startDate') ? true : null"
+            [attr.aria-describedby]="fieldError('startDate') ? 'nm-start-error' : null"
+          />
+          @if (fieldError('startDate'); as key) {
+            <p id="nm-start-error" class="field-error">{{ key | translate }}</p>
+          }
+        </div>
+
+        <div class="field">
+          <label for="nm-amount">{{ 'membership.add.amount' | translate }}</label>
+          <!-- type="text": no up/down arrows, the same in every browser.
+               inputmode="numeric": phones still show the number keys.
+               Our own rule (parseAmount in logic/membership.ts) checks it is a whole number. -->
+          <input
+            id="nm-amount"
+            type="text"
+            inputmode="numeric"
+            autocomplete="off"
+            formControlName="amountPaid"
+            [attr.aria-invalid]="fieldError('amountPaid') ? true : null"
+            [attr.aria-describedby]="
+              fieldError('amountPaid') ? 'nm-amount-hint nm-amount-error' : 'nm-amount-hint'
+            "
+          />
+          <p id="nm-amount-hint" class="field-hint">
+            {{
+              (hasPrices() ? 'membership.add.amountFromPrice' : 'membership.add.amountHint')
+                | translate
+            }}
+          </p>
+          @if (fieldError('amountPaid'); as key) {
+            <p id="nm-amount-error" class="field-error">{{ key | translate }}</p>
+          }
+        </div>
+      </fieldset>
+    }
+
+    <div class="buttons">
+      <button type="submit" [disabled]="saving()">
+        {{ (saving() ? 'newMember.saving' : 'newMember.submit') | translate }}
+      </button>
+      <button type="button" class="button-outline" (click)="cancelled.emit()">
+        {{ 'newMember.cancel' | translate }}
+      </button>
+    </div>
+  </form>
+</section>

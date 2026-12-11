@@ -101,6 +101,16 @@ describe('MemberDetailPage', () => {
     expect(el.querySelector('.contact-info')?.textContent).not.toContain('Phone');
   });
 
+  it('a walk-in without phone or email: no contact buttons, and says so', async () => {
+    await open('5');
+    await answer({ ...ARTA, phoneNumber: null, email: null });
+
+    expect(el.querySelectorAll('.contact').length).toBe(0); // no WhatsApp, Call or Email
+    expect(el.querySelector('a[href^="mailto:"]')).toBeNull();
+    expect(el.querySelector('.contact-info')?.textContent).not.toContain('Email');
+    expect(el.textContent).toContain('No phone or email saved.');
+  });
+
   it('has WhatsApp, Call and Email buttons with words, and the phone written for reading', async () => {
     await open('5');
     await answer(ARTA); // phone +38970000012

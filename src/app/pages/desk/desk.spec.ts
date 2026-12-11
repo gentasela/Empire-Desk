@@ -264,4 +264,43 @@ describe('DeskPage', () => {
     expect(recentItems()[1]).toContain('Arta Berisha');
     expect(recentItems()[1]).toContain('Checked in');
   });
+
+  // ---- New member (a walk-in) ----
+
+  it('adds a walk-in, then checks them in with "Check in now"', async () => {
+    const newButton = [...el.querySelectorAll('button')].find(
+      (b) => b.textContent?.trim() === 'New member',
+    )!;
+    expect(newButton.getAttribute('aria-expanded')).toBe('false');
+    newButton.click();
+    await settle();
+    expect(newButton.getAttribute('aria-expanded')).toBe('true');
+
+    const name = el.querySelector<HTMLInputElement>('#nm-name')!;
+    name.value = 'David Turner';
+    name.dispatchEvent(new Event('input'));
+    el.querySelector<HTMLButtonElement>('app-new-member button[type="submit"]')!.click();
+    await settle();
+    backend
+      .expectOne((r) => r.method === 'POST' && r.url === `${environment.apiUrl}/api/members`)
+      .flush(DAVID, { status: 201, statusText: 'Created' });
+    await settle();
+
+    expect(el.querySelector('app-new-member')).toBeNull(); // the form closed
+    expect(el.querySelector('[role="status"] .added')?.textContent).toContain(
+      'David Turner was added.',
+    );
+
+    const checkInNow = [...el.querySelectorAll('button')].find(
+      (b) => b.textContent?.trim() === 'Check in now',
+    )!;
+    checkInNow.click();
+    await settle();
+    backend
+      .expectOne(`${environment.apiUrl}/api/members/15/checkins`)
+      .flush({ ...WELCOME, memberId: 15, fullName: 'David Turner', initials: 'DT' });
+    await settle();
+    expect(headline()).toBe('Welcome, David Turner');
+    expect(el.querySelector('.added')).toBeNull(); // the "added" message went away
+  });
 });

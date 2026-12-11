@@ -16,14 +16,22 @@ import {
   isMembershipStatus,
   Membership,
   membershipEndingOn,
+  MEMBERSHIP_PLANS,
   MembershipFreeze,
   MembershipStatus,
+  parseAmount,
   showsDaysLeft,
   shortMonthName,
   statusBadge,
   todayInGym,
   wasDate,
 } from './membership';
+
+describe('MEMBERSHIP_PLANS', () => {
+  it('lists the four plans shortest first (the order of the select and the chart)', () => {
+    expect(MEMBERSHIP_PLANS).toEqual(['MONTH_1', 'MONTHS_3', 'MONTHS_6', 'MONTHS_12']);
+  });
+});
 
 describe('statusBadge', () => {
   it('gives every status its own color and text', () => {
@@ -168,16 +176,34 @@ describe('todayInGym', () => {
   });
 });
 
+describe('parseAmount', () => {
+  it('reads whole denars, also with spaces', () => {
+    expect(parseAmount('1500')).toBe(1500);
+    expect(parseAmount(' 1 500 ')).toBe(1500);
+    expect(parseAmount('0')).toBe(0);
+  });
+
+  it('is null for empty text and anything that is not a whole number', () => {
+    for (const text of ['', '   ', '-500', '1500.5', '1.500', '1,500', '15e2', 'abc']) {
+      expect(parseAmount(text), text).toBeNull();
+    }
+  });
+});
+
 describe('amountErrorKey', () => {
   it('accepts whole numbers from 0', () => {
-    expect(amountErrorKey(0)).toBeNull();
-    expect(amountErrorKey(1500)).toBeNull();
+    expect(amountErrorKey('0')).toBeNull();
+    expect(amountErrorKey('1500')).toBeNull();
+    expect(amountErrorKey('1 500')).toBeNull();
   });
 
   it('explains what is wrong', () => {
-    expect(amountErrorKey(null)).toBe('membership.add.errors.amountRequired');
-    expect(amountErrorKey(-1)).toBe('membership.add.errors.amountNegative');
-    expect(amountErrorKey(1500.5)).toBe('membership.add.errors.amountWhole');
+    expect(amountErrorKey('')).toBe('membership.add.errors.amountRequired');
+    expect(amountErrorKey('  ')).toBe('membership.add.errors.amountRequired');
+    expect(amountErrorKey('-1')).toBe('membership.add.errors.amountNegative');
+    expect(amountErrorKey('1500.5')).toBe('membership.add.errors.amountWhole');
+    expect(amountErrorKey('1.500')).toBe('membership.add.errors.amountWhole');
+    expect(amountErrorKey('abc')).toBe('membership.add.errors.amountWhole');
   });
 });
 
