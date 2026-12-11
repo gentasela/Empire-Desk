@@ -344,3 +344,27 @@
 **Still to do**
 - Commit the fixes, publish once on Netlify, and test the live site.
 - Prepare what I'll show at the checkpoint on Dec 14.
+
+## 2026-12-11 (evening) — Public site, final cleanup and the checkpoint plan
+
+**What I worked on**
+- Published the newest version on Netlify and made the site public, then tested it in a private window and on my phone like a stranger would.
+- Checked the whole project against the course guidelines, point by point.
+- Final cleanup: Claude Code checked for unused files, components, CSS, translation keys and generated tests. The project was already almost clean; only an unused logo file (197 KB) was removed.
+- Added a "State management" section to the README: signals in services, and why not NgRx.
+
+**Decisions**
+- Signals instead of NgRx: they're built into Angular, simple to explain, and enough for this app. NgRx would add a lot of code without a real benefit.
+- Netlify credits: publishing costs 15 credits, and I have 74 left. Until the final submission I only push to GitHub, and I publish once at the end, so the live site matches my final commit.
+
+**Problems and how I fixed them**
+- Netlify's "Make public" button only opened a page and didn't change anything. The real setting is under Manage → Who can see it → Public.
+- I had tested the site while logged in to Netlify, so I didn't notice it was still private. Testing in a private window showed the problem.
+
+**Numbers for the checkpoint**
+- 27 components, 1 directive, 1 pipe, 15 services
+- 11 routes, all lazy-loaded; /members/:id is the route with a parameter
+- 682 frontend tests in 51 files; 17 of them test the business rules in logic/
+
+**Still to do**
+- The checkpoint demo on Dec 14, then the change request.
