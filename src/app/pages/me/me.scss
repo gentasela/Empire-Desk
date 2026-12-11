@@ -1,5 +1,31 @@
 @use 'variables' as *;
 
+// Narrower than other pages: two columns of readable width, centered on the page.
+// :host(.page) wins over the global ".page { max-width: 1200px }".
+:host(.page) {
+  max-width: 64rem;
+}
+
+// Phone: one column (membership, QR card, visits).
+.me-layout {
+  display: grid;
+  gap: $space-6;
+  align-items: start; // each column only as tall as its own content
+}
+
+// Tablet and bigger: membership + QR card left, visits right
+@media (min-width: $breakpoint-tablet) {
+  .me-layout {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+// The membership card and the QR card (or why there is no code) under each other
+.card-column {
+  display: grid;
+  gap: $space-6;
+}
+
 // A calm card with a gold line on the left (it's information, not an error)
 .pending {
   max-width: 36rem;
@@ -12,10 +38,8 @@
   margin: 0;
 }
 
-// "Your membership" card above the QR card message
+// "Your membership" card above the QR card
 .my-membership {
-  max-width: 36rem;
-  margin-bottom: $space-6;
   padding: $space-6;
   border: 1px solid $color-border;
   border-radius: $radius-lg;
@@ -51,13 +75,4 @@
 
 .muted {
   color: $color-text-muted;
-}
-
-.state-box {
-  max-width: 36rem;
-}
-
-// Space above the visits panel
-.visits-panel {
-  margin-top: $space-8;
 }

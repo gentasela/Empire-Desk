@@ -7,59 +7,68 @@
     <p class="pending-text">{{ 'me.pending' | translate }}</p>
   </div>
 } @else {
-  <!-- Approved: the current membership first -->
-  <section class="my-membership" aria-labelledby="my-membership-title">
-    <h2 id="my-membership-title">{{ 'me.membershipTitle' | translate }}</h2>
+  <!-- Tablet and bigger: two columns (membership + QR card | visits).
+       Phone: one column in this order: membership, QR card, visits. -->
+  <div class="me-layout">
+    <div class="card-column">
+      <!-- Approved: the current membership first -->
+      <section class="my-membership" aria-labelledby="my-membership-title">
+        <h2 id="my-membership-title">{{ 'me.membershipTitle' | translate }}</h2>
 
-    @let current = membership();
-    @switch (current.status) {
-      @case ('loading') {
-        <p class="muted" role="status">{{ 'me.membershipLoading' | translate }}</p>
-      }
-
-      @case ('error') {
-        <div role="alert">
-          <p>{{ 'me.membershipError' | translate }}</p>
-          <button type="button" class="button-outline" (click)="load()">
-            {{ 'members.retry' | translate }}
-          </button>
-        </div>
-      }
-
-      @case ('ready') {
-        @if (endDateKey(current.data.status); as key) {
-          <div class="current">
-            <app-membership-badge [status]="current.data.status" />
-            <p>{{ key | translate: { date: formatDate(current.data.endDate!, language()) } }}</p>
-          </div>
-          <!-- FROZEN: when they can train again (the frozen days are added at the end) -->
-          @if (current.data.frozenUntil) {
-            <p class="paused">
-              {{
-                'me.paused' | translate: { date: formatDate(current.data.frozenUntil, language()) }
-              }}
-            </p>
+        @let current = membership();
+        @switch (current.status) {
+          @case ('loading') {
+            <p class="muted" role="status">{{ 'me.membershipLoading' | translate }}</p>
           }
-        } @else {
-          <!-- No membership at all: friendly, and says what to do -->
-          <p>{{ 'me.noMembership' | translate }}</p>
+
+          @case ('error') {
+            <div role="alert">
+              <p>{{ 'me.membershipError' | translate }}</p>
+              <button type="button" class="button-outline" (click)="load()">
+                {{ 'members.retry' | translate }}
+              </button>
+            </div>
+          }
+
+          @case ('ready') {
+            @if (endDateKey(current.data.status); as key) {
+              <div class="current">
+                <app-membership-badge [status]="current.data.status" />
+                <p>
+                  {{ key | translate: { date: formatDate(current.data.endDate!, language()) } }}
+                </p>
+              </div>
+              <!-- FROZEN: when they can train again (the frozen days are added at the end) -->
+              @if (current.data.frozenUntil) {
+                <p class="paused">
+                  {{
+                    'me.paused'
+                      | translate: { date: formatDate(current.data.frozenUntil, language()) }
+                  }}
+                </p>
+              }
+            } @else {
+              <!-- No membership at all: friendly, and says what to do -->
+              <p>{{ 'me.noMembership' | translate }}</p>
+            }
+          }
+        }
+      </section>
+
+      <!-- The check-in card: the live QR for ACTIVE / EXPIRING, otherwise why there is none -->
+      @let state = membership();
+      @if (state.status === 'ready') {
+        @if (hasQrCode(state.data.status) && !qrRefusedCode()) {
+          <app-qr-card [name]="state.data.fullName" (blocked)="onQrBlocked($event)" />
+        } @else if (qrBlockedKey(qrRefusedCode() ?? state.data.status); as key) {
+          <div class="state-box">
+            <p>{{ key | translate: { date: blockedDate(state.data) } }}</p>
+          </div>
         }
       }
-    }
-  </section>
+    </div>
 
-  <!-- The check-in card: the live QR for ACTIVE / EXPIRING, otherwise why there is none -->
-  @let state = membership();
-  @if (state.status === 'ready') {
-    @if (hasQrCode(state.data.status) && !qrRefusedCode()) {
-      <app-qr-card [name]="state.data.fullName" (blocked)="onQrBlocked($event)" />
-    } @else if (qrBlockedKey(qrRefusedCode() ?? state.data.status); as key) {
-      <div class="state-box">
-        <p>{{ key | translate: { date: blockedDate(state.data) } }}</p>
-      </div>
-    }
-  }
-
-  <!-- Under the card: the weekly streak and the visit calendar -->
-  <app-visits-panel class="visits-panel" />
+    <!-- Next to the card (under it on a phone): the weekly streak and the visit calendar -->
+    <app-visits-panel class="visits-panel" />
+  </div>
 }

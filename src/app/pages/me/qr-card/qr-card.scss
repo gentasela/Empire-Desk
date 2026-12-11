@@ -1,8 +1,8 @@
 @use 'variables' as *;
 
 :host {
-  display: block;
-  max-width: 36rem;
+  display: block; // its width comes from the /me layout
+  container-type: inline-size; // the QR below can size itself to this card's width (cqi)
 }
 
 .qr-card {
@@ -57,10 +57,12 @@
   }
 }
 
-// The QR itself: big enough to scan from about 30 cm (about 7 px per square)
+// The QR itself: big enough to scan from about 30 cm (about 7 px per square).
+// 280px, but never wider than the card leaves room for in a narrow column
+// (100cqi = the card's width, minus its padding, border and the gold frame).
 .qr {
   display: block;
-  width: min(70vw, 280px);
+  width: min(70vw, 280px, calc(100cqi - 2 * #{$space-6} - 22px));
   height: auto;
   aspect-ratio: 1;
   border-radius: $radius-sm;
