@@ -6,6 +6,8 @@ import {
   ElementRef,
   inject,
   Injector,
+  input,
+  OnInit,
   output,
   signal,
 } from '@angular/core';
@@ -15,8 +17,10 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { MEMBERSHIP_PLANS, MembershipPlan, todayInGym } from '../../logic/membership';
 import {
   canAddAnyway,
+  detailsFormValues,
   Duplicate,
   duplicateOf,
+  editMemberRequest,
   NewMemberField,
   newMemberErrorKey,
   newMemberErrors,
@@ -29,14 +33,18 @@ import { fillAmountFromPrices } from '../price-fill';
 // "New member": a short form for a walk-in (name, phone, email, optionally the first
 // membership). Used on /members and on /desk; the page decides what happens after saving
 // (open the member's page, or "Check in now"). The rules are in logic/new-member.ts.
+// With [member] it is the "Edit details" form instead: the same fields, filled in,
+// without the membership part (used on the member's page).
 @Component({
   selector: 'app-new-member',
   imports: [ReactiveFormsModule, TranslatePipe, RouterLink], // used in the template
   templateUrl: './new-member.html',
   styleUrl: './new-member.scss',
 })
-export class NewMember {
+export class NewMember implements OnInit {
+  readonly member = input<Member | null>(null); // given = edit this member; null = a new one
   readonly created = output<Member>(); // saved: the new member (from the backend)
+  readonly updated = output<Member>(); // edited: the member as saved (from the backend)
   readonly cancelled = output<void>(); // "Cancel" or Escape
 
   private readonly members = inject(MembersService);
@@ -65,6 +73,10 @@ export class NewMember {
   protected readonly duplicate = signal<Duplicate | null>(null); // "may already be a member"
   protected readonly canAddAnyway = canAddAnyway; // for the template: "Add anyway" or not
 
+  protected readonly editing = computed(() => this.member() !== null); // edit mode?
+  // A member with a login signs in with the email: it can't be changed (the backend refuses too)
+  protected readonly emailLocked = computed(() => this.member()?.hasLogin === true);
+
   // Do we know the prices? Then the hint says the amount comes from the price list
   protected readonly hasPrices = computed(() => Object.keys(this.info.prices()).length > 0);
 
@@ -74,6 +86,17 @@ export class NewMember {
 
     // The form just opened: put the cursor in the name field
     afterNextRender(() => this.host.nativeElement.querySelector<HTMLElement>('#nm-name')?.focus());
+  }
+
+  // Inputs are set now (not yet in the constructor): fill in the member's current details
+  ngOnInit(): void {
+    const member = this.member();
+    if (member) this.form.patchValue(detailsFormValues(member));
+  }
+
+  // The texts that differ between "New member" and "Edit details" (e.g. the title)
+  protected text(key: string): string {
+    return (this.editing() ? 'editMember.' : 'newMember.') + key;
   }
 
   // Error text (translation key) for a field, shown only after the first try
@@ -100,10 +123,15 @@ export class NewMember {
     }
 
     this.saving.set(true); // button shows "Saving…" and is disabled
-    this.members.create(newMemberRequest(values, addAnyway)).subscribe({
-      next: (member) => {
+    const member = this.member();
+    const request = member
+      ? this.members.update(member.id, editMemberRequest(values, addAnyway)) // edit
+      : this.members.create(newMemberRequest(values, addAnyway)); // new member
+    request.subscribe({
+      next: (saved) => {
         this.saving.set(false);
-        this.created.emit(member); // the page takes over
+        if (member) this.updated.emit(saved);
+        else this.created.emit(saved); // the page takes over
       },
       error: (error: unknown) => {
         const http = error instanceof HttpErrorResponse ? error : null;
@@ -111,7 +139,7 @@ export class NewMember {
         const duplicate = duplicateOf(status, http?.error);
         if (duplicate)
           this.duplicate.set(duplicate); // warning with a link
-        else this.errorKey.set(newMemberErrorKey(status));
+        else this.errorKey.set(newMemberErrorKey(status, http?.error));
         this.saving.set(false); // let them fix it and try again
       },
     });

@@ -21,6 +21,7 @@ const ARTA: Member = {
   currentMembershipStatus: 'NONE',
   membershipEndDate: null,
   frozenUntil: null,
+  hasLogin: false,
 };
 
 describe('MemberDetailPage', () => {
@@ -226,5 +227,60 @@ describe('MemberDetailPage', () => {
 
     expect(el.querySelector('.profile app-membership-badge')?.textContent).toContain('Active'); // header badge
     expect(el.querySelector('.current')?.textContent).toContain('Ends 31 December 2026');
+  });
+  describe('Edit details', () => {
+    const button = () => el.querySelector<HTMLButtonElement>('#edit-details')!;
+
+    async function openForm(): Promise<void> {
+      await open('5');
+      await answer(ARTA);
+      button().click();
+      await fixture.whenStable();
+    }
+
+    it('opens the form with the current details and puts the cursor in the name', async () => {
+      await open('5');
+      await answer(ARTA);
+      expect(button().textContent).toContain('Edit details');
+      expect(button().getAttribute('aria-expanded')).toBe('false');
+      expect(el.querySelector('app-new-member')).toBeNull();
+
+      button().click();
+      await fixture.whenStable();
+      expect(button().getAttribute('aria-expanded')).toBe('true');
+      expect(button().getAttribute('aria-controls')).toBe('edit-form');
+      const name = el.querySelector<HTMLInputElement>('#nm-name')!;
+      expect(name.value).toBe('Arta Berisha');
+      expect(document.activeElement).toBe(name);
+    });
+
+    it('closes with Cancel and gives the focus back to the button', async () => {
+      await openForm();
+      const cancel = [...el.querySelectorAll<HTMLButtonElement>('app-new-member button')].find(
+        (b) => b.textContent?.trim() === 'Cancel',
+      )!;
+      cancel.click();
+      await fixture.whenStable();
+      expect(el.querySelector('app-new-member')).toBeNull();
+      expect(document.activeElement).toBe(button());
+    });
+
+    it('shows the saved details right away and says so', async () => {
+      await openForm();
+      const name = el.querySelector<HTMLInputElement>('#nm-name')!;
+      name.value = 'Arta Berisha-Hoxha';
+      name.dispatchEvent(new Event('input'));
+      el.querySelector<HTMLButtonElement>('app-new-member button[type="submit"]')!.click();
+      await fixture.whenStable();
+
+      const request = backend.expectOne({ method: 'PUT', url: MEMBER_URL });
+      request.flush({ ...ARTA, fullName: 'Arta Berisha-Hoxha' });
+      await fixture.whenStable();
+
+      expect(el.querySelector('h1')?.textContent).toContain('Arta Berisha-Hoxha'); // no reload
+      expect(el.querySelector('app-new-member')).toBeNull();
+      expect(el.querySelector('.saved')?.textContent).toContain('Details saved.');
+      expect(document.activeElement).toBe(button());
+    });
   });
 });

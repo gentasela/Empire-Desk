@@ -101,3 +101,9 @@ input[type='date'] {
     display: flex;
   }
 }
+
+// Locked email (the member logs in with it): muted text, the hint under it says why
+input[readonly] {
+  color: $color-text-muted;
+  cursor: default;
+}

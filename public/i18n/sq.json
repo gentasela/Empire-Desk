@@ -559,7 +559,20 @@
       "phoneInvalid": "Shkruaj një numër maqedonas, p.sh. 070 123 456.",
       "emailInvalid": "Shkruaj një email të vlefshëm, p.sh. emri@shembull.com.",
       "invalid": "Kontrollo fushat dhe provo përsëri.",
-      "forbidden": "Llogaria jote nuk mund të shtojë anëtarë."
+      "forbidden": "Llogaria jote nuk mund të shtojë ose ndryshojë anëtarë."
+    }
+  },
+  "editMember": {
+    "open": "Ndrysho të dhënat",
+    "title": "Ndrysho të dhënat",
+    "submit": "Ruaj ndryshimet",
+    "saved": "Të dhënat u ruajtën.",
+    "emailLocked": "Ky anëtar hyn në llogari me këtë email, prandaj nuk mund të ndryshohet këtu.",
+    "duplicate": {
+      "title": "Një anëtar tjetër ka këto të dhëna.",
+      "MEMBER_PHONE_EXISTS": "Një anëtar tjetër ka këtë numër telefoni. Nëse e ndajnë telefonin (p.sh. familja), mund ta ruash gjithsesi.",
+      "MEMBER_EMAIL_EXISTS": "Një anëtar tjetër ka këtë email.",
+      "addAnyway": "Ruaj gjithsesi"
     }
   }
 }

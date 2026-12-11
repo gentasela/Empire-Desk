@@ -559,7 +559,20 @@
       "phoneInvalid": "Enter a Macedonian number, e.g. 070 123 456.",
       "emailInvalid": "Enter a valid email, e.g. name@example.com.",
       "invalid": "Check the fields and try again.",
-      "forbidden": "Your account can't add members."
+      "forbidden": "Your account can't add or change members."
+    }
+  },
+  "editMember": {
+    "open": "Edit details",
+    "title": "Edit details",
+    "submit": "Save changes",
+    "saved": "Details saved.",
+    "emailLocked": "This member logs in with this email, so it can't be changed here.",
+    "duplicate": {
+      "title": "Another member has these details.",
+      "MEMBER_PHONE_EXISTS": "Another member has this phone number. If they share the phone (e.g. family), you can save anyway.",
+      "MEMBER_EMAIL_EXISTS": "Another member has this email.",
+      "addAnyway": "Save anyway"
     }
   }
 }

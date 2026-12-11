@@ -1,5 +1,6 @@
 // Pure rules for "New member" (a walk-in added at the desk): no Angular, easy to test.
 import { amountErrorKey, MembershipPlan, parseAmount } from './membership';
+import { formatPhone } from './members';
 import { normalizePhone } from './signup';
 
 // ---- Phone ----
@@ -93,6 +94,38 @@ export function newMemberRequest(form: NewMemberForm, allowSharedPhone = false):
   };
 }
 
+// ---- Editing a member (the same form, without the membership part) ----
+
+// The member's details as the edit form starts: phone spaced out, missing values = ''
+export function detailsFormValues(member: {
+  fullName: string;
+  phoneNumber: string | null;
+  email: string | null;
+}): Pick<NewMemberForm, 'fullName' | 'phone' | 'email'> {
+  return {
+    fullName: member.fullName,
+    phone: member.phoneNumber ? formatPhone(member.phoneNumber) : '', // "+389 70 000 012"
+    email: member.email ?? '',
+  };
+}
+
+// What PUT /api/members/{id} gets: all three details (a full replace)
+export interface EditMemberRequest {
+  fullName: string;
+  phoneNumber: string | null;
+  email: string | null;
+  allowSharedPhone: boolean; // true = "Save anyway" after the phone warning
+}
+
+// The request from an edit form WITHOUT errors: the same cleaning as "New member"
+export function editMemberRequest(
+  form: NewMemberForm,
+  allowSharedPhone = false,
+): EditMemberRequest {
+  const { fullName, phoneNumber, email } = newMemberRequest(form); // reuse: trim, +389, lowercase
+  return { fullName, phoneNumber, email, allowSharedPhone };
+}
+
 // ---- When saving fails ----
 
 // "This person may already be a member": the code and the existing member (null = no page).
@@ -116,8 +149,11 @@ export function canAddAnyway(duplicate: Duplicate): boolean {
   return duplicate.code === 'MEMBER_PHONE_EXISTS';
 }
 
-// The message for any other failure, by HTTP status code
-export function newMemberErrorKey(status: number): string {
+// The message for any other failure, by HTTP status code (and the 409 answer's code).
+// MEMBER_EMAIL_LOCKED: the member logs in with this email, so it can't change (editing only).
+export function newMemberErrorKey(status: number, body?: unknown): string {
+  const code = typeof body === 'object' && body !== null ? (body as { code?: unknown }).code : null;
+  if (status === 409 && code === 'MEMBER_EMAIL_LOCKED') return 'editMember.emailLocked';
   if (status === 400) return 'newMember.errors.invalid'; // the backend refused a field
   if (status === 403) return 'newMember.errors.forbidden'; // this login may not add members
   if (status === 0) return 'login.errors.unreachable'; // no answer: same text as everywhere

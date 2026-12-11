@@ -37,6 +37,7 @@ const DAVID: Member = {
   currentMembershipStatus: 'ACTIVE',
   membershipEndDate: '2027-01-31',
   frozenUntil: null,
+  hasLogin: false,
 };
 
 describe('DeskPage', () => {

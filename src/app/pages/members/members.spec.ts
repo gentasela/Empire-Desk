@@ -26,6 +26,7 @@ const SARAH: Member = {
   currentMembershipStatus: 'NONE',
   membershipEndDate: null,
   frozenUntil: null,
+  hasLogin: false,
 };
 const DAVID: Member = {
   id: 2,
@@ -37,6 +38,7 @@ const DAVID: Member = {
   currentMembershipStatus: 'NONE',
   membershipEndDate: null,
   frozenUntil: null,
+  hasLogin: false,
 };
 
 // What Spring would answer for one page
@@ -138,6 +140,7 @@ describe('MembersPage', () => {
       currentMembershipStatus: 'FROZEN' as const,
       membershipEndDate: '2027-03-10',
       frozenUntil: '2026-12-10',
+      hasLogin: false,
     };
     await answer(listRequest(), springPage([frozen]));
 

@@ -24,6 +24,7 @@ const ARTA: Member = {
   currentMembershipStatus: 'NONE',
   membershipEndDate: null,
   frozenUntil: null,
+  hasLogin: false,
 };
 
 describe('NewMember', () => {
@@ -271,5 +272,189 @@ describe('NewMember', () => {
     TestBed.inject(TranslateService).use('mk');
     await fixture.whenStable();
     expect(text()).toContain('Нов член');
+  });
+});
+
+// The same form with [member]: "Edit details" on the member's page
+describe('NewMember in edit mode', () => {
+  let fixture: ComponentFixture<NewMember>;
+  let el: HTMLElement;
+  let backend: HttpTestingController;
+  let updated: Member[];
+
+  // Elena: a member with a login (she logs in with her email)
+  const ELENA: Member = {
+    id: 12,
+    fullName: 'Elena Ristova',
+    email: 'elena.ristova@empire-desk.test',
+    phoneNumber: '+38970000052',
+    photoUrl: null,
+    createdAt: '2026-11-02T10:00:00Z',
+    currentMembershipStatus: 'ACTIVE',
+    membershipEndDate: '2027-01-31',
+    frozenUntil: null,
+    hasLogin: true,
+  };
+  const WALK_IN: Member = { ...ELENA, email: null, hasLogin: false };
+  const MEMBER_URL = `${MEMBERS_URL}/12`;
+
+  // Open the form for a member, like the member's page does
+  async function open(member: Member): Promise<void> {
+    TestBed.configureTestingModule({
+      imports: [NewMember],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideRouter([]),
+        provideTestTranslations(),
+      ],
+    });
+    backend = TestBed.inject(HttpTestingController);
+    fixture = TestBed.createComponent(NewMember);
+    fixture.componentRef.setInput('member', member);
+    el = fixture.nativeElement;
+    updated = [];
+    fixture.componentInstance.updated.subscribe((saved) => updated.push(saved));
+    await fixture.whenStable();
+  }
+
+  afterEach(() => backend.verify());
+
+  const field = (id: string) => el.querySelector<HTMLInputElement>(`#${id}`)!;
+
+  async function type(id: string, value: string): Promise<void> {
+    field(id).value = value;
+    field(id).dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+  }
+
+  async function submit(): Promise<void> {
+    el.querySelector<HTMLButtonElement>('button[type="submit"]')!.click();
+    await fixture.whenStable();
+  }
+
+  it('is filled in with the current details, without the membership part', async () => {
+    await open(WALK_IN);
+    expect(el.querySelector('h2')?.textContent).toContain('Edit details');
+    expect(field('nm-name').value).toBe('Elena Ristova');
+    expect(field('nm-phone').value).toBe('+389 70 000 052');
+    expect(field('nm-email').value).toBe('');
+    expect(el.querySelector('#nm-with')).toBeNull(); // no "Add the first membership"
+    expect(el.querySelector('button[type="submit"]')?.textContent).toContain('Save changes');
+    expect(document.activeElement).toBe(field('nm-name')); // cursor in the name
+  });
+
+  it('sends the cleaned details with PUT and tells the page', async () => {
+    await open(WALK_IN);
+    await type('nm-name', ' Elena Ristova-Petrova ');
+    await type('nm-phone', '');
+    await type('nm-email', 'Elena.R@Empire-Desk.test');
+    await submit();
+
+    const request = backend.expectOne(MEMBER_URL);
+    expect(request.request.method).toBe('PUT');
+    expect(request.request.body).toEqual({
+      fullName: 'Elena Ristova-Petrova',
+      phoneNumber: null, // the phone was removed
+      email: 'elena.r@empire-desk.test',
+      allowSharedPhone: false,
+    });
+    const saved = { ...WALK_IN, fullName: 'Elena Ristova-Petrova', phoneNumber: null };
+    request.flush(saved);
+    await fixture.whenStable();
+    expect(updated).toEqual([saved]);
+  });
+
+  it('checks the fields like "New member"', async () => {
+    await open(WALK_IN);
+    await type('nm-name', '  ');
+    await submit();
+    expect(el.textContent).toContain('Enter the full name.');
+    expect(document.activeElement).toBe(field('nm-name')); // the first wrong field
+    // backend.verify(): nothing was sent
+  });
+
+  it('locks the email of a member with a login and says why', async () => {
+    await open(ELENA);
+    const email = field('nm-email');
+    expect(email.readOnly).toBe(true); // still focusable and read out, unlike disabled
+    expect(email.value).toBe('elena.ristova@empire-desk.test');
+    const hint = el.querySelector(`#${email.getAttribute('aria-describedby')}`);
+    expect(hint?.textContent).toContain("logs in with this email, so it can't be changed");
+
+    await submit();
+    // The same email is sent back, so the backend keeps it
+    const request = backend.expectOne(MEMBER_URL);
+    expect(request.request.body.email).toBe('elena.ristova@empire-desk.test');
+    request.flush(ELENA);
+  });
+
+  it('explains a locked email when the backend refuses it', async () => {
+    await open(WALK_IN); // the page didn't know about the login yet
+    await type('nm-email', 'elena.new@empire-desk.test');
+    await submit();
+    backend
+      .expectOne(MEMBER_URL)
+      .flush(
+        { code: 'MEMBER_EMAIL_LOCKED', details: { memberId: 12 } },
+        { status: 409, statusText: 'Conflict' },
+      );
+    await fixture.whenStable();
+    expect(el.querySelector('[role="alert"]')?.textContent).toContain(
+      "This member logs in with this email, so it can't be changed here.",
+    );
+    expect(updated).toEqual([]);
+  });
+
+  it('warns about another member\'s phone and can "Save anyway"', async () => {
+    await open(WALK_IN);
+    await type('nm-phone', '070 000 053');
+    await submit();
+    backend
+      .expectOne(MEMBER_URL)
+      .flush(
+        { code: 'MEMBER_PHONE_EXISTS', details: { memberId: 7 } },
+        { status: 409, statusText: 'Conflict' },
+      );
+    await fixture.whenStable();
+
+    const alert = el.querySelector('[role="alert"]')!;
+    expect(alert.textContent).toContain('Another member has this phone number.');
+    expect(alert.querySelector('a')?.getAttribute('href')).toBe('/members/7');
+    const saveAnyway = [...alert.querySelectorAll('button')].find(
+      (b) => b.textContent?.trim() === 'Save anyway',
+    )!;
+    saveAnyway.click();
+    await fixture.whenStable();
+    const request = backend.expectOne(MEMBER_URL);
+    expect(request.request.body.allowSharedPhone).toBe(true);
+    request.flush(WALK_IN);
+  });
+
+  it('refuses another member\'s email without "Save anyway"', async () => {
+    await open(WALK_IN);
+    await type('nm-email', 'arta.berisha@empire-desk.test');
+    await submit();
+    backend
+      .expectOne(MEMBER_URL)
+      .flush(
+        { code: 'MEMBER_EMAIL_EXISTS', details: { memberId: 5 } },
+        { status: 409, statusText: 'Conflict' },
+      );
+    await fixture.whenStable();
+
+    const alert = el.querySelector('[role="alert"]')!;
+    expect(alert.textContent).toContain('Another member has this email.');
+    expect(alert.querySelector('button')).toBeNull();
+  });
+
+  it('works in Albanian and Macedonian', async () => {
+    await open(ELENA);
+    TestBed.inject(TranslateService).use('sq');
+    await fixture.whenStable();
+    expect(el.textContent).toContain('Ndrysho të dhënat');
+    TestBed.inject(TranslateService).use('mk');
+    await fixture.whenStable();
+    expect(el.textContent).toContain('Измени податоци');
   });
 });

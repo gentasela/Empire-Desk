@@ -4,7 +4,7 @@ import { map, Observable, Subscription } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { LoadState } from '../logic/load-state';
 import { MembershipStatus } from '../logic/membership';
-import { NewMemberRequest } from '../logic/new-member';
+import { EditMemberRequest, NewMemberRequest } from '../logic/new-member';
 
 // One member, as GET /api/members sends it (only the fields we use)
 export interface Member {
@@ -17,6 +17,7 @@ export interface Member {
   currentMembershipStatus: MembershipStatus; // calculated by the backend for today
   membershipEndDate: string | null; // e.g. "2027-02-28" (with frozen days); null when NONE
   frozenUntil: string | null; // last day of the running freeze; null unless FROZEN
+  hasLogin: boolean; // the member has an account (logs in with the email, so it can't change)
 }
 
 // One page of the member list
@@ -130,6 +131,12 @@ export class MembersService {
   // The answer is the new member. Errors (e.g. 409 "may already be a member") go to the caller.
   create(request: NewMemberRequest): Observable<Member> {
     return this.http.post<Member>(this.api, request);
+  }
+
+  // OWNER or DESK: change a member's name, phone and email. The answer is the saved member.
+  // Errors (409 duplicate, 409 MEMBER_EMAIL_LOCKED) go to the caller.
+  update(id: number, request: EditMemberRequest): Observable<Member> {
+    return this.http.put<Member>(`${this.api}/${id}`, request);
   }
 
   // Load the sign-ups waiting for approval

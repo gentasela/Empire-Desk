@@ -131,3 +131,22 @@
 .visits-panel {
   margin-top: $space-8;
 }
+
+// "Edit details" with the "Details saved." message next to it
+.edit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $space-2 $space-4;
+  margin-top: $space-6;
+
+  .saved {
+    margin: 0;
+    color: $color-text-muted;
+  }
+
+  // The form opens under the button
+  + app-new-member {
+    margin-top: $space-6;
+  }
+}

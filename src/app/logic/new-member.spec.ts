@@ -1,6 +1,8 @@
 import {
   canAddAnyway,
+  detailsFormValues,
   duplicateOf,
+  editMemberRequest,
   isMacedonianPhone,
   NewMemberForm,
   newMemberErrorKey,
@@ -149,5 +151,64 @@ describe('newMemberErrorKey', () => {
     expect(newMemberErrorKey(403)).toBe('newMember.errors.forbidden');
     expect(newMemberErrorKey(0)).toBe('login.errors.unreachable');
     expect(newMemberErrorKey(500)).toBe('login.errors.general');
+  });
+
+  it('says the email is locked when the member logs in with it (editing)', () => {
+    expect(newMemberErrorKey(409, { code: 'MEMBER_EMAIL_LOCKED' })).toBe('editMember.emailLocked');
+    expect(newMemberErrorKey(409, { code: 'SOMETHING_ELSE' })).toBe('login.errors.general');
+  });
+});
+
+describe('detailsFormValues', () => {
+  it('fills in the edit form: phone spaced out, missing values empty', () => {
+    const member = {
+      fullName: 'Arta Berisha',
+      phoneNumber: '+38970000012',
+      email: 'arta.berisha@empire-desk.test',
+    };
+    expect(detailsFormValues(member)).toEqual({
+      fullName: 'Arta Berisha',
+      phone: '+389 70 000 012',
+      email: 'arta.berisha@empire-desk.test',
+    });
+    const walkIn = { fullName: 'Besnik Krasniqi', phoneNumber: null, email: null };
+    expect(detailsFormValues(walkIn)).toEqual({
+      fullName: 'Besnik Krasniqi',
+      phone: '',
+      email: '',
+    });
+  });
+
+  it('gives values the form accepts as they are', () => {
+    const values = detailsFormValues({
+      fullName: 'Arta Berisha',
+      phoneNumber: '+38970000012',
+      email: null,
+    });
+    expect(newMemberErrors(form(values))).toEqual({});
+  });
+});
+
+describe('editMemberRequest', () => {
+  it('cleans the details like "New member" and has no membership', () => {
+    const request = editMemberRequest(
+      form({ fullName: '  Arta Berisha ', phone: '070 000 012', email: ' Arta@Empire-Desk.test ' }),
+    );
+    expect(request).toEqual({
+      fullName: 'Arta Berisha',
+      phoneNumber: '+38970000012',
+      email: 'arta@empire-desk.test',
+      allowSharedPhone: false,
+    });
+  });
+
+  it('sends null for removed details, and "Save anyway"', () => {
+    const request = editMemberRequest(form({ phone: '  ', email: '' }), true);
+    expect(request).toEqual({
+      fullName: 'Arta Berisha',
+      phoneNumber: null,
+      email: null,
+      allowSharedPhone: true,
+    });
   });
 });

@@ -115,6 +115,34 @@
             </a>
           }
         </div>
+
+        <!-- Edit name, phone and email (OWNER and DESK: the only ones who can open this page) -->
+        <div class="edit">
+          <button
+            id="edit-details"
+            type="button"
+            class="button-outline"
+            [attr.aria-controls]="editing() ? 'edit-form' : null"
+            [attr.aria-expanded]="editing()"
+            (click)="toggleEdit()"
+          >
+            {{ 'editMember.open' | translate }}
+          </button>
+          <!-- Always in the page, so the message is read out when it appears -->
+          <p class="saved" role="status">
+            @if (saved()) {
+              {{ 'editMember.saved' | translate }}
+            }
+          </p>
+        </div>
+        @if (editing()) {
+          <app-new-member
+            id="edit-form"
+            [member]="member"
+            (updated)="edited($event)"
+            (cancelled)="closeEdit()"
+          />
+        }
       </section>
 
       <!-- Status, end date and (for the OWNER) the history -->

@@ -23,6 +23,7 @@ const ARTA: Member = {
   currentMembershipStatus: 'ACTIVE',
   membershipEndDate: '2027-02-28',
   frozenUntil: null,
+  hasLogin: false,
 };
 
 // Her history, newest first (as the backend sends it)
@@ -205,6 +206,7 @@ describe('MembershipSection', () => {
     currentMembershipStatus: 'FROZEN',
     membershipEndDate: '2027-03-10',
     frozenUntil: '2026-12-10',
+    hasLogin: false,
   };
   const FROZEN_ITEM: Membership = {
     ...CURRENT,

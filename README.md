@@ -20,6 +20,8 @@ Spring Boot repository (access on request).
 ### Front desk (tablet)
 - **Camera QR scanner** that checks members in
 - **Manual check-in** when a member has no phone with them
+- **New member** for walk-ins (optionally with the first membership) and **Edit details**
+  (name, phone, email) on the member's page
 
 ### Owner (desktop)
 - **Members** list and details, and **approving** new sign-ups
