@@ -9,7 +9,8 @@
   color: $color-text-muted;
 }
 
-// Phone: one column. Desktop: profile left, membership right.
+// Phone and tablet: one column, in page order (profile, membership, visits).
+// Desktop: two independent columns, see the media rule below.
 .layout {
   display: grid;
   gap: $space-6;
@@ -121,15 +122,30 @@
   }
 }
 
+// Desktop: left = profile, then visits right under it; right = membership (a bit wider
+// for the history). The membership spans both rows, and "auto 1fr" gives its extra
+// height to the second row only, so the first row is exactly as tall as the profile
+// card and the visits start right under it (no gap below the profile card).
 @media (min-width: $breakpoint-desktop) {
   .layout {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); // membership a bit wider (history)
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+    grid-template-rows: auto 1fr;
+    grid-template-areas:
+      'profile membership'
+      'visits membership';
   }
-}
 
-// Space above the visits panel
-.visits-panel {
-  margin-top: $space-8;
+  .profile-card {
+    grid-area: profile;
+  }
+
+  app-membership-section {
+    grid-area: membership;
+  }
+
+  .visits-panel {
+    grid-area: visits;
+  }
 }
 
 // "Edit details" with the "Details saved." message next to it
