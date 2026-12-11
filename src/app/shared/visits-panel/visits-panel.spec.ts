@@ -112,6 +112,16 @@ describe('VisitsPanel', () => {
     expect(text('.facts')).toContain('0 visits this month');
   });
 
+  it('says "goal reached" instead of "4 of 2" once this week reaches the goal', async () => {
+    await render();
+    await flush([
+      { day: '2026-12-01', visits: 2 }, // Tuesday: 2 visits
+      { day: '2026-12-02', visits: 2 }, // Wednesday: 2 more → 4 this week
+    ]);
+    expect(text('.facts')).toContain('4 visits this week · weekly goal reached ✓');
+    expect(text('.facts')).not.toContain('of 2');
+  });
+
   it('shows the longest streak when it was longer than the current one', async () => {
     await render();
     await flush([

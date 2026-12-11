@@ -524,6 +524,7 @@
     },
     "startStreak": "{{goal}} vizita këtë javë nisin një seri 💪",
     "thisWeek": "{{count}} nga {{goal}} vizita këtë javë",
+    "goalReached": "{{count}} vizita këtë javë · objektivi javor u arrit ✓",
     "count": {
       "one": "1 vizitë këtë muaj",
       "many": "{{count}} vizita këtë muaj"

@@ -11,6 +11,7 @@ import {
   monthGrid,
   monthOf,
   shiftMonth,
+  thisWeekText,
   VisitDay,
   visitsByDay,
   visitsInMonth,
@@ -86,6 +87,7 @@ export class VisitsPanel implements OnInit {
   protected readonly streak = computed(() => currentStreak(this.days(), this.today));
   protected readonly longest = computed(() => longestStreak(this.days()));
   protected readonly thisWeek = computed(() => visitsThisWeek(this.days(), this.today));
+  protected readonly thisWeekLine = computed(() => thisWeekText(this.thisWeek())); // key + numbers
   protected readonly thisMonthCount = computed(() =>
     visitsInMonth(this.days(), this.thisMonth.year, this.thisMonth.month),
   );

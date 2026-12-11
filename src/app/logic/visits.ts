@@ -143,6 +143,16 @@ export function weeksKey(count: number): string {
   return count === 1 ? 'visits.weeks.one' : 'visits.weeks.many';
 }
 
+// "This week" line: below the goal "1 of 2 visits this week"; at or above it
+// "4 visits this week · weekly goal reached ✓" (never "4 of 2").
+export function thisWeekText(
+  count: number,
+  goal = WEEKLY_GOAL,
+): { key: string; params: { count: number; goal: number } } {
+  const key = count >= goal ? 'visits.goalReached' : 'visits.thisWeek';
+  return { key, params: { count, goal } };
+}
+
 export function visitsKey(count: number): string {
   return count === 1 ? 'visits.count.one' : 'visits.count.many';
 }

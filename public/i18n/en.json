@@ -524,6 +524,7 @@
     },
     "startStreak": "{{goal}} visits this week start a streak 💪",
     "thisWeek": "{{count}} of {{goal}} visits this week",
+    "goalReached": "{{count}} visits this week · weekly goal reached ✓",
     "count": {
       "one": "1 visit this month",
       "many": "{{count}} visits this month"

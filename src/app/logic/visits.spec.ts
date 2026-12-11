@@ -7,6 +7,7 @@ import {
   monthGrid,
   monthOf,
   shiftMonth,
+  thisWeekText,
   VisitDay,
   visitsByDay,
   visitsInMonth,
@@ -231,5 +232,13 @@ describe('text keys', () => {
     expect(dayLabelKey(0)).toBe('visits.day.none');
     expect(dayLabelKey(1)).toBe('visits.day.one');
     expect(dayLabelKey(3)).toBe('visits.day.many');
+  });
+
+  it('says "goal reached" instead of "4 of 2" once the week reaches the goal', () => {
+    const params = (count: number) => ({ count, goal: 2 });
+    expect(thisWeekText(0, 2)).toEqual({ key: 'visits.thisWeek', params: params(0) });
+    expect(thisWeekText(1, 2)).toEqual({ key: 'visits.thisWeek', params: params(1) }); // just below
+    expect(thisWeekText(2, 2)).toEqual({ key: 'visits.goalReached', params: params(2) }); // exactly the goal
+    expect(thisWeekText(5, 2)).toEqual({ key: 'visits.goalReached', params: params(5) });
   });
 });
