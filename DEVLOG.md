@@ -310,3 +310,37 @@
 - One Netlify publish with all the fixes, and check that Render is live.
 - Prepare what I'll show at the checkpoint on Dec 14.
 - Ask the owner about the real prices, capacity and Sunday hours.
+
+## 2026-12-11 — Editing members, day pass, and design polish
+
+**What I worked on**
+- Edit member details (name, phone, email) on the member page, for the owner and the desk.
+- Day pass: the desk can sell a one-time visit to a guest or to a member without a running membership. It checks the person in right away, and it counts in "how busy", the statistics and the member's calendar.
+- Design polish: the desk actions in one row, one shared style for all forms (same-height fields, hints under the fields), a styled plan dropdown, and no arrows in number fields.
+- Better layouts: on the member page the visits sit under the profile, and "My card" uses two columns on a laptop.
+- Dates under every date field are written in words in the chosen language, and a freeze can only start while the membership is running.
+
+**Decisions**
+- A member with an account can't change their email, because it's how they log in.
+- A member with a running membership can't buy a day pass, so nobody pays twice.
+- If a guest's name matches a member, the desk is warned ("check in instead?"), but can still sell to a guest, because two people can share a name.
+- The 2-hour rule comes before the membership check, so someone already inside always hears "Already checked in".
+
+**Problems and how I fixed them**
+- By mistake I committed with the message "." (commit 4f38fd4). It was already pushed, so I didn't rewrite it (my own rule). From now on every commit gets a real message.
+- The day pass showed "This member doesn't exist anymore" for a guest. The backend on my laptop was still the old version, for the 4th time! I now always stop it completely and check /api/info after a restart.
+- I found a loophole: typing an active member's name as a "guest" sold her a day pass. Now the form warns before selling.
+- After a day pass, checking the same person in showed "No membership" instead of "Already checked in". The order of the checks was wrong.
+- Safari shows dates as month/day (06/10/2027), which is ambiguous, so the date is now also written in words.
+- The freeze date picker allowed June 2027 for a membership that ends in December 2026.
+- "5 of 2 visits this week" sounded wrong; now it says "5 visits this week · weekly goal reached ✓".
+
+**Where AI helped**
+- Claude (chat) helped me decide what to build before the checkpoint and wrote the prompts.
+- Claude Code built and tested each step, explained why the "member doesn't exist" error happened, and checked the layouts with screenshots in Safari and Chrome.
+
+**Tests:** 682 frontend, about 400 backend.
+
+**Still to do**
+- Commit the fixes, publish once on Netlify, and test the live site.
+- Prepare what I'll show at the checkpoint on Dec 14.
