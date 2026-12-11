@@ -26,7 +26,9 @@ import {
   parseAmount,
   todayInGym,
 } from '../../../logic/membership';
+import { DateInWordsPipe } from '../../../shared/date-in-words.pipe';
 import { InfoService } from '../../../shared/info.service';
+import { LanguageService } from '../../../shared/language.service';
 import { MembershipsService } from '../../../shared/memberships.service';
 import { fillAmountFromPrices } from '../../../shared/price-fill';
 
@@ -40,7 +42,7 @@ function amountValidator(control: AbstractControl<string>): ValidationErrors | n
 // Tells the page with (saved) so it can show the new status and history.
 @Component({
   selector: 'app-add-membership',
-  imports: [ReactiveFormsModule, TranslatePipe], // used in the template
+  imports: [ReactiveFormsModule, TranslatePipe, DateInWordsPipe], // used in the template
   templateUrl: './add-membership.html',
   styleUrl: './add-membership.scss',
 })
@@ -53,6 +55,7 @@ export class AddMembership {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly info = inject(InfoService);
+  protected readonly language = inject(LanguageService).language; // for the date in words
 
   protected readonly plans = MEMBERSHIP_PLANS; // the options of the select, shortest first
 

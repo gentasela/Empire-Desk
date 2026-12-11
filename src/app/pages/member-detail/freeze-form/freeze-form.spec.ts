@@ -91,6 +91,18 @@ describe('FreezeForm', () => {
     expect(errorOf('freezeStart')).toBe('Choose the first frozen day.');
   });
 
+  it('shows the chosen date in words under the field (Safari may show 06/10/2027)', async () => {
+    expect(field('freezeStart').getAttribute('aria-describedby')).toBe('freezeStart-words');
+    expect(el.querySelector('#freezeStart-words')?.textContent?.trim()).toBe(
+      'Thursday, 3 December 2026',
+    );
+    type('freezeStart', '2026-12-19');
+    await fixture.whenStable();
+    expect(el.querySelector('#freezeStart-words')?.textContent?.trim()).toBe(
+      'Saturday, 19 December 2026',
+    );
+  });
+
   it('only offers days the membership runs (min/max on the date field)', () => {
     expect(field('freezeStart').min).toBe('2026-11-20');
     expect(field('freezeStart').max).toBe('2026-12-19');

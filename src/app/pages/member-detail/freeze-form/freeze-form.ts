@@ -28,6 +28,7 @@ import {
   parseAmount,
   todayInGym,
 } from '../../../logic/membership';
+import { DateInWordsPipe } from '../../../shared/date-in-words.pipe';
 import { LanguageService } from '../../../shared/language.service';
 import { MembershipsService } from '../../../shared/memberships.service';
 
@@ -41,7 +42,7 @@ function daysValidator(control: AbstractControl<string>): ValidationErrors | nul
 // (saved) = frozen, the page reloads; (cancelled) = closed without saving.
 @Component({
   selector: 'app-freeze-form',
-  imports: [ReactiveFormsModule, TranslatePipe], // used in the template
+  imports: [ReactiveFormsModule, TranslatePipe, DateInWordsPipe], // used in the template
   templateUrl: './freeze-form.html',
   styleUrl: './freeze-form.scss',
 })

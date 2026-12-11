@@ -8,6 +8,7 @@ import {
   errorCode,
   endDateKey,
   formatDate,
+  formatDateLong,
   formatMkd,
   formatMonthYear,
   freezeActionKey,
@@ -122,6 +123,26 @@ describe('membershipEndingOn', () => {
   it('returns null when nothing matches or there is no date', () => {
     expect(membershipEndingOn([item(1, '2026-12-04')], '2030-01-01')).toBeNull();
     expect(membershipEndingOn([item(1, '2026-12-04')], null)).toBeNull();
+  });
+});
+
+describe('formatDateLong', () => {
+  it('writes the date in words with the weekday, in each language', () => {
+    expect(formatDateLong('2027-06-10', 'en')).toBe('Thursday, 10 June 2027');
+    expect(formatDateLong('2027-06-10', 'sq')).toBe('E enjte, 10 qershor 2027');
+    expect(formatDateLong('2027-06-10', 'mk')).toBe('Четврток, 10 јуни 2027');
+  });
+
+  it('gets Monday and Sunday right (the ends of the week)', () => {
+    expect(formatDateLong('2026-12-07', 'en')).toBe('Monday, 7 December 2026');
+    expect(formatDateLong('2026-12-13', 'en')).toBe('Sunday, 13 December 2026');
+    expect(formatDateLong('2028-02-29', 'en')).toBe('Tuesday, 29 February 2028'); // leap day
+  });
+
+  it('shows nothing for an empty or impossible date', () => {
+    expect(formatDateLong('', 'en')).toBeNull();
+    expect(formatDateLong('2027-02-30', 'en')).toBeNull();
+    expect(formatDateLong('0099-01-01', 'en')).toBeNull();
   });
 });
 

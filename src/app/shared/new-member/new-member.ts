@@ -26,7 +26,9 @@ import {
   newMemberErrors,
   newMemberRequest,
 } from '../../logic/new-member';
+import { DateInWordsPipe } from '../date-in-words.pipe';
 import { InfoService } from '../info.service';
+import { LanguageService } from '../language.service';
 import { Member, MembersService } from '../members.service';
 import { fillAmountFromPrices } from '../price-fill';
 
@@ -37,7 +39,7 @@ import { fillAmountFromPrices } from '../price-fill';
 // without the membership part (used on the member's page).
 @Component({
   selector: 'app-new-member',
-  imports: [ReactiveFormsModule, TranslatePipe, RouterLink], // used in the template
+  imports: [ReactiveFormsModule, TranslatePipe, RouterLink, DateInWordsPipe], // used in the template
   templateUrl: './new-member.html',
   styleUrl: './new-member.scss',
 })
@@ -52,6 +54,7 @@ export class NewMember implements OnInit {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly info = inject(InfoService);
+  protected readonly language = inject(LanguageService).language; // for the date in words
 
   protected readonly plans = MEMBERSHIP_PLANS; // the options of the select, shortest first
 

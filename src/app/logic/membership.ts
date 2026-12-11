@@ -135,6 +135,29 @@ export function formatDate(isoDate: string, language: Language): string {
   return `${day} ${MONTHS[language][month - 1]} ${year}`; // the list starts at 0 (January)
 }
 
+// Weekday names, Monday first (same order as getUTCDay() after "+ 6) % 7").
+// Our own list for the same reason as the months: no Intl.
+const WEEKDAY_NAMES: Record<Language, readonly string[]> = {
+  en: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
+  sq: ['e hënë', 'e martë', 'e mërkurë', 'e enjte', 'e premte', 'e shtunë', 'e diel'],
+  mk: ['понеделник', 'вторник', 'среда', 'четврток', 'петок', 'сабота', 'недела'],
+};
+
+// A date field's value in words, under the field (Safari shows dates in the Mac's
+// region format, e.g. 06/10/2027, which could be June or October):
+// "2027-06-10" → "Thursday, 10 June 2027" / "E enjte, 10 qershor 2027" / "Четврток, 10 јуни 2027".
+// null for an empty or impossible date ("2027-02-30"), so nothing is shown.
+export function formatDateLong(isoDate: string, language: Language): string | null {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) return null; // empty or half typed
+  const [year, month, day] = isoDate.split('-').map(Number);
+  const date = new Date(Date.UTC(year, month - 1, day)); // UTC: no time zone can move the day
+  // Date.UTC quietly turns 30 February into 2 March (and year 99 into 1999): refuse those
+  if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1) return null;
+  const weekday = WEEKDAY_NAMES[language][(date.getUTCDay() + 6) % 7]; // Sunday 0 → 6
+  const text = `${weekday}, ${formatDate(isoDate, language)}`; // "e enjte, 10 qershor 2027"
+  return text.charAt(0).toUpperCase() + text.slice(1); // it starts the line: capital letter
+}
+
 // A short month name for chart labels: the first 3 letters of our own list,
 // 12 → "Dec" / "dhj" / "дек" (unique in all three languages)
 export function shortMonthName(month: number, language: Language): string {

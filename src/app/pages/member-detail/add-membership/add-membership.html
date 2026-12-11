@@ -32,8 +32,14 @@
         type="date"
         formControlName="startDate"
         [attr.aria-invalid]="fieldError('startDate') ? true : null"
-        [attr.aria-describedby]="fieldError('startDate') ? 'startDate-error' : null"
+        [attr.aria-describedby]="
+          fieldError('startDate') ? 'startDate-words startDate-error' : 'startDate-words'
+        "
       />
+      <!-- The chosen date in words: Safari may show 06/10/2027, which could be June or October -->
+      <p id="startDate-words" class="field-hint">
+        {{ form.controls.startDate.value | dateInWords: language() }}
+      </p>
       @if (fieldError('startDate'); as key) {
         <p id="startDate-error" class="field-error">{{ key | translate }}</p>
       }
