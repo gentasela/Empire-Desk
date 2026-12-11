@@ -266,15 +266,19 @@ describe('wasDate', () => {
 
 describe('freezeDaysErrorKey', () => {
   it('accepts 1 to 60 whole days', () => {
-    expect(freezeDaysErrorKey(1)).toBeNull();
-    expect(freezeDaysErrorKey(60)).toBeNull();
+    expect(freezeDaysErrorKey('1')).toBeNull();
+    expect(freezeDaysErrorKey('60')).toBeNull();
+    expect(freezeDaysErrorKey(' 10 ')).toBeNull(); // spaces are fine
   });
 
   it('explains what is wrong', () => {
-    expect(freezeDaysErrorKey(null)).toBe('membership.freeze.errors.daysRequired');
-    expect(freezeDaysErrorKey(2.5)).toBe('membership.freeze.errors.daysWhole');
-    expect(freezeDaysErrorKey(0)).toBe('membership.freeze.errors.daysRange');
-    expect(freezeDaysErrorKey(61)).toBe('membership.freeze.errors.daysRange');
+    expect(freezeDaysErrorKey('')).toBe('membership.freeze.errors.daysRequired');
+    expect(freezeDaysErrorKey('   ')).toBe('membership.freeze.errors.daysRequired');
+    expect(freezeDaysErrorKey('2.5')).toBe('membership.freeze.errors.daysWhole');
+    expect(freezeDaysErrorKey('abc')).toBe('membership.freeze.errors.daysWhole');
+    expect(freezeDaysErrorKey('0')).toBe('membership.freeze.errors.daysRange');
+    expect(freezeDaysErrorKey('61')).toBe('membership.freeze.errors.daysRange');
+    expect(freezeDaysErrorKey('-5')).toBe('membership.freeze.errors.daysRange');
   });
 });
 

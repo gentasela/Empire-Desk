@@ -76,6 +76,18 @@ export class DeskPage {
     if (decision.send) this.send(this.checkIns.byHand(member.id));
   }
 
+  // "Day pass" / "New member" buttons: open or close that form. Only one form at a time,
+  // so the desk never sees two forms below the row.
+  protected toggleDayPass(): void {
+    this.adding.set(false);
+    this.sellingDayPass.update((open) => !open);
+  }
+
+  protected toggleNewMember(): void {
+    this.sellingDayPass.set(false);
+    this.adding.update((open) => !open);
+  }
+
   // A walk-in was saved: close the form and offer "Check in now"
   protected onCreated(member: Member): void {
     this.adding.set(false);

@@ -14,7 +14,8 @@
   </div>
 
   <!-- Field styles come from styles/_forms.scss -->
-  <form class="add-form" [formGroup]="form" (ngSubmit)="save()" novalidate>
+  <!-- form-row (shared): plan | date | amount side by side when there is room, button below -->
+  <form class="add-form form-row" [formGroup]="form" (ngSubmit)="save()" novalidate>
     <div class="field">
       <label for="plan">{{ 'membership.add.plan' | translate }}</label>
       <select id="plan" formControlName="plan">

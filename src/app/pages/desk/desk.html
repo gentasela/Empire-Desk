@@ -67,32 +67,34 @@
 
     <app-manual-checkin [busy]="busy()" (checkIn)="onManual($event)" />
 
-    <!-- Day pass: one paid visit for a guest or a member without a running membership -->
-    <div class="form-area">
-      <button
-        #dayPassButton
-        type="button"
-        class="button-outline"
-        aria-controls="desk-day-pass"
-        [attr.aria-expanded]="sellingDayPass()"
-        (click)="sellingDayPass.set(!sellingDayPass())"
-      >
-        {{ 'dayPass.open' | translate }}
-      </button>
-
-      <div id="desk-day-pass" class="form-slot">
-        @if (sellingDayPass()) {
-          <app-day-pass
-            (sold)="onDayPassSold($event, dayPassButton)"
-            (cancelled)="closeDayPass(dayPassButton)"
-            (checkInInstead)="dayPassCheckIn($event)"
-          />
-        }
+    <!-- The desk's other actions: one row of buttons, the chosen form opens below the row.
+         aria-expanded: screen readers hear whether the form below is open. -->
+    <div class="desk-actions">
+      <div class="action-buttons">
+        <!-- Day pass: one paid visit for a guest or a member without a running membership -->
+        <button
+          #dayPassButton
+          type="button"
+          class="button-outline"
+          aria-controls="desk-day-pass"
+          [attr.aria-expanded]="sellingDayPass()"
+          (click)="toggleDayPass()"
+        >
+          {{ 'dayPass.open' | translate }}
+        </button>
+        <!-- A walk-in who isn't a member yet: add them, then check them in -->
+        <button
+          #newButton
+          type="button"
+          class="button-outline"
+          aria-controls="desk-new-member"
+          [attr.aria-expanded]="adding()"
+          (click)="toggleNewMember()"
+        >
+          {{ 'newMember.open' | translate }}
+        </button>
       </div>
-    </div>
 
-    <!-- A walk-in who isn't a member yet: add them, then check them in -->
-    <div class="form-area">
       <!-- Live region: always in the page, so "… was added" is read out -->
       <div role="status">
         @if (added(); as member) {
@@ -114,17 +116,15 @@
         }
       </div>
 
-      <!-- aria-expanded: screen readers hear whether the form below is open -->
-      <button
-        #newButton
-        type="button"
-        class="button-outline"
-        aria-controls="desk-new-member"
-        [attr.aria-expanded]="adding()"
-        (click)="adding.set(!adding())"
-      >
-        {{ 'newMember.open' | translate }}
-      </button>
+      <div id="desk-day-pass" class="form-slot">
+        @if (sellingDayPass()) {
+          <app-day-pass
+            (sold)="onDayPassSold($event, dayPassButton)"
+            (cancelled)="closeDayPass(dayPassButton)"
+            (checkInInstead)="dayPassCheckIn($event)"
+          />
+        }
+      </div>
 
       <div id="desk-new-member" class="form-slot">
         @if (adding()) {

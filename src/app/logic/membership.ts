@@ -259,11 +259,16 @@ export function wasDate(originalEnd: string, newEnd: string, language: Language)
   return sameYear ? full.slice(0, full.lastIndexOf(' ')) : full; // drop the " 2027"
 }
 
-// What's wrong with the number of freeze days (a translation key), or null if fine
-export function freezeDaysErrorKey(days: number | null): string | null {
-  if (days === null) return 'membership.freeze.errors.daysRequired';
-  if (!Number.isInteger(days)) return 'membership.freeze.errors.daysWhole';
-  if (days < 1 || days > 60) return 'membership.freeze.errors.daysRange';
+// What's wrong with the typed freeze days (a translation key), or null if fine.
+// Like the amount, the days box is a TEXT field (no up/down arrows), so we read it
+// with parseAmount: only digits (spaces allowed), then check 1 to 60.
+export function freezeDaysErrorKey(text: string): string | null {
+  const digits = text.replace(/\s/g, ''); // " 10 " → "10"
+  if (!digits) return 'membership.freeze.errors.daysRequired';
+  if (/^-\d+$/.test(digits)) return 'membership.freeze.errors.daysRange'; // -5: below 1
+  const days = parseAmount(digits); // null = not a whole number
+  if (days === null) return 'membership.freeze.errors.daysWhole'; // 2.5, abc
+  if (days < 1 || days > 60) return 'membership.freeze.errors.daysRange'; // 0, 61
   return null;
 }
 

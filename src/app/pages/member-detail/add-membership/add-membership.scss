@@ -29,40 +29,10 @@
   }
 }
 
-// Phones: one field per row. Tablet and up: plan | date | amount | button in one row.
-.add-form {
-  display: grid;
-  gap: $space-4;
-  align-items: start;
-}
-
-// The <select> looks like the other inputs (those styles are in _forms.scss)
-select {
-  width: 100%;
-  padding: $space-3 $space-4;
-  border: 1px solid $color-border;
-  border-radius: $radius-sm;
-  background: $color-surface;
-  color: $color-text;
-  font: inherit;
-
-  &:focus {
-    border-color: $color-gold;
-  }
-}
-
-// Dark calendar icon would be invisible on the dark background
-input[type='date'] {
-  color-scheme: dark;
-}
-
-@media (min-width: $breakpoint-tablet) {
-  .add-form {
-    grid-template-columns: 1fr 1fr 1fr auto;
-  }
-
-  // Line the button up with the inputs (below the labels)
-  .add-submit {
-    margin-top: 1.9rem;
-  }
+// The fields line up with the shared .form-row (styles/_forms.scss); the button goes on
+// its own line under all of them, like in the other forms
+.add-submit {
+  grid-column: 1 / -1;
+  justify-self: start;
+  margin-top: $space-2;
 }

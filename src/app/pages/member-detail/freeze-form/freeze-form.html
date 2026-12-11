@@ -9,7 +9,8 @@
   </div>
 
   <!-- Field styles come from styles/_forms.scss -->
-  <form class="freeze-form" [formGroup]="form" (ngSubmit)="save()" novalidate>
+  <!-- form-row (shared): date | days side by side when there is room -->
+  <form class="freeze-form form-row" [formGroup]="form" (ngSubmit)="save()" novalidate>
     <div class="field">
       <label for="freezeStart">{{ 'membership.freeze.startDate' | translate }}</label>
       <input
@@ -26,13 +27,13 @@
 
     <div class="field">
       <label for="freezeDays">{{ 'membership.freeze.days' | translate }}</label>
+      <!-- type="text" + inputmode="numeric": no arrows, number keys on phones.
+           Our own rule (freezeDaysErrorKey in logic/membership.ts) checks 1 to 60 whole days. -->
       <input
         id="freezeDays"
-        type="number"
+        type="text"
         inputmode="numeric"
-        min="1"
-        max="60"
-        step="1"
+        autocomplete="off"
         formControlName="days"
         [attr.aria-invalid]="fieldError('days') ? true : null"
         [attr.aria-describedby]="

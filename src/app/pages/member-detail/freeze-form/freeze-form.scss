@@ -17,28 +17,12 @@
   font-weight: $weight-semibold;
 }
 
-// Phones: one field per row. Tablet and up: date | days side by side.
-.freeze-form {
-  display: grid;
-  gap: $space-4;
-}
-
+// The fields line up with the shared .form-row (styles/_forms.scss): date | days side by side
+// when there is room. The buttons go on their own line under both fields.
 .actions {
   display: flex;
   flex-wrap: wrap;
   gap: $space-2;
-}
-
-input[type='date'] {
-  color-scheme: dark; // the calendar icon must be visible on the dark background
-}
-
-@media (min-width: $breakpoint-tablet) {
-  .freeze-form {
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .actions {
-    grid-column: 1 / -1; // buttons under both fields
-  }
+  grid-column: 1 / -1;
+  margin-top: $space-2;
 }

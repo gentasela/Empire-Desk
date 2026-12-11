@@ -34,13 +34,6 @@
   align-items: center;
 }
 
-// Phone and email: next to each other on a tablet, one below the other on a phone
-.row,
-.membership {
-  display: grid;
-  gap: $space-6;
-}
-
 // The checkbox with its text; a big enough target to tap
 .check {
   display: flex;
@@ -56,30 +49,11 @@
   }
 }
 
+// Plan, start date and amount: side by side when there is room (the shared .form-row)
 .membership {
   margin: 0;
   padding: 0;
   border: 0;
-}
-
-// The <select> looks like the other inputs (those styles are in _forms.scss)
-select {
-  width: 100%;
-  padding: $space-3 $space-4;
-  border: 1px solid $color-border;
-  border-radius: $radius-sm;
-  background: $color-bg;
-  color: $color-text;
-  font: inherit;
-
-  &:focus {
-    border-color: $color-gold;
-  }
-}
-
-// Dark calendar icon would be invisible on the dark background
-input[type='date'] {
-  color-scheme: dark;
 }
 
 // Phones: full-width buttons, easy to tap. Tablet and up: side by side.
@@ -89,14 +63,6 @@ input[type='date'] {
 }
 
 @media (min-width: $breakpoint-tablet) {
-  .row {
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .membership {
-    grid-template-columns: 1fr 1fr 1fr;
-  }
-
   .buttons {
     display: flex;
   }

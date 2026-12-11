@@ -170,19 +170,26 @@
   color: $color-text-muted;
 }
 
-// "Day pass" and "New member" under the search by name: a button, the form opens below
-.form-area {
-  display: grid;
-  gap: $space-4;
-  justify-items: start; // the button keeps its own width
+// "Day pass" and "New member" under the search by name: one row of buttons of the same
+// height and spacing (they wrap onto a second line on a narrow phone), the form opens below
+.action-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-3;
 
-  .form-slot {
-    justify-self: stretch; // the form uses the full width
+  button {
+    min-height: 3rem; // the same height as the form boxes, easy to tap
   }
+}
+
+// Only a form that is open takes space (an empty slot adds no gap)
+.form-slot:not(:empty) {
+  margin-top: $space-6;
 }
 
 // "Arta Berisha was added." + Check in now / Close (a green line: done, not color alone)
 .added {
+  margin-top: $space-4;
   padding: $space-4;
   border-left: 3px solid $color-success;
   background: $color-surface;

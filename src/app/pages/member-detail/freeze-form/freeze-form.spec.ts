@@ -65,6 +65,7 @@ describe('FreezeForm', () => {
       ['0', 'A freeze is 1 to 60 days.'],
       ['61', 'A freeze is 1 to 60 days.'],
       ['2.5', 'Enter whole days.'],
+      ['abc', 'Enter whole days.'], // a text field: letters can be typed, our rule refuses them
     ]) {
       type('freezeDays', typed);
       await fixture.whenStable();

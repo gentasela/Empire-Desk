@@ -47,7 +47,8 @@
       }
     </div>
 
-    <div class="row">
+    <!-- Phone and email side by side (form-row: shared, in styles/_forms.scss) -->
+    <div class="form-row">
       <div class="field">
         <label for="nm-phone">{{ 'newMember.phone' | translate }}</label>
         <!-- type="tel": phones show the number keys -->
@@ -99,7 +100,7 @@
     }
 
     @if (!editing() && form.controls.withMembership.value) {
-      <fieldset class="membership">
+      <fieldset class="membership form-row">
         <legend class="visually-hidden">{{ 'newMember.membership' | translate }}</legend>
 
         <div class="field">

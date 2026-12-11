@@ -11,7 +11,6 @@ import {
 } from '@angular/core';
 import {
   AbstractControl,
-  FormControl,
   NonNullableFormBuilder,
   ReactiveFormsModule,
   ValidationErrors,
@@ -22,12 +21,13 @@ import {
   errorCode,
   freezeDaysErrorKey,
   freezeErrorKey,
+  parseAmount,
   todayInGym,
 } from '../../../logic/membership';
 import { MembershipsService } from '../../../shared/memberships.service';
 
 // Angular validator around the pure rule: { days: 'membership.freeze.errors...' } or null
-function daysValidator(control: AbstractControl<number | null>): ValidationErrors | null {
+function daysValidator(control: AbstractControl<string>): ValidationErrors | null {
   const key = freezeDaysErrorKey(control.value);
   return key ? { days: key } : null;
 }
@@ -52,7 +52,7 @@ export class FreezeForm {
 
   protected readonly form = this.fb.group({
     startDate: this.fb.control(todayInGym(new Date()), Validators.required), // default: today
-    days: new FormControl<number | null>(null, daysValidator),
+    days: this.fb.control('', daysValidator), // a text field: no up/down arrows (see parseAmount)
   });
 
   protected readonly submitted = signal(false); // tried to save at least once?
@@ -88,14 +88,17 @@ export class FreezeForm {
     this.saving.set(true); // button shows "Saving…" and is disabled
     const { startDate, days } = this.form.getRawValue();
 
-    this.memberships.addFreeze(this.membershipId(), { startDate, days: days! }).subscribe({
-      next: () => this.saved.emit(), // the section closes the form and the page reloads
-      error: (error: unknown) => {
-        const status = error instanceof HttpErrorResponse ? error.status : -1; // -1 = not HTTP
-        const code = error instanceof HttpErrorResponse ? errorCode(error.error) : null; // e.g. FREEZE_OVERLAP
-        this.errorKey.set(freezeErrorKey(status, code));
-        this.saving.set(false); // let the owner change the dates and try again
-      },
-    });
+    // parseAmount(days)! : the validator already checked it is a whole number
+    this.memberships
+      .addFreeze(this.membershipId(), { startDate, days: parseAmount(days)! })
+      .subscribe({
+        next: () => this.saved.emit(), // the section closes the form and the page reloads
+        error: (error: unknown) => {
+          const status = error instanceof HttpErrorResponse ? error.status : -1; // -1 = not HTTP
+          const code = error instanceof HttpErrorResponse ? errorCode(error.error) : null; // e.g. FREEZE_OVERLAP
+          this.errorKey.set(freezeErrorKey(status, code));
+          this.saving.set(false); // let the owner change the dates and try again
+        },
+      });
   }
 }

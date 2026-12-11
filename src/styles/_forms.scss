@@ -1,4 +1,5 @@
-// Shared form styles (login, sign-up, and later the account activation page).
+// Shared form styles: login, sign-up, and every form in the app (New member, Edit details,
+// Add membership, Freeze, Day pass).
 // Global classes, loaded once in styles.scss, so every form looks the same.
 @use 'variables' as *;
 
@@ -31,13 +32,21 @@
   text-align: left;
 }
 
-// One field: label, input, then hint and/or error below
+// Every box in every form has this height: text, number, email, phone, date and select
+// (and the buttons next to them in a row), so the boxes line up in all browsers.
+$control-height: 3rem;
+
+// One field: label, box, then hint and/or error below.
+// align-content: start → in a row with a taller neighbour the field never stretches
+// (stretching would push this field's box down).
 .field {
   display: grid;
   gap: $space-2;
+  align-content: start;
 
   // Small spaced-out capitals, like the labels on the landing page
   label {
+    align-self: start; // a short label stays at the top next to a 2-line one
     color: $color-text-muted;
     font-size: $font-size-xs;
     font-weight: $weight-semibold;
@@ -45,14 +54,23 @@
     text-transform: uppercase;
   }
 
-  input {
+  // The boxes (not checkboxes or radio buttons: they have their own small size).
+  // :where() keeps this rule weak, so a form can still adjust one thing (e.g. the password box)
+  :where(input:not([type='checkbox'], [type='radio']), select) {
+    display: block;
     width: 100%;
-    padding: $space-3 $space-4;
+    min-width: 0; // may get narrower than the browser's default in a tight row
+    height: $control-height;
+    margin: 0;
+    padding: 0 $space-4;
     border: 1px solid $color-border;
     border-radius: $radius-sm;
-    background: $color-surface;
+    background-color: $color-surface;
     color: $color-text;
     font: inherit;
+    line-height: normal;
+    // No built-in browser look (Safari's shaded select, rounded date box): ours everywhere
+    appearance: none;
 
     &:focus {
       border-color: $color-gold;
@@ -61,6 +79,59 @@
     &[aria-invalid='true'] {
       border-color: $color-danger;
     }
+  }
+
+  // Our own arrow on the right (a gold chevron), the same in Safari, Chrome and Firefox
+  select {
+    padding-right: 2.75rem; // room for the arrow, so long texts never go under it
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23c9a063' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-position: right $space-4 center;
+    background-repeat: no-repeat;
+    background-size: 0.75rem;
+    cursor: pointer;
+
+    // The open list (Firefox and Windows draw it with these colors)
+    option {
+      background: $color-surface;
+      color: $color-text;
+    }
+  }
+
+  // Date: the calendar icon must be visible on the dark background
+  input[type='date'] {
+    color-scheme: dark;
+    // Safari draws the date at the TOP of the box; a line as high as the inside of the box
+    // (the box minus its 2 borders) puts it in the middle, like the text in the other boxes
+    line-height: calc(#{$control-height} - 2px);
+
+    // Safari (Mac and iPhone): no extra space before the date, and on the left like other text
+    &::-webkit-datetime-edit {
+      padding: 0;
+    }
+
+    &::-webkit-date-and-time-value {
+      margin: 0;
+      text-align: left;
+    }
+  }
+}
+
+// Fields side by side when there is room, one below the other when there isn't.
+// - Room: each field needs at least 13rem, so the row decides by ITS OWN width (auto-fit),
+//   not the screen's: a form in a narrow card stacks, the same form in a wide card doesn't.
+// - Lining up: each field takes 4 lines of the row (subgrid): label, box, hint, error.
+//   So the labels start together at the top, all boxes are on ONE line even when one label
+//   wraps to 2 lines (longer in Albanian or Macedonian), and a hint under one box never
+//   moves the other fields.
+// - Stacked fields keep the usual space between them: the gaps of the (empty) hint and error lines.
+.form-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: $space-2 $space-4; // $space-2: between label, box and hint (like inside a field)
+
+  > .field {
+    grid-row: span 4;
+    grid-template-rows: subgrid;
   }
 }
 
