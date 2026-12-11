@@ -3,11 +3,12 @@
 ## About the project
 Empire Desk is a university frontend project (Internet Programming course, final deadline Dec 27, 2026).
 It is a check-in and membership app for Empire gym in Debar:
-- Front desk: scans a member's QR card with the tablet camera, or checks them in by hand.
+- Front desk: scans a member's QR card with the tablet camera, or checks them in by hand;
+  adds walk-in members, edits member details and sells day passes.
 - Members: show their QR card (it changes every 30 seconds), see their visits and weekly streak,
   and see how busy the gym is.
-- Owner: approves sign-ups, manages memberships (with freeze) and payments, sends WhatsApp/email
-  reminders, and sees statistics.
+- Owner: approves sign-ups, manages memberships (1, 3, 6 or 12 months, with freeze) and payments,
+  sends WhatsApp/email reminders, and sees statistics.
 - Languages: Albanian (default), Macedonian and English.
 
 I am a student still learning JavaScript/TypeScript and Angular.
@@ -30,9 +31,10 @@ The project is graded on the PROCESS too: git history, DEVLOG.md, and whether I 
 - Work on ONE small step at a time. Don't build several features at once.
 - Before writing code, tell me in 2–3 simple sentences what you plan to do.
 - After each step, stop and let me run and test it before continuing.
-- After any backend change, remind me to restart the backend before I test.
+- After any backend change, remind me to stop the backend completely and start it again before
+  I test, and to check http://localhost:8080/api/info that the new version is running.
 - Suggest a short commit message for each finished step (what changed and why).
-  Make one commit per finished step, never one giant commit.
+  Make one commit per finished step, never one giant commit, and never a message like ".".
 - Never force push, never rewrite or squash existing commits, never change commit dates.
 - Never write or edit DEVLOG.md for me. I write it myself. You may remind me what happened.
 - Keep README.md true: if a change makes it wrong, tell me.
@@ -46,10 +48,17 @@ The project is graded on the PROCESS too: git history, DEVLOG.md, and whether I 
 
 ## Code style
 - Simple, readable code. Add a short comment on most lines so I can understand and explain it.
-- Put business rules (QR code age, double scans, membership status, streak, occupancy, forecast)
-  as small pure functions in `src/app/logic/`, separate from components, and write unit tests for them.
+- Put business rules (QR code age, double scans, membership status, streak, occupancy, forecast,
+  day pass) as small pure functions in `src/app/logic/`, separate from components,
+  and write unit tests for them.
 - Every screen that loads data must show loading, empty and error states (no blank screens).
 - Every new text in all three languages (AL, MK, EN).
+- All forms use the shared styles in `src/styles/_forms.scss` (same-height fields, labels on top,
+  hints under the field). No one-off form CSS.
+- Dates shown to users use our own month and day names (not the browser's Intl), written in words.
+- Prices come only from the one price list in the backend settings (sent with /api/info).
+  Never write a price in the frontend code.
+- Number fields are text fields with inputmode="numeric" (no browser arrows), checked by our own rules.
 - Accessibility: semantic HTML, labelled form fields, everything usable with the keyboard,
   never color alone to show meaning, respect "reduce motion".
 - Responsive: phones (members), tablet (front desk), desktop (owner).
