@@ -14,22 +14,23 @@ Spring Boot repository (access on request).
 ### Members (phone)
 - **QR card** that changes every 30 seconds, so a screenshot can't be shared
 - **"You're in"** confirmation after the front desk scans the card
-- **Visits calendar** and a **weekly streak**
+- **Visits calendar** and a **weekly streak** (2 visits a week keep it going)
 - **"Tell me when it's quiet"**: watches the gym for 1, 2 or 4 hours and tells you when it's quiet
 
 ### Front desk (tablet)
 - **Camera QR scanner** that checks members in
 - **Manual check-in** when a member has no phone with them
 - **New member** for walk-ins (optionally with the first membership) and **Edit details**
-  (name, phone, email) on the member's page
-- **Day pass**: one paid visit for a guest (name optional) or a member without a running
-  membership; it checks them in at once and warns when a guest's name belongs to a member
+  (name, phone, email; the login email of a member with an account can't be changed)
+- **Day pass** for a guest or for a member without a running membership; a member who already
+  has a membership is told to check in instead
 
 ### Owner (desktop)
 - **Members** list and details, and **approving** new sign-ups
-- **Memberships** with **freeze** (pause) and payments
+- **Memberships** of 1, 3, 6 or 12 months with **freeze** (pause) and payments;
+  the amount is filled in from **one price list** and can be changed for a discount
 - **Statistics:** revenue per month (memberships and day passes), active / frozen / expiring
-  and new members, day passes this month, check-ins per day and per weekday, plans sold
+  and new members, check-ins per day and per weekday, plans sold, day passes this month
 - **Reminders** to renew, sent by WhatsApp or email
 
 ### Everyone
@@ -53,7 +54,7 @@ in it are invented.** Demo logins are given on request.
 src/app/
   pages/      one folder per screen (desk, me, members, busy, stats, ...)
   logic/      business rules as small pure functions, each with unit tests
-              (QR code age, double scans, membership status, how busy, forecast, ...)
+              (QR code age, double scans, membership status, streak, how busy, forecast, ...)
   shared/     services, the role guard, and small parts used by several pages
   layout/     header and footer
 public/i18n/  the texts in Albanian (sq), Macedonian (mk) and English (en)
@@ -89,8 +90,9 @@ Browser ──> Angular app on Netlify
 ## Accessibility, languages, screen sizes
 
 - **Accessibility:** semantic HTML, labelled form fields, everything works with the keyboard,
-  and animations respect "reduce motion".
-- **Languages:** Albanian, Macedonian and English. You can switch at any time.
+  meaning is never shown by color alone, and animations respect "reduce motion".
+- **Languages:** Albanian, Macedonian and English. You can switch at any time. Dates are written
+  in words in the chosen language (e.g. "Thursday, 10 June 2027"), so they're never ambiguous.
 - **Responsive:** phones for members, a tablet for the front desk, a desktop for the owner.
 
 ## Use of AI
