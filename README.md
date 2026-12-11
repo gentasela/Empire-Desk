@@ -87,6 +87,24 @@ Browser ──> Angular app on Netlify
   "server is waking up" note when that happens.
 - The **database** is PostgreSQL on Neon.
 
+## State management
+
+The app keeps its shared state in **Angular signals inside services**. For example,
+`AuthService` holds who is logged in, `LanguageService` holds the chosen language, and
+`InfoService` holds the price list and demo mode. Each service keeps a private, writable
+signal and shows components only a read-only version, so only the service can change it.
+Components and templates read these signals and update by themselves when a value changes.
+A screen's own data, like a loaded list or a form, stays in signals inside that component.
+
+Why signals and not NgRx:
+
+- Signals are **built into Angular**, so there is no extra library to install or learn.
+- They are **simple**: a value, a `computed()` value made from it, and a service that owns it.
+- They are **enough for this app**: most data belongs to a single screen and is loaded
+  from the API, and only a few things are shared (login, language, price list).
+- NgRx (actions, reducers, effects, selectors) would add a lot of files and ceremony
+  without any real benefit at this size.
+
 ## Accessibility, languages, screen sizes
 
 - **Accessibility:** semantic HTML, labelled form fields, everything works with the keyboard,
