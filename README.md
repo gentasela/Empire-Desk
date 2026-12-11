@@ -56,7 +56,7 @@ src/app/
   logic/      business rules as small pure functions, each with unit tests
               (QR code age, double scans, membership status, streak, how busy, forecast, ...)
   shared/     services, the role guard, and small parts used by several pages
-  layout/     header and footer
+  layout/     the header (the footer is in app.html)
 public/i18n/  the texts in Albanian (sq), Macedonian (mk) and English (en)
 ```
 
